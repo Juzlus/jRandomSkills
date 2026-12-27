@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using WASDMenuAPI;
+using src.player;
+using src.player.skills;
 
 namespace src.utils
 {
@@ -10,8 +12,29 @@ namespace src.utils
     {
         private const int MenuHideTicks = 4;
 
+        [GeneratedRegex(@"^\s*(\S+)\s+[-–—]\s+(.+)$", RegexOptions.CultureInvariant)]
+        private static partial Regex KeyHintRegex();
+
         [GeneratedRegex("^#[0-9a-fA-F]{6}\\|", RegexOptions.CultureInvariant)]
         private static partial Regex OptionColorRegex();
+
+        public static int? MenuOptions(WasdMenuPlayer menuPlayer) =>
+            Active(menuPlayer.Player) ? Math.Clamp(Config.LoadedConfig.PanoramaHud!.MenuVisibleItems, 1, MenuSlots) : null;
+
+        private static void RenderKeys(CCSPlayerController player, View view, bool closable)
+        {
+            for (int i = 0; i < MenuKeys.Length; i++)
+            {
+                bool hidden = MenuKeys[i] == "close" && !closable;
+                SetClass(player, view, FootIds[i], OffClass, hidden);
+                if (hidden) continue;
+
+                string hint = Plain(player.GetTranslationWithoutIlliterate($"menu_controlls_{MenuKeys[i]}"));
+                var match = KeyHintRegex().Match(hint);
+                SetVar(player, view, FootIds[i], "key", match.Success ? match.Groups[1].Value : "");
+                SetVar(player, view, FootIds[i], "text", match.Success ? match.Groups[2].Value : hint);
+            }
+        }
 
         public static bool RenderMenu(WasdMenuPlayer menuPlayer)
         {
@@ -19,7 +42,9 @@ namespace src.utils
             if (menuPlayer.MainMenu == null || !Active(player)) return false;
 
             var view = GetView(player);
+            if (view.Editing) return true;
             string title = "", select = "", color = "";
+            var icon = Skills.None;
             var label = menu.Menu.LabelOf(menuPlayer.MainMenu);
             if (label != null)
             {
@@ -32,24 +57,21 @@ namespace src.utils
                 string key = $"{info.Skill.ToString().ToLowerInvariant()}_select_info";
                 string text = player.GetTranslation(key);
                 select = text == key ? "" : Plain(text);
-                color = ColorClass(SkillData.GetInfo(info.Skill)?.Color);
+                color = SkillColor(info.Skill);
+                if (!Illiterate.CheckIlliterateSkill(player)) icon = info.Skill;
             }
 
-            ApplyLook(player, view);
             SetVar(player, view, MenuId, "title", title);
             SetVar(player, view, MenuId, "info", select);
             SetClass(player, view, MenuId, "no-info", select == "");
-            SwapClass(player, view, MenuId, ref view.MenuColor, color);
+            SwapClass(player, view, MenuId, "color", color);
+            SwapClass(player, view, MenuIconId, "color", color);
+            SetIcon(player, view, MenuIconId, icon);
 
             int position = (menuPlayer.CurrentChoice?.Value.Index ?? 0) + 1;
             int total = menuPlayer.MainMenu.Options?.Count ?? 0;
-            RenderSegments(player, view, FootIds,
-            [
-                (Plain(player.GetTranslationWithoutIlliterate("menu_controlls_scroll")), ""),
-                ("·", ""),
-                (Plain(player.GetTranslationWithoutIlliterate("menu_controlls_select")), ""),
-                ($"·  {position}/{total}", "")
-            ], view.FootColors);
+            SetVar(player, view, MenuId, "pos", $"{position}/{total}");
+            RenderKeys(player, view, label != null);
 
             var node = menuPlayer.MenuStart;
             int visible = Math.Min(menuPlayer.VisibleOptions, MenuSlots);
@@ -73,7 +95,7 @@ namespace src.utils
 
                 SetVar(player, view, id, "text", WebUtility.HtmlDecode(raw));
                 SetClass(player, view, id, "is-sel", node == menuPlayer.CurrentChoice);
-                SwapClass(player, view, id, ref view.RowColors[i], rowColor);
+                SwapClass(player, view, id, "color", rowColor);
                 SetClass(player, view, id, OffClass, false);
                 node = node.Next;
             }
@@ -84,15 +106,15 @@ namespace src.utils
                 SetClass(player, view, SkillId, OffClass, true);
                 SetClass(player, view, MenuId, OffClass, false);
             }
-            view.LastMenuTick = Server.TickCount;
+            view.LastMenuTick = SkillUtils.Tick;
             return true;
         }
 
         public static void NoteOtherHtml(CCSPlayerController player) =>
-            GetView(player).OtherHtmlUntil = Server.TickCount + 15;
+            GetView(player).OtherHtmlUntil = SkillUtils.Tick + 15;
 
         public static bool OtherHtmlActive(CCSPlayerController player) =>
-            Enabled && views.TryGetValue(player.Slot, out var view) && view.Key == player.Key() && view.OtherHtmlUntil > Server.TickCount;
+            Enabled && views.TryGetValue(player.Slot, out var view) && view.Key == player.Key() && view.OtherHtmlUntil > SkillUtils.Tick;
 
         private static void TickMenu(CCSPlayerController player, View view, int tick)
         {

@@ -16,6 +16,7 @@ namespace src.player.skills
         private static readonly object setLock = new();
         private static readonly List<CCSPlayerController> holderBuffer = [];
         private static readonly Dictionary<uint, int> hudShown = [];
+        private const string aura = "aura_adrenaline";
 
         public static void LoadSkill()
         {
@@ -53,6 +54,8 @@ namespace src.player.skills
                 lock (setLock)
                     boosted.TryGetValue(player.Key(), out gained);
 
+                PlayerAura.Set(player, aura, gained > 0f, Math.Min(1f, .4f + gained));
+
                 int shown = (int)MathF.Round(gained * 100f);
                 if (!string.IsNullOrEmpty(playerInfo.PrintHTML) && hudShown.TryGetValue(player.Key(), out int last) && last == shown) continue;
 
@@ -65,6 +68,7 @@ namespace src.player.skills
         {
             SkillUtils.ResetPrintHTML(player);
             hudShown.Remove(player.Key());
+            PlayerAura.Set(player, aura, false);
 
             lock (setLock)
             {
@@ -103,7 +107,7 @@ namespace src.player.skills
 
             float steal = Math.Max(0f, SkillsInfo.GetValue<float>(skillName, "stealPerHit"));
             float maxDrain = Math.Clamp(SkillsInfo.GetValue<float>(skillName, "maxSpeedLoss"), 0f, .95f);
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             ulong pair = (ulong)attacker.Key() << 32 | victim.Key();
 
             lock (setLock)
@@ -175,7 +179,7 @@ namespace src.player.skills
                 || buttons.HasFlag(PlayerButtons.Moveleft) || buttons.HasFlag(PlayerButtons.Moveright);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#ff5e3a", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float stealPerHit = .2f, float maxSpeedLoss = .6f, float cooldown = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float stealPerHit = .2f, float maxSpeedLoss = .6f, float cooldown = 1.5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float StealPerHit { get; set; } = stealPerHit;
             public float MaxSpeedLoss { get; set; } = maxSpeedLoss;

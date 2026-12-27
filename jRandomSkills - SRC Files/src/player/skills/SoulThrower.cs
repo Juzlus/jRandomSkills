@@ -18,6 +18,7 @@ namespace src.player.skills
         private sealed class Soul
         {
             public uint PropIndex;
+            public uint? Effect;
             public uint OwnerKey;
             public byte Team;
             public float X, Y, Z;
@@ -100,7 +101,7 @@ namespace src.player.skills
             prop.Teleport(new Vector(x, y, z), new QAngle(0, yaw, 0), new Vector(0, 0, 0));
 
             lock (setLock)
-                souls.Add(new Soul { PropIndex = prop.Index, OwnerKey = ownerKey, Team = team, X = x, Y = y, Z = z, DirX = dirX, DirY = dirY, DirZ = dirZ, LaunchTick = Server.TickCount + LaunchDelayTicks });
+                souls.Add(new Soul { PropIndex = prop.Index, Effect = WorkshopEffects.Attach("soul", prop, ownerKey), OwnerKey = ownerKey, Team = team, X = x, Y = y, Z = z, DirX = dirX, DirY = dirY, DirZ = dirZ, LaunchTick = SkillUtils.Tick + LaunchDelayTicks });
         }
 
         public static void OnTick()
@@ -112,7 +113,7 @@ namespace src.player.skills
                 float speed = Math.Max(50f, SkillsInfo.GetValue<float>(skillName, "speed"));
                 float maxDistance = Math.Max(100f, SkillsInfo.GetValue<float>(skillName, "maxDistance"));
                 float step = speed / 64f;
-                int tick = Server.TickCount;
+                int tick = SkillUtils.Tick;
                 var alive = PlayerManager.GetAliveSnapshot();
 
                 for (int i = souls.Count - 1; i >= 0; i--)
@@ -162,6 +163,8 @@ namespace src.player.skills
                     {
                         souls.RemoveAt(i);
                         Explode(soul);
+                        if (soul.Effect != null)
+                            WorkshopEffects.Hide(soul.Effect.Value);
                         EntityManager.DestroyEntity(soul.PropIndex, 0f);
                         continue;
                     }
@@ -232,7 +235,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#e8e8ff", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float speed = 900f, float maxDistance = 2500f, float explosionRadius = 300f, int explosionDamage = 60, float dmgReductionForTeamates = .5f, bool friendlyFire = true, string soulColor = "#ffffff") : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float speed = 900f, float maxDistance = 2500f, float explosionRadius = 300f, int explosionDamage = 60, float dmgReductionForTeamates = .5f, bool friendlyFire = true, string soulColor = "#ffffff") : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Speed { get; set; } = speed;
             public float MaxDistance { get; set; } = maxDistance;

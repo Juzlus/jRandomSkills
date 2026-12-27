@@ -104,6 +104,7 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Fire Rain         | Throw a decoy to call down a rain of Molotovs                                                      | -                          |
 | Flash             | Random player speed at the beginning of the round                                                  | (1.2 - 3.0)x               |
 | Flashlight        | Click [css_useSkill] to turn the flashlight on or off. Its light can blind enemies                 | 2 s                        |
+| Focus             | No recoil while shooting                                                                           | -                          |
 | Fortnite          | Click [css_useSkill] to create a destructible barricade                                            | 2 s                        |
 | Fragile Bomb      | Shooting the bomb damages it                                                                       | -                          |
 | Free Planter      | You can plant the bomb anywhere, with a detonation time of 60 seconds                              | -                          |
@@ -144,6 +145,7 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Killer Flash      | Anyone fully blinded by your flashbang dies (including you)                                        | -                          |
 | Knockback         | Firing while airborne pushes you backwards                                                         | -                          |
 | Last Gasp         | After you die, you deal damage to the enemy who killed you                                         | 30 HP                      |
+| Last Stand        | When you become the last survivor of your team, you instantly heal 50 HP and get 100 armor         | +50 HP, 100 armor          |
 | Legless           | Choose a player who cannot jump                                                                    | -                          |
 | Life Swap         | Choose a player to swap health with                                                                | -                          |
 | Long Knife        | A primary knife attack deals damage regardless of distance                                         | -                          |
@@ -155,7 +157,6 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Nemesis           | The player you mark takes extra damage                                                             | +0.25x                     |
 | Nightmare         | Force a chosen enemy to experience a terrifying vision                                             | -                          |
 | Ninja             | Standing still increases your invisibility by 33%, crouching by 33%, and holding a knife by 33%    | -                          |
-| No Rifles         | Choose a player who cannot use rifles                                                              | -                          |
 | No Rifles         | Choose a player who cannot use rifles                                                              | -                          |
 | No-Nades          | Grenades deal no damage to you                                                                     | -                          |
 | NoClip            | Click [css_useSkill] to enable noclip for a short time                                             | 30 s                       |
@@ -189,7 +190,9 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Robin Hood        | Dealing damage to an enemy steals their money                                                      | -                          |
 | Rubber Bullets    | Your bullets significantly slow down players                                                       | -                          |
 | Sapper            | You can plant and defuse bombs faster                                                              | -                          |
+| Scavenger         | Every kill restores 25 HP and gives you 300$                                                       | +25 HP, +300$              |
 | Second Chance     | After death, you respawn with the same amount of health                                            | -                          |
+| Second Wind       | Once per round, a hit that would leave you at 30 HP or less heals you for 40 HP and cuts the damage you take by 50% for 3 s | +40 HP, -50% DMG           |
 | Shade             | You teleport behind the back of a hit enemy                                                        | -                          |
 | Short Fuse        | The bomb explodes much faster                                                                      | -                          |
 | Silent            | Your footsteps and jumps are silent to other players                                               | -                          |
@@ -320,6 +323,7 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
         "KillerSkillChatInfo": true,     // Show killer's skill in chat
         "TeamMateSkillChatInfo": true,   // Show allies' skills in chat
         "SummaryAfterTheRound": true,    // Show summary of the last round
+        "SkillDamageReport": true,       // Show which skill damage hit whom, under the radar at round end
         "EnableBotSkills": true,         // Enable skills for bots
         "EnableBotKickDebug": false,     // Kick a random bot every 45s (for debug/testing)
         "DebugMode": 0,                  // Save debug logs (player events and plugin activity) to the Debug folder
@@ -363,6 +367,13 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
             "Epic": 0.07,
             "Legendary": 0.01
         },
+        "RarityColors": {                // HUD colour of each rarity tier (rounded to the nearest of 216 HUD colours)
+            "Common": "#8BBFEB",
+            "Uncommon": "#BE6BFE",
+            "Rare": "#E314F1",
+            "Epic": "#F14D4B",
+            "Legendary": "#FFD900"
+        },
         "CurseSkillPerPlayer": null,     // Maximum number of effects per player
         "ShowDecoyRing": true,           // Show the ring around decoys
         
@@ -376,7 +387,24 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
                                          // xxxl: 64px, xxl: 40px, xl: 32px
                                          // l: 24px, ml: 20px, m: 18px
             ...                          // sm: 16px, s: 12px, xs: 8px
-            "WSADMenuVisibleItems": 3    // Number of visible rows
+            "WSADMenuVisibleItems": 4    // Number of visible rows (HTML HUD)
+        },
+
+        "SkillWheel": {                  // Skill wheel during freeze time
+            "Enabled": true,             // false = the skill is given instantly, without a wheel
+            "Seconds": 5.0,              // Longest spin time; the wheel is skipped when freeze time is too short
+            ...
+        },
+
+        "PanoramaHud": {                 // Panorama HUD, needs the workshop addon on the clients
+            "Enabled": false,
+            "Layout": "panorama/layout/custom_game/jrandomskills/skills.xml",
+            "MenuVisibleItems": 7,       // Number of visible menu rows in the Panorama HUD
+            "KillIcons": true,           // Show the skill's own icon in the kill feed
+            "SkillEffects": true,        // Own particles and models from the addon; false = standard game effects
+            "yOffset": 11,               // Default position in percent; players can move it with !hud
+            "ySpecOffset": 11,
+            "xOffset": 0
         }
         ...
     },
@@ -392,7 +420,6 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
                                       // 0 - Everyone
                                       // 2 - Terrorist
                                       // 3 - CounterTerrorist
-        "Color": "#ff0000",           // Skill color
         "Active": true,               // Enabled on startup
         "Name": "Aimbot",             // Skill name
         "HudDuration": null,          // Overrides the global SkillHudDuration for this skill.

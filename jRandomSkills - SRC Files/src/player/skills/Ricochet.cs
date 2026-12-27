@@ -146,7 +146,7 @@ namespace src.player.skills
                 float speed = MathF.Max(SkillsInfo.GetValue<float>(skillName, "tracerSpeed"), 100f);
                 float trail = MathF.Max(SkillsInfo.GetValue<float>(skillName, "tracerLength"), 16f);
                 float step = speed / 64f;
-                int tick = Server.TickCount;
+                int tick = SkillUtils.Tick;
 
                 for (int i = flights.Count - 1; i >= 0; i--)
                 {
@@ -197,7 +197,7 @@ namespace src.player.skills
                     Points = points,
                     Cumulative = cumulative,
                     TotalLength = total,
-                    DeadlineTick = Server.TickCount + (int)(total / speed * 64f) + 128,
+                    DeadlineTick = SkillUtils.Tick + (int)(total / speed * 64f) + 128,
                     SoundAt = [.. soundAt.Where(index => index < points.Length)],
                 });
             }
@@ -441,7 +441,7 @@ namespace src.player.skills
             int finalDamage = (int)MathF.Round(damage);
             if (finalDamage <= 0) return;
 
-            SkillUtils.TakeHealth(victimPawn, finalDamage, attacker, killfeedIcon ?? KillfeedIcons.Leg);
+            SkillUtils.TakeHealth(victimPawn, finalDamage, attacker, killfeedIcon ?? KillfeedIcons.Leg, skillName);
         }
 
         private static bool TryResolveNormal(CCSPlayerController player, CustomTraceResult result, Vector3 direction, out Vector3 normal)
@@ -587,7 +587,7 @@ namespace src.player.skills
 
         private static bool TryConsumeBudget(uint playerIndex)
         {
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             var budget = impactBudgets.GetOrAdd(playerIndex, _ => new ImpactBudget());
 
             if (budget.Tick != tick)
@@ -623,7 +623,7 @@ namespace src.player.skills
             public uint? BeamIndex { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#ffd75e", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Rare, int bounces = 3, float segmentDistance = 1200f, float damageMultiplier = .5f, float fallbackDamage = 25f, bool respectArmor = true, float damageFalloff = .75f, int maxImpactsPerTick = 2, bool showTracer = true, float tracerWidth = 0.5f, float tracerSpeed = 2600f, float tracerLength = 220f, int maxActiveTracers = 12, float normalProbeOffset = 6f, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Rare, int bounces = 3, float segmentDistance = 1200f, float damageMultiplier = .5f, float fallbackDamage = 25f, bool respectArmor = true, float damageFalloff = .75f, int maxImpactsPerTick = 2, bool showTracer = true, float tracerWidth = 0.5f, float tracerSpeed = 2600f, float tracerLength = 220f, int maxActiveTracers = 12, float normalProbeOffset = 6f, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public int Bounces { get; set; } = bounces;

@@ -17,6 +17,7 @@ namespace src.player.skills
         public static void LoadSkill()
         {
             SkillUtils.RegisterSkill(skillName, SkillsInfo.GetValue<string>(skillName, "color"));
+            Localization.RegisterDescriptionArgs(skillName, () => [SkillsInfo.GetValue<int>(skillName, "secondsInBack")]);
         }
 
         public static void NewRound()
@@ -37,7 +38,7 @@ namespace src.player.skills
                     if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
                     {
                         if (SkillUtils.IsHudFrame()) UpdateHUD(player, skillInfo);
-                        if (Server.TickCount % tickRate != 0) continue;
+                        if (SkillUtils.Tick % tickRate != 0) continue;
 
                         var pawn = player.PlayerPawn.Value;
                         if (pawn != null && pawn.IsValid && pawn.AbsOrigin != null)
@@ -123,6 +124,7 @@ namespace src.player.skills
 
                     if (lastPosition != null && lastRotation != null)
                     {
+                        WorkshopEffects.Blink(playerPawn.AbsOrigin, lastPosition);
                         playerPawn.Teleport(lastPosition, null, null);
                         playerPawn.Look(lastRotation);
                     }
@@ -139,7 +141,7 @@ namespace src.player.skills
             public ConcurrentQueue<QAngle>? LastRotations { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#a86eff", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int secondsInBack = 5, float cooldown = 15) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int secondsInBack = 8, float cooldown = 20) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public int SecondsInBack { get; set; } = secondsInBack;
             public float Cooldown { get; set; } = cooldown;

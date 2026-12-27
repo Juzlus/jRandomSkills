@@ -1,0 +1,8 @@
+Layer0
+{
+	shader "csgo_complex.vfx"
+	TextureNormal "materials/custom_game/jrandomskills/fx_barrel_n.png"
+	TextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"
+	TextureColor "materials/custom_game/jrandomskills/fx_barrel.png"
+	TextureRoughness "[0.520000 0.520000 0.520000 0.000000]"
+}

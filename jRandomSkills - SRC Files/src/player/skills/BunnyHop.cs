@@ -11,6 +11,7 @@ namespace src.player.skills
         private const Skills skillName = Skills.BunnyHop;
         private static readonly ConcurrentDictionary<uint, int> playersLastJump = [];
         private static readonly List<CCSPlayerController> holderBuffer = [];
+        private const string hat = "bunny_ears";
 
         public static void NewRound()
         {
@@ -37,8 +38,16 @@ namespace src.player.skills
                 var player = PlayerManager.GetPlayerFromEvent(playerEvent) ?? playerEvent;
                 if (player == null || !player.IsValid) continue;
 
+                if (SkillUtils.IsHudFrame())
+                    PlayerAura.Set(player, hat, true);
+
                 GiveBunnyHop(player);
             }
+        }
+
+        public static void DisableSkill(CCSPlayerController player)
+        {
+            PlayerAura.Set(player, hat, false);
         }
 
         private static void GiveBunnyHop(CCSPlayerController player)
@@ -56,10 +65,10 @@ namespace src.player.skills
             var buttons = player.Buttons;
 
             if ((playerPawn.MovementServices?.QueuedButtonChangeMask & (ulong)PlayerButtons.Jump) != 0)
-                playersLastJump.AddOrUpdate(eventPlayer!.Key(), Server.TickCount, (_, _) => Server.TickCount);
+                playersLastJump.AddOrUpdate(eventPlayer!.Key(), SkillUtils.Tick, (_, _) => SkillUtils.Tick);
 
             bool jumpPressed = buttons.HasFlag(PlayerButtons.Jump)
-                || (playersLastJump.TryGetValue(eventPlayer!.Key(), out int tick) && tick + 20 >= Server.TickCount);
+                || (playersLastJump.TryGetValue(eventPlayer!.Key(), out int tick) && tick + 20 >= SkillUtils.Tick);
 
             if (jumpPressed && flags.HasFlag(PlayerFlags.FL_ONGROUND) && !eventPlayerPawn.MoveType.HasFlag(MoveType_t.MOVETYPE_LADDER))
             {
@@ -84,7 +93,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#d1430a", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float maxSpeed = 500f, float jumpVelocity = 300f, float jumpBoost = 2f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float maxSpeed = 500f, float jumpVelocity = 300f, float jumpBoost = 2f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float MaxSpeed { get; set; } = maxSpeed;
             public float JumpVelocity { get; set; } = jumpVelocity;

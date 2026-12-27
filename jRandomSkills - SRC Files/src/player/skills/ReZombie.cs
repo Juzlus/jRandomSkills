@@ -13,6 +13,9 @@ namespace src.player.skills
         private const Skills skillName = Skills.ReZombie;
         private static readonly ConcurrentDictionary<uint, int> zombies = [];
         private static readonly object setLock = new();
+        private const string aura = "aura_zombie";
+
+        public static bool IsZombie(uint playerKey) => zombies.ContainsKey(playerKey);
 
         public static void LoadSkill()
         {
@@ -30,6 +33,7 @@ namespace src.player.skills
             SkillUtils.ResetPrintHTML(player);
             if (player == null || !player.IsValid || player.PlayerPawn.Value == null || !player.PlayerPawn.Value.IsValid) return;
             zombies.TryRemove(player.Key(), out _);
+            PlayerAura.Set(player, aura, false);
             SetPlayerColor(player.PlayerPawn.Value, true);
             ResetHealth(player);
         }
@@ -108,11 +112,12 @@ namespace src.player.skills
                 if (zombies.ContainsKey(victim.Key())) return false;
                 if (victim.TeamChanged) return false;
 
-                zombies[victim.Key()] = Server.TickCount;
+                zombies[victim.Key()] = SkillUtils.Tick;
 
                 int zombieHealth = SkillsInfo.GetValue<int>(skillName, "zombieHealth");
                 DropAllBotWeapons(victim);
                 SetPlayerColor(victimPawn, false);
+                PlayerAura.Set(victim, aura, true);
                 SkillUtils.SetHealth(victimPawn, zombieHealth, zombieHealth);
                 victim.ExecuteClientCommand("slot3");
 
@@ -180,12 +185,12 @@ namespace src.player.skills
 
         private static void SetPlayerColor(CCSPlayerPawn pawn, bool normal)
         {
-            var color = normal ? Color.FromArgb(255, 255, 255, 255) : Color.FromArgb(255, 255, 0, 0);
+            var color = normal ? Color.White : WorkshopEffects.Ready ? Color.FromArgb(255, 120, 165, 90) : Color.FromArgb(255, 255, 0, 0);
             pawn.Render = color;
             SkillUtils.NetworkChanged(pawn, "CBaseModelEntity", "m_clrRender");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#ff5C0A", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int zombieHealth = 500, int r = 255, int g = 0, int b = 0, int a = 60) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, int zombieHealth = 500, int r = 255, int g = 0, int b = 0, int a = 60) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public int ZombieHealth { get; set; } = zombieHealth;
             public int R { get; set; } = r;

@@ -27,7 +27,7 @@ namespace src.player.skills
             isActive = false;
             lock (offsetLock)
             {
-                offset = jRandomSkills.Instance?.Random?.Next(1, 26) ?? new Random().Next(1, 26);
+                offset = Random.Shared.Next(1, 26);
                 if (offset == 13) offset = 14;
             }
         }
@@ -70,7 +70,7 @@ namespace src.player.skills
             if (!isActive || player == null || !player.IsValid) return false;
             if (player.Team == CsTeam.Spectator) return false;
 
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             if (tick != holdersTick)
             {
                 holdersTick = tick;
@@ -98,10 +98,10 @@ namespace src.player.skills
         {
             if (string.IsNullOrEmpty(input)) return null;
 
-            if (Server.TickCount - lastChange > 64 || offset == 0)
+            if (SkillUtils.Tick - lastChange > 64 || offset == 0)
             {
                 EnsureOffset();
-                lastChange = Server.TickCount;
+                lastChange = SkillUtils.Tick;
             }
 
             var chars = input.Select(c =>
@@ -121,20 +121,13 @@ namespace src.player.skills
         {
             lock (offsetLock)
             {
-                try
-                {
-                    offset = jRandomSkills.Instance?.Random?.Next(1, 26) ?? new Random().Next(1, 26);
-                }
-                catch
-                {
-                    offset = new Random().Next(1, 26);
-                }
+                offset = Random.Shared.Next(1, 26);
 
                 if (offset == 13) offset = 14;
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#1466F5", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
         }
     }

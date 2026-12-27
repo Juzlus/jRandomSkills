@@ -48,7 +48,7 @@ namespace src.player.skills
 
             if (usedThisRound.TryGetValue(victim.Handle, out int savedTick))
             {
-                if (savedTick == Server.TickCount)
+                if (savedTick == SkillUtils.Tick)
                     damageInfo.Damage = 0;
                 return;
             }
@@ -71,7 +71,7 @@ namespace src.player.skills
                 var spawnpoint = SkillUtils.GetSpawnPointVector(victim);
                 if (spawnpoint == null) return false; // no clean respawn point -> let the normal death happen
 
-                usedThisRound.TryAdd(victim.Handle, Server.TickCount);
+                usedThisRound.TryAdd(victim.Handle, SkillUtils.Tick);
 
                 SetHealth(victimPawn, StartHealth(), StartHealth());
 
@@ -82,6 +82,7 @@ namespace src.player.skills
                     var pawn = victim.PlayerPawn.Value;
                     if (pawn == null || !pawn.IsValid) return;
 
+                    WorkshopEffects.Burst("second_life", pawn.AbsOrigin);
                     pawn.Teleport(spawnpoint, null, new Vector(0, 0, 0));
                 });
 
@@ -120,7 +121,7 @@ namespace src.player.skills
             NetStateFast.Changed(pawn, "CBaseEntity", "m_iHealth");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#d41c1c", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int startHealth = 50) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int startHealth = 50) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public int StartHealth { get; set; } = startHealth;
         }

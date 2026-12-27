@@ -4,6 +4,7 @@ using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Extensions;
 using src.player;
+using src.player.skills;
 using static src.jRandomSkills;
 
 namespace src.utils
@@ -13,19 +14,28 @@ namespace src.utils
         private const string ScopeId = "js-scope";
         private const string SkillId = "js-skill";
         private const string MenuId = "js-menu";
+        private const string IconId = "js-si";
+        private const string MenuIconId = "js-mi";
         private const string OffClass = "js-off";
         private const int SegmentSlots = 4;
         private const int OneLineChars = 30;
         private const int CurseSlots = 5;
+        private const int BanSlots = 3;
+        private const int LookTicks = 64;
         private const int MenuSlots = 10;
         private const int HideAfterTicks = 12;
         private const int ParseCacheLimit = 1024;
         private static readonly string[] DescIds = [.. Enumerable.Range(0, SegmentSlots).Select(i => "js-sd" + i)];
         private static readonly string[] StatusIds = [.. Enumerable.Range(0, SegmentSlots).Select(i => "js-ss" + i)];
         private static readonly string[] CurseIds = [.. Enumerable.Range(0, CurseSlots).Select(i => "js-c" + i)];
+        private static readonly string[] CurseIconIds = [.. Enumerable.Range(0, CurseSlots).Select(i => "js-ci" + i)];
+        private static readonly string[] BanIds = [.. Enumerable.Range(0, BanSlots).Select(i => "js-b" + i)];
         private static readonly string[] MenuRowIds = [.. Enumerable.Range(0, MenuSlots).Select(i => "js-m" + i)];
-        private static readonly string[] FootIds = [.. Enumerable.Range(0, SegmentSlots).Select(i => "js-mf" + i)];
-        private static readonly HashSet<string> OffByDefault = [SkillId, MenuId, .. DescIds, .. StatusIds, .. CurseIds, .. MenuRowIds, .. FootIds];
+        private static readonly string[] MenuKeys = ["scroll", "select", "close"];
+        private static readonly string[] FootIds = [.. MenuKeys.Select((_, i) => "js-mf" + i)];
+        private static HashSet<string>? offByDefault;
+        private static HashSet<string> OffByDefault => offByDefault ??=
+            [SkillId, MenuId, WheelId, ReportId, EditId, .. DescIds, .. StatusIds, .. CurseIds, .. BanIds, .. MenuRowIds, .. FootIds, .. ReportBlockIds, .. ReportRowIds.SelectMany(rows => rows), .. ReportMoreIds];
         private static readonly HashSet<string> FontNames = ["stratum", "light", "cond", "boldcond", "mono", "noto", "serif", "notomono"];
         private static readonly Dictionary<string, string> plainCache = [];
         private static readonly Dictionary<string, string> colorCache = [];
@@ -48,29 +58,32 @@ namespace src.utils
         {
             public readonly Dictionary<(string Panel, string Name), bool> Classes = [];
             public readonly Dictionary<(string Panel, string Name), string> Vars = [];
+            public readonly Dictionary<(string Panel, string Group), string> Groups = [];
             public uint Key;
             public int LastSkillTick = int.MinValue;
+            public int LookTick = int.MinValue;
             public bool SkillShown;
-            public string SkillColor = "";
-            public readonly string[] DescColors = new string[SegmentSlots];
-            public readonly string[] StatusColors = new string[SegmentSlots];
-            public string FontClass = "";
-            public string SizeClass = "";
-            public string CooldownClass = "";
             public int CooldownEndTick;
             public int CooldownTotalTicks;
             public readonly long[] CurseKeys = new long[CurseSlots];
-            public readonly string[] CurseColors = new string[CurseSlots];
             public bool MenuShown;
             public int LastMenuTick;
             public int OtherHtmlUntil;
-            public string MenuColor = "";
-            public readonly string[] RowColors = new string[MenuSlots];
-            public readonly string[] FootColors = new string[SegmentSlots];
+            public Wheel? Wheel;
+            public bool ReportShown;
+            public HudLayoutPrefs? Prefs;
+            public bool LayoutDirty = true;
+            public bool Editing;
+            public bool EditorLeft;
+            public int Selected;
+            public int Token;
         }
 
         private static CCSCustomHudLayout? layout;
         private static readonly Dictionary<int, View> views = [];
+
+        public static string? KillIcon(Skills skill) =>
+            skill != Skills.None && Enabled && Config.LoadedConfig.PanoramaHud!.KillIcons ? $"../../custom_game/jrandomskills/sk_{skill.ToString().ToLowerInvariant()}" : null;
 
         public static bool Enabled => Config.LoadedConfig.PanoramaHud?.Enabled == true;
 
@@ -115,21 +128,16 @@ namespace src.utils
         {
             view.Classes.Clear();
             view.Vars.Clear();
+            view.Groups.Clear();
+            view.LookTick = int.MinValue;
             view.SkillShown = false;
-            view.SkillColor = "";
-            Array.Clear(view.DescColors);
-            Array.Clear(view.StatusColors);
-            view.FontClass = "";
-            view.SizeClass = "";
-            view.CooldownClass = "";
             view.CooldownEndTick = 0;
             view.CooldownTotalTicks = 0;
             Array.Clear(view.CurseKeys);
-            Array.Clear(view.CurseColors);
             view.MenuShown = false;
-            view.MenuColor = "";
-            Array.Clear(view.RowColors);
-            Array.Clear(view.FootColors);
+            view.Wheel = null;
+            view.ReportShown = false;
+            view.LayoutDirty = true;
         }
 
         private static View GetView(CCSPlayerController player)
@@ -166,13 +174,24 @@ namespace src.utils
             layout.SetDialogVariableStringForPlayer(player, panelId, name, value);
         }
 
-        private static void SwapClass(CCSPlayerController player, View view, string panelId, ref string current, string next)
+        private static void SwapClass(CCSPlayerController player, View view, string panelId, string group, string next)
         {
+            var key = (panelId, group);
+            string current = view.Groups.GetValueOrDefault(key, "");
             if (current == next) return;
             if (current != "") SetClass(player, view, panelId, current, false);
             if (next != "") SetClass(player, view, panelId, next, true);
-            current = next;
+            view.Groups[key] = next;
         }
+
+        private static void SetIcon(CCSPlayerController player, View view, string panelId, Skills skill)
+        {
+            SetClass(player, view, panelId, "no-ic", skill == Skills.None);
+            SwapClass(player, view, panelId, "icon", skill == Skills.None ? "" : IconClasses[(int)skill]);
+        }
+
+        private static readonly Dictionary<int, string> IconClasses =
+            Enum.GetValues<Skills>().ToDictionary(skill => (int)skill, skill => "sk-" + skill.ToString().ToLowerInvariant());
 
         private static string ColorClass(string? color)
         {
@@ -181,8 +200,17 @@ namespace src.utils
 
             var match = ColorRegex().Match(color);
             string hex = match.Success ? match.Groups[1].Value : color.Trim();
+            if (RarityManager.IsCustomColor(hex)) hex = NearestColor(hex);
             string result = hex.Length == 7 && hex[0] == '#' ? "sc-" + hex[1..].ToLowerInvariant() : "";
             return Remember(colorCache, color, result);
+        }
+
+        private static string NearestColor(string hex)
+        {
+            string result = "#";
+            for (int i = 1; i < 7; i += 2)
+                result += ((int)Math.Round(Convert.ToInt32(hex.Substring(i, 2), 16) / 51.0) * 51).ToString("x2");
+            return result;
         }
 
         private static T Remember<T>(Dictionary<string, T> cache, string key, T value)
@@ -271,7 +299,7 @@ namespace src.utils
             return segments;
         }
 
-        private static void RenderSegments(CCSPlayerController player, View view, string[] ids, List<(string Text, string Color)> segments, string[] colors)
+        private static void RenderSegments(CCSPlayerController player, View view, string[] ids, List<(string Text, string Color)> segments)
         {
             for (int i = 0; i < SegmentSlots; i++)
             {
@@ -288,7 +316,7 @@ namespace src.utils
                         text += segments[rest].Text;
 
                 SetVar(player, view, id, "text", text);
-                SwapClass(player, view, id, ref colors[i], segments[i].Color);
+                SwapClass(player, view, id, "color", segments[i].Color);
                 SetClass(player, view, id, OffClass, false);
             }
         }
@@ -307,36 +335,79 @@ namespace src.utils
             return observed == null ? null : PlayerManager.GetPlayerEvent(observed);
         }
 
+        static partial void HostLook(CCSPlayerController player, ref string theme, ref int opacity, ref string font, ref int size);
+
         private static void ApplyLook(CCSPlayerController player, View view)
         {
-            var settings = Config.LoadedConfig.PanoramaHud!;
-            string font = settings.Font?.Trim().ToLowerInvariant() ?? "";
-            int size = Math.Clamp((int)Math.Round(settings.FontSize / 5.0) * 5, 80, 130);
+            int tick = SkillUtils.Tick;
+            if (view.LookTick != int.MinValue && tick - view.LookTick < LookTicks) return;
+            view.LookTick = tick;
 
-            SwapClass(player, view, ScopeId, ref view.FontClass, "ff-" + (FontNames.Contains(font) ? font : "stratum"));
-            SwapClass(player, view, ScopeId, ref view.SizeClass, size == 100 ? "" : "fs-" + size);
+            var settings = Config.LoadedConfig.PanoramaHud!;
+            string theme = "", font = settings.Font?.Trim().ToLowerInvariant() ?? "";
+            int opacity = 0, size = settings.FontSize;
+            HostLook(player, ref theme, ref opacity, ref font, ref size);
+            size = Math.Clamp((int)Math.Round(size / 5.0) * 5, 80, 130);
+
+            SwapClass(player, view, ScopeId, "theme", theme == "" ? "" : "th-" + theme);
+            SwapClass(player, view, ScopeId, "opacity", opacity == 0 ? "" : "op-" + opacity);
+            SwapClass(player, view, ScopeId, "font", "ff-" + (FontNames.Contains(font) ? font : "stratum"));
+            SwapClass(player, view, ScopeId, "size", size == 100 ? "" : "fs-" + size);
+        }
+
+        private static string[] BansOf(jSkill_PlayerInfo info) => info.Skill switch
+        {
+            Skills.Chicken => ["bn-rifle"],
+            Skills.Ghost => ["bn-rifle", "bn-pistol"],
+            Skills.ReZombie when ReZombie.IsZombie(info.PlayerKey) => ["bn-weapon"],
+            _ => []
+        };
+
+        private static void UpdateBans(CCSPlayerController player, View view, jSkill_PlayerInfo? owner)
+        {
+            string[] bans = owner == null || owner.IsDrawing ? [] : BansOf(owner);
+            if (owner != null)
+                foreach (uint curserKey in SkillUtils.GetCursersOf(owner.PlayerKey))
+                    bans = PlayerManager.GetPlayerByKey(curserKey)?.Skill switch
+                    {
+                        Skills.PrimaryBan => [.. bans, "bn-rifle"],
+                        Skills.JumpBan => [.. bans, "bn-jump"],
+                        _ => bans
+                    };
+
+            if (bans.Length > 1) bans = [.. bans.Distinct()];
+            for (int i = 0; i < BanSlots; i++)
+            {
+                if (i < bans.Length) SwapClass(player, view, BanIds[i], "ban", bans[i]);
+                SetClass(player, view, BanIds[i], OffClass, i >= bans.Length);
+            }
         }
 
         public static void ShowSkill(CCSPlayerController player, jSkill_PlayerInfo? skillPlayer, string? header, string? center, string? extra, bool isDescription, string? description)
         {
             var view = GetView(player);
-            int tick = Server.TickCount;
+            if (view.Editing || (view.Wheel != null && IsAlive(player))) return;
 
+            int tick = SkillUtils.Tick;
+            bool alive = IsAlive(player);
             bool drawing = skillPlayer?.IsDrawing == true && player.PawnIsAlive;
-            string info = string.IsNullOrEmpty(Config.LoadedConfig.HtmlHudCustomisation.HeaderLineSize) ? "" : Plain(header);
-            var owner = IsAlive(player) ? skillPlayer : PlayerManager.GetPlayer(Observed(player));
+            string info = alive && !drawing ? "" : Plain(header);
+            var owner = alive ? skillPlayer : PlayerManager.GetPlayer(Observed(player));
             var desc = Segments(isDescription ? extra : description);
             var status = isDescription ? NoSegments : Segments(extra);
+            string color = drawing ? "" : ColorClass(center);
 
-            ApplyLook(player, view);
             SetVar(player, view, SkillId, "info", info);
             SetVar(player, view, SkillId, "name", Plain(center));
-            RenderSegments(player, view, DescIds, desc, view.DescColors);
-            RenderSegments(player, view, StatusIds, status, view.StatusColors);
+            RenderSegments(player, view, DescIds, desc);
+            RenderSegments(player, view, StatusIds, status);
             SetClass(player, view, SkillId, "no-info", info == "");
             SetClass(player, view, SkillId, "no-desc", desc.Count == 0);
             SetClass(player, view, SkillId, "no-status", status.Count == 0);
-            SwapClass(player, view, SkillId, ref view.SkillColor, drawing ? "" : ColorClass(center));
+            SwapClass(player, view, SkillId, "color", color);
+            SwapClass(player, view, IconId, "color", color);
+            SetIcon(player, view, IconId, drawing || owner == null || Illiterate.CheckIlliterateSkill(player) ? Skills.None : owner.Skill);
+            UpdateBans(player, view, owner);
             ApplyCooldown(player, view, isDescription ? null : extra, owner, tick);
             if (!view.MenuShown)
                 SetClass(player, view, SkillId, OffClass, false);
@@ -377,7 +448,7 @@ namespace src.utils
         private static void UpdateCooldownBar(CCSPlayerController player, View view, int tick)
         {
             int percent = view.CooldownTotalTicks <= 0 ? 0 : Math.Clamp((int)Math.Round(100.0 * (view.CooldownEndTick - tick) / view.CooldownTotalTicks), 0, 100);
-            SwapClass(player, view, SkillId, ref view.CooldownClass, "cd-" + percent);
+            SwapClass(player, view, SkillId, "cooldown", "cd-" + percent);
         }
 
         private static void StopCooldown(CCSPlayerController player, View view)
@@ -424,7 +495,10 @@ namespace src.utils
                     SetVar(player, view, id, "name", Plain(player.GetSkillName(curser.Skill)));
                     SetVar(player, view, id, "info", info);
                     SetClass(player, view, id, "no-info", info == "");
-                    SwapClass(player, view, id, ref view.CurseColors[slot], ColorClass(SkillData.GetInfo(curser.Skill)?.Color));
+                    string color = SkillColor(curser.Skill);
+                    SwapClass(player, view, id, "color", color);
+                    SwapClass(player, view, CurseIconIds[slot], "color", color);
+                    SetIcon(player, view, CurseIconIds[slot], curser.Skill);
                 }
                 SetClass(player, view, id, OffClass, false);
                 slot++;
@@ -441,24 +515,34 @@ namespace src.utils
         {
             if (!Enabled) return;
 
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
+            if (wheelsRunning > 0) TickWheels(tick);
             if (tick % 4 != 0) return;
             bool slow = tick % 8 == 0;
+
+            string specYClass = $"yOffset-{GetOffset(true, Config.LoadedConfig.PanoramaHud?.ySpecOffset)}";
+            string yClass = $"yOffset-{GetOffset(true)}";
+            string xClass = $"xOffset-{GetOffset(false)}";
 
             foreach (var player in PlayerManager.GetTickPlayers())
             {
                 if (!Active(player)) continue;
 
                 var view = GetView(player);
+                bool alive = IsAlive(player);
 
-                SetClass(player, view, ScopeId, $"yOffset-{GetOffset(true, Config.LoadedConfig.PanoramaHud?.ySpecOffset)}", !IsAlive(player));
+                ApplyLook(player, view);
+                if (view.LayoutDirty) DrawLayout(player, view);
+                SetClass(player, view, ScopeId, "is-spec", !alive);
+                foreach (int element in OffsetElements)
+                {
+                    bool moved = PrefsOf(player, view).PosOf(element) != null;
+                    SwapClass(player, view, ElementIds[element], "offset-y", moved ? "" : alive ? yClass : specYClass);
+                    SwapClass(player, view, ElementIds[element], "offset-x", moved ? "" : xClass);
+                }
+
+                if (view.Editing) continue;
                 TickMenu(player, view, tick);
-
-                SetClass(player, GetView(player), "js-skill", $"yOffset-{GetOffset(true)}", IsAlive(player));
-                SetClass(player, GetView(player), "js-skill", $"xOffset-{GetOffset(false)}", true);
-
-                SetClass(player, GetView(player), "js-menu", $"yOffset-{GetOffset(true)}", IsAlive(player));
-                SetClass(player, GetView(player), "js-menu", $"xOffset-{GetOffset(false)}", true);
 
                 if (view.SkillShown && tick - view.LastSkillTick > HideAfterTicks)
                 {
@@ -477,9 +561,18 @@ namespace src.utils
             }
         }
 
-        public static void Forget(int slot)
+        public static void Forget(CCSPlayerController player)
         {
-            views.Remove(slot);
+            if (!views.Remove(player.Slot, out var view)) return;
+            if (view.Editing) SavePrefs(player, view);
+            if (layout is not { IsValid: true }) return;
+
+            foreach (var ((panel, name), on) in view.Classes)
+            {
+                bool initial = name == OffClass && OffByDefault.Contains(panel);
+                if (on != initial) layout.SetHasClassForPlayer(player, panel, name, initial);
+            }
+            if (view.Editing) layout.SetInputCaptureEnabled(player, false);
         }
 
         public static void OnRoundStart()
@@ -492,10 +585,17 @@ namespace src.utils
             });
         }
 
+        public static void Unload()
+        {
+            if (layout is { IsValid: true }) layout.Remove();
+            Reset();
+        }
+
         public static void Reset()
         {
             layout = null;
             views.Clear();
+            wheelsRunning = 0;
         }
     }
 }

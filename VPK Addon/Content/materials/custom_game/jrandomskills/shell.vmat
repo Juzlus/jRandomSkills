@@ -1,0 +1,8 @@
+Layer0
+{
+	shader "csgo_complex.vfx"
+	TextureNormal "materials/custom_game/jrandomskills/shell_n.jpg"
+	TextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"
+	TextureColor "materials/custom_game/jrandomskills/shell.jpg"
+	TextureRoughness "[0.420000 0.420000 0.420000 0.000000]"
+}

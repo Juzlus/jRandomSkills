@@ -74,7 +74,7 @@ namespace src.player
             public int Count;
             public readonly int[] Buckets = new int[bucketBoundsMs.Length];
             public readonly List<double> Raw = [];
-            public DateTime WindowStart = DateTime.Now;
+            public long WindowStart = Stopwatch.GetTimestamp();
 
             private bool rawSorted;
 
@@ -149,7 +149,7 @@ namespace src.player
                 Array.Clear(Buckets);
                 Raw.Clear();
                 rawSorted = false;
-                WindowStart = DateTime.Now;
+                WindowStart = Stopwatch.GetTimestamp();
             }
         }
 
@@ -176,7 +176,7 @@ namespace src.player
             {
                 agg.Add(ms, alloc, gc);
 
-                if ((DateTime.Now - agg.WindowStart).TotalSeconds < reportSeconds) return;
+                if ((endTimestamp - agg.WindowStart) < reportSeconds * Stopwatch.Frequency) return;
 
                 if (agg.MaxMs >= maxThresholdMs)
                     Write($"{label} avg={agg.TotalMs / agg.Count:F2}ms p50={agg.Percentile(.5):F2}ms " +
@@ -251,6 +251,7 @@ namespace src.player
                     if (_writer == null)
                     {
                         Directory.CreateDirectory(logsFolder);
+                        Debug.PruneOldLogs(logsFolder, "perf_");
                         _writer = new StreamWriter(Path.Combine(logsFolder, $"perf_{sessionId}.txt"), append: true, System.Text.Encoding.UTF8) { AutoFlush = true };
                     }
                     _writer.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] [PERF] {message}");

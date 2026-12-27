@@ -126,7 +126,22 @@ namespace src.utils
             }
         }
 
-        public static bool IsHudFrame() => Server.TickCount % 4 == 0;
+        private static int frameTick;
+        private static int frameDepth;
+
+        public static int Tick => frameDepth > 0 ? frameTick : Server.TickCount;
+
+        public static void BeginFrame()
+        {
+            if (frameDepth++ == 0) frameTick = Server.TickCount;
+        }
+
+        public static void EndFrame()
+        {
+            if (frameDepth > 0) frameDepth--;
+        }
+
+        public static bool IsHudFrame() => Tick % 4 == 0;
 
         public static void RegisterSkill(Skills skill, string color, bool display = true)
         {
@@ -183,12 +198,12 @@ namespace src.utils
         public static void MarkGrenadeThrown(CCSPlayerController? player)
         {
             if (player == null || !player.IsValid) return;
-            lastGrenadeThrowTick[player.Key()] = Server.TickCount;
+            lastGrenadeThrowTick[player.Key()] = SkillUtils.Tick;
         }
 
         public static bool ThrewGrenadeRecently(CCSPlayerController player)
         {
-            return lastGrenadeThrowTick.TryGetValue(player.Key(), out int tick) && Server.TickCount - tick <= 128;
+            return lastGrenadeThrowTick.TryGetValue(player.Key(), out int tick) && SkillUtils.Tick - tick <= 128;
         }
 
         public static void ForgetGrenadeThrow(uint playerKey)
@@ -276,14 +291,6 @@ namespace src.utils
             return Vector.Zero;
         }
 
-        public static string SecondsToTimer(int totalSeconds)
-        {
-            if (totalSeconds <= 0) return "00:00";
-            int minutes = totalSeconds / 60;
-            int seconds = totalSeconds % 60;
-            return $"{minutes:D2}:{seconds:D2}";
-        }
-
         public static void SafeKillEntity<T>(uint? index) where T : CBaseEntity
         {
             if (index == null) return;
@@ -298,15 +305,6 @@ namespace src.utils
         public static bool IsValid(this CBaseEntity? ent)
         {
             return ent != null && ent.IsValid;
-        }
-
-        public static bool CheckPlayer(this CCSPlayerController? player)
-        {
-            return player != null
-                && player.IsValid
-                && player.PlayerPawn?.Value?.IsValid() == true
-                && player.PawnIsAlive
-                && (player?.Team is CsTeam.CounterTerrorist or CsTeam.Terrorist);
         }
 
 
@@ -607,9 +605,9 @@ namespace src.utils
 
         private static readonly ConcurrentDictionary<uint, (uint AttackerIndex, string? Weapon, bool Native, int ExpiryTick)> pendingKillCredits = [];
 
-        public static void RegisterKillCredit(uint victimIndex, uint attackerIndex, KillfeedIcons? killfeedIcon = null, bool native = false)
+        public static void RegisterKillCredit(uint victimIndex, uint attackerIndex, KillfeedIcons? killfeedIcon = null, bool native = false, Skills skill = Skills.None)
         {
-            pendingKillCredits[victimIndex] = (attackerIndex, killfeedIcon == null ? null : KillfeedIconsExtensions.ToIcon((KillfeedIcons)killfeedIcon), native, Server.TickCount + 64);
+            pendingKillCredits[victimIndex] = (attackerIndex, PanoramaHud.KillIcon(skill) ?? killfeedIcon?.ToIcon(), native, SkillUtils.Tick + 64);
         }
 
         public static bool TryConsumeKillCredit(uint victimIndex, out uint attackerIndex, out string? weapon, out bool native)
@@ -618,7 +616,7 @@ namespace src.utils
             weapon = null;
             native = false;
             if (!pendingKillCredits.TryRemove(victimIndex, out var credit)) return false;
-            if (credit.ExpiryTick < Server.TickCount) return false;
+            if (credit.ExpiryTick < SkillUtils.Tick) return false;
 
             attackerIndex = credit.AttackerIndex;
             weapon = credit.Weapon;
@@ -626,7 +624,7 @@ namespace src.utils
             return true;
         }
 
-        public static void CreateTracer(CCSPlayerController player, string particleName, CustomTraceResult result)
+        public static void CreateTracer(CCSPlayerController player, string particleName, CustomTraceResult result, float lifetime = 1f)
         {
             var pawn = player.PlayerPawn.Value;
             if (pawn == null || !pawn.IsValid || pawn.AbsOrigin == null) return;
@@ -635,7 +633,7 @@ namespace src.utils
             Vector start = new(pawn.AbsOrigin.X + forward.X * 16, pawn.AbsOrigin.Y + forward.Y * 16, pawn.AbsOrigin.Z + pawn.ViewOffset.Z - 6);
             Vector end = new(result.EndPos.X, result.EndPos.Y, result.EndPos.Z);
 
-            EntityManager.CreateTracer(player.Key(), particleName, start, end);
+            EntityManager.CreateTracer(player.Key(), particleName, start, end, lifetime);
         }
 
         public static void ClearKillCredits()
@@ -648,7 +646,15 @@ namespace src.utils
 
         public static void RegisterNativeKill(CCSPlayerPawn victimPawn, CBaseEntity attacker, CBaseEntity inflictor, DamageTypes_t damageType)
         {
-            pendingNativeKills[victimPawn.Index] = (attacker.EntityHandle.Raw, inflictor.EntityHandle.Raw, damageType, Server.TickCount + 64);
+            pendingNativeKills[victimPawn.Index] = (attacker.EntityHandle.Raw, inflictor.EntityHandle.Raw, damageType, SkillUtils.Tick + 64);
+        }
+
+        private static CCSPlayerController? NativeKiller(CCSPlayerPawn victim)
+        {
+            if (!pendingNativeKills.TryGetValue(victim.Index, out var kill)) return null;
+
+            var pawn = new CHandle<CCSPlayerPawn>(kill.AttackerHandle).Value;
+            return pawn == null || !pawn.IsValid ? null : pawn.Controller.Value?.As<CCSPlayerController>();
         }
 
         public static void ApplyNativeKill(CEntityInstance victim, CTakeDamageInfo info)
@@ -656,7 +662,7 @@ namespace src.utils
             if (pendingNativeKills.IsEmpty) return;
             if (!pendingNativeKills.TryGetValue(victim.Index, out var kill)) return;
 
-            if (kill.ExpiryTick < Server.TickCount)
+            if (kill.ExpiryTick < SkillUtils.Tick)
             {
                 pendingNativeKills.TryRemove(victim.Index, out _);
                 return;
@@ -768,7 +774,20 @@ namespace src.utils
         public static uint[] GetCursersOf(uint victimIndex)
         {
             lock (curseLock)
-                return [.. curserToVictim.Where(kvp => kvp.Value == victimIndex).Select(kvp => kvp.Key)];
+            {
+                if (curserToVictim.Count == 0) return [];
+
+                int count = 0;
+                foreach (var victim in curserToVictim.Values)
+                    if (victim == victimIndex) count++;
+                if (count == 0) return [];
+
+                var result = new uint[count];
+                int i = 0;
+                foreach (var (curser, victim) in curserToVictim)
+                    if (victim == victimIndex) result[i++] = curser;
+                return result;
+            }
         }
 
         public static void ClearCursesFor(uint playerIndex)
@@ -890,7 +909,7 @@ namespace src.utils
 
         public static Dictionary<uint, (CCSPlayerController Viewer, uint TargetKey)> GetFirstPersonObservers()
         {
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             if (tick == observersTick) return observers;
             observersTick = tick;
             observers.Clear();
@@ -970,7 +989,7 @@ namespace src.utils
 
         public static void ForgetHealthBeforeHit(uint playerKey) => healthBeforeHit.TryRemove(playerKey, out _);
 
-        public static bool TakeHealth(CCSPlayerPawn? pawn, int damage, CCSPlayerController? damageAttacker = null, KillfeedIcons? killfeedIcon = null)
+        public static bool TakeHealth(CCSPlayerPawn? pawn, int damage, CCSPlayerController? damageAttacker = null, KillfeedIcons? killfeedIcon = null, Skills skill = Skills.None)
         {
             if (pawn == null || !pawn.IsValid || pawn.LifeState != (byte)LifeState_t.LIFE_ALIVE)
                 return false;
@@ -1006,6 +1025,8 @@ namespace src.utils
                     return true;
             }
 
+            SkillDamage.Add(damageAttacker ?? NativeKiller(pawn), skill, victim, Math.Min(damage, pawn.Health), newHealth <= 0);
+
             pawn.Health = newHealth;
             NetStateFast.Changed(pawn, "CBaseEntity", "m_iHealth");
 
@@ -1018,7 +1039,7 @@ namespace src.utils
                     bool native = attackerPawn != null && attackerPawn.IsValid && world != null && world.IsValid && damageAttacker.Team != victim.Team;
                     if (native && !pendingNativeKills.ContainsKey(pawn.Index))
                         RegisterNativeKill(pawn, attackerPawn!, world!, DamageTypes_t.DMG_GENERIC);
-                    RegisterKillCredit(victim.Key(), damageAttacker.Key(), killfeedIcon, native);
+                    RegisterKillCredit(victim.Key(), damageAttacker.Key(), killfeedIcon, native, skill);
                 }
 
                 Server.NextFrame(() =>
@@ -1056,7 +1077,7 @@ namespace src.utils
         public static List<HiddenPawn> ResolveHiddenPawns(ICollection<uint> playerKeys, uint? bombOwnerIndex)
         {
             hiddenBuffer.Clear();
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
 
             foreach (var playerKey in playerKeys)
             {
@@ -1122,6 +1143,8 @@ namespace src.utils
             return [.. indexes];
         }
 
+        private static readonly Dictionary<uint, (uint Prop, float X, float Y, float Z, float Yaw)> followedProps = [];
+
         public static void FollowEmptyProp(uint ownerKey, CCSPlayerPawn? pawn)
         {
             if (pawn == null || !pawn.IsValid) return;
@@ -1129,14 +1152,27 @@ namespace src.utils
             var props = EntityManager.GetPlayerEntities(ownerKey, "empty_prop");
             if (props.Count == 0) return;
 
-            var prop = Utilities.GetEntityFromIndex<CDynamicProp>((int)props[0]);
-            if (prop == null || !prop.IsValid) return;
-
             var origin = pawn.AbsOrigin;
             if (origin == null) return;
 
-            prop.Teleport(new Vector(origin.X, origin.Y, origin.Z + 30), new QAngle(0, pawn.V_angle.Y, 0), null);
+            uint propIndex = props[0];
+            nint? propPointer = CounterStrikeSharp.API.Modules.Entities.EntitySystem.GetEntityByIndex(propIndex);
+            if (propPointer is not { } propPtr || propPtr == nint.Zero) return;
+            uint propRaw = CounterStrikeSharp.API.Modules.Entities.EntitySystem.GetRawHandleFromEntityPointer(propPtr);
+
+            float x = origin.X, y = origin.Y, z = origin.Z + 30, yaw = pawn.V_angle.Y;
+            if (followedProps.TryGetValue(ownerKey, out var last) && last.Prop == propRaw
+                && MathF.Abs(last.X - x) < 0.5f && MathF.Abs(last.Y - y) < 0.5f && MathF.Abs(last.Z - z) < 0.5f && MathF.Abs(last.Yaw - yaw) < 1f)
+                return;
+
+            var prop = Utilities.GetEntityFromIndex<CDynamicProp>((int)propIndex);
+            if (prop == null || !prop.IsValid) return;
+
+            prop.Teleport(new Vector(x, y, z), new QAngle(0, yaw, 0), null);
+            followedProps[ownerKey] = (propRaw, x, y, z, yaw);
         }
+
+        public static void ForgetFollowedProp(uint ownerKey) => followedProps.Remove(ownerKey);
 
         public static void HideCarriedEntities(CCheckTransmitInfo info, in HiddenPawn target)
         {
@@ -1208,19 +1244,6 @@ namespace src.utils
 
                 targetPawn.Look(lastAngle);
             });
-        }
-
-        private static int lastForceFullUpdateAll = int.MinValue;
-
-        public static void ForceFullUpdateToAll()
-        {
-            if (!Config.LoadedConfig.EnableFullForceUpdate) return;
-
-            int tickCount = Server.TickCount;
-            if (tickCount == lastForceFullUpdateAll) return;
-
-            lastForceFullUpdateAll = tickCount;
-            ForceFullUpdateToAllChunked(1);
         }
 
         public static void ForceFullUpdateToAllChunked(int clientsPerFrame = 2)
@@ -1405,7 +1428,7 @@ namespace src.utils
         private static void ApplyMenuVisibleItems()
         {
             int visibleItems = Config.LoadedConfig.HtmlHudCustomisation.WSADMenuVisibleItems;
-            WASDMenuAPI.WasdMenuPlayer.DefaultVisibleOptions = visibleItems < 1 ? 3 : Math.Min(visibleItems, 10);
+            WASDMenuAPI.WasdMenuPlayer.DefaultVisibleOptions = visibleItems < 1 ? 4 : Math.Min(visibleItems, 10);
         }
 
         public static void CloseMenu(CCSPlayerController? player)
@@ -1477,7 +1500,7 @@ namespace src.utils
             if (player == null || !player.IsValid) return;
 
             var playerInfo = PlayerManager.GetPlayer(player);
-            if (playerInfo == null || playerInfo.HideHUD >= Server.TickCount) return;
+            if (playerInfo == null || playerInfo.HideHUD >= SkillUtils.Tick) return;
 
             if (player.IsBot)
             {
@@ -1567,7 +1590,7 @@ namespace src.utils
             manager.OpenMainMenu(player, menu);
         }
 
-        private static IWasdMenu NewMenu(IWasdMenuManager manager, CCSPlayerController player, string hudContent, bool largeSpacer)
+        private static IWasdMenu NewMenu(IWasdMenuManager manager, CCSPlayerController player, string hudContent, bool largeSpacer, bool closable = false)
         {
             var config = Config.LoadedConfig.HtmlHudCustomisation;
             var emptySymbol = $"<font class='fontSize-{(largeSpacer ? "l" : "ml")}'> </font>";
@@ -1575,7 +1598,10 @@ namespace src.utils
             string controllsLine = string.IsNullOrEmpty(config.WSADMenuControllsLineSize) ? "" :
                 $"{emptySymbol}<font class='fontSize-{config.WSADMenuControllsLineSize}' color='{config.WSADMenuControllsLineColor1}'>{player.GetTranslationWithoutIlliterate($"menu_controlls_scroll")}</font>"
                 + $"<font class='fontSize-{config.WSADMenuControllsLineSize}' color='{config.WSADMenuControllsLineColor2}'>{player.GetTranslationWithoutIlliterate($"menu_controlls_padding")}</font>"
-                + $"<font class='fontSize-{config.WSADMenuControllsLineSize}' color='{config.WSADMenuControllsLineColor3}'>{player.GetTranslationWithoutIlliterate($"menu_controlls_select")}</font>{emptySymbol}<br>";
+                + $"<font class='fontSize-{config.WSADMenuControllsLineSize}' color='{config.WSADMenuControllsLineColor3}'>{player.GetTranslationWithoutIlliterate($"menu_controlls_select")}</font>"
+                + (!closable ? "" : $"<font class='fontSize-{config.WSADMenuControllsLineSize}' color='{config.WSADMenuControllsLineColor2}'>{player.GetTranslationWithoutIlliterate($"menu_controlls_padding")}</font>"
+                + $"<font class='fontSize-{config.WSADMenuControllsLineSize}' color='{config.WSADMenuControllsLineColor3}'>{player.GetTranslationWithoutIlliterate($"menu_controlls_close")}</font>")
+                + $"{emptySymbol}<br>";
 
             string itemText = $"<font class='fontSize-{config.WSADMenuItemLineSize}' color='{config.WSADMenuItemLineColor}'>{{0}}</font><br>";
             string itemHoverText = $"<font class='fontSize-{config.WSADMenuItemLineSize}'><font color='purple'>[ </font><font color='{config.WSADMenuItemHoverLineColor}'>{{0}}</font><font color='purple'> ]</font></font><br>";
@@ -1593,7 +1619,7 @@ namespace src.utils
             if (!string.IsNullOrWhiteSpace(info) && !string.IsNullOrEmpty(config.WSADMenuSelectInfoLineSize))
                 hudContent += $"<font class='fontSize-{config.WSADMenuSelectInfoLineSize}' color='{config.WSADMenuSelectInfoLineColor}'>{info}</font><br>";
 
-            return NewMenu(manager, player, hudContent, true);
+            return NewMenu(manager, player, hudContent, true, true);
         }
 
         public static void OpenMenu(CCSPlayerController player, IWasdMenu menu)

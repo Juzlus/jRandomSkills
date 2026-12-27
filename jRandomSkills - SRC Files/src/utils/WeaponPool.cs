@@ -25,10 +25,7 @@ namespace src.utils
         public static string[] GrenadeList { get { Build(); return grenadeArray; } }
         public static string[] AllList { get { Build(); return allArray; } }
 
-        public static bool IsRifle(string? weapon) => weapon != null && Rifles.Contains(Normalize(weapon));
-        public static bool IsPistol(string? weapon) => weapon != null && Pistols.Contains(Normalize(weapon));
         public static bool IsGrenade(string? weapon) => weapon != null && Grenades.Contains(Normalize(weapon));
-        public static bool IsWeapon(string? weapon) => weapon != null && All.Contains(Normalize(weapon));
 
         public static string Normalize(string weapon)
         {

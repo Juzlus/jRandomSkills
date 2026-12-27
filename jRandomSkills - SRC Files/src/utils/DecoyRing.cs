@@ -23,13 +23,25 @@ namespace src.utils
 
         private const float maxLifetime = 25f;
 
-        private const int spawnFrames = 4;
+        private const int spawnFrames = 14;
+
+        private static readonly Dictionary<Skills, string> effects = new()
+        {
+            [Skills.Airstrike] = "airstrike_aim",
+            [Skills.BreachZone] = "breach",
+            [Skills.FireRain] = "firerain",
+            [Skills.FrozenDecoy] = "frozen",
+            [Skills.GravityDecoy] = "gravity",
+            [Skills.MagneticDecoy] = "magnetic",
+            [Skills.ThunderGod] = "storm",
+        };
 
         private static readonly ConcurrentDictionary<string, Ring> rings = [];
         private static int generationCounter;
 
         private sealed class Ring
         {
+            public uint? Effect { get; set; }
             public uint? Disc { get; set; }
             public List<uint> Beams { get; } = [];
             public bool Cancelled { get; set; }
@@ -41,7 +53,7 @@ namespace src.utils
             jRandomSkills.Instance.AddToManifest(discModel);
         }
 
-        public static void Show(Skills skill, uint id, Vector center, float radius)
+        public static void Show(Skills skill, uint id, Vector center, float radius, string? effect = null, float seconds = 0)
         {
             if (radius <= 0 || !Config.LoadedConfig.ShowDecoyRing) return;
 
@@ -50,15 +62,19 @@ namespace src.utils
             var ring = new Ring { Generation = generation };
             if (!rings.TryAdd(key, ring)) return;
 
-            SpawnDisc(center, radius, ring);
+            if (WorkshopEffects.Ready && (effect ?? effects.GetValueOrDefault(skill)) is { } name)
+                ring.Effect = WorkshopEffects.Show(name, center, radius, seconds);
+            else
+                SpawnDisc(center, radius, ring);
 
-            if (!EntityManager.OverBudget())
+            if (ring.Disc != null && !EntityManager.OverBudget())
             {
                 var segments = new List<(Vector From, Vector To)>(outerSegments + innerSegments);
                 CollectRing(center, radius, outerSegments, segments);
                 CollectRing(center, radius * .5f, innerSegments, segments);
 
-                SpawnBeamChunk(ring, segments, 0, GetSkillColor(skill));
+                var color = GetSkillColor(skill);
+                Server.NextFrame(() => SpawnBeamChunk(ring, segments, 0, color));
             }
 
             jRandomSkills.Instance.AddTimer(maxLifetime, () =>
@@ -66,6 +82,14 @@ namespace src.utils
                 if (rings.TryGetValue(key, out var current) && current.Generation == generation)
                     Hide(skill, id);
             }, TimerFlags.STOP_ON_MAPCHANGE);
+        }
+
+        public static bool Move(Skills skill, uint id, Vector center)
+        {
+            if (!rings.TryGetValue(MakeKey(skill, id), out var ring) || ring.Effect == null) return false;
+
+            WorkshopEffects.Move(ring.Effect.Value, center);
+            return true;
         }
 
         public static void Hide(Skills skill, uint id)
@@ -96,6 +120,12 @@ namespace src.utils
 
             ring.Beams.Clear();
 
+            if (ring.Effect != null)
+            {
+                WorkshopEffects.Hide(ring.Effect.Value);
+                ring.Effect = null;
+            }
+
             if (ring.Disc == null) return;
 
             uint discIndex = ring.Disc.Value;
@@ -117,7 +147,10 @@ namespace src.utils
                 if (!string.IsNullOrEmpty(hex))
                     return ColorTranslator.FromHtml(hex);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                src.player.Debug.WriteToDebug($"DecoyRing: invalid color for {skill}, using white ({ex.Message})", DebugCategory.Skill);
+            }
 
             return Color.White;
         }

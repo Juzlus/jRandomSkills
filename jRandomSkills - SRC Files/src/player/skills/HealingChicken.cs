@@ -15,6 +15,7 @@ namespace src.player.skills
         private class ChickenState
         {
             public CChicken? Chicken { get; set; }
+            public uint? Effect { get; set; }
             public bool HasLast { get; set; }
             public float LastX { get; set; }
             public float LastY { get; set; }
@@ -24,6 +25,7 @@ namespace src.player.skills
 
         private static readonly ConcurrentDictionary<uint, List<ChickenState>> activeChickens = new();
         private static readonly ConcurrentDictionary<uint, (uint ownerIndex, int health)> chickenOwners = new();
+        private const float effectRadius = 30f;
         private const string chickenParticle = "particles/critters/chicken/chicken_goop.vpcf";
 
         public static void LoadSkill()
@@ -96,11 +98,21 @@ namespace src.player.skills
             SkillUtils.ResetPrintHTML(player);
             if (activeChickens.TryRemove(player.Key(), out var chickens))
                 foreach (var state in chickens)
+                {
+                    HideEffect(state);
                     if (state.Chicken != null && state.Chicken.IsValid)
                     {
                         chickenOwners.TryRemove(state.Chicken.Index, out _);
                         state.Chicken.Remove();
                     }
+                }
+        }
+
+        private static void HideEffect(ChickenState state)
+        {
+            if (state.Effect == null) return;
+            WorkshopEffects.Hide(state.Effect.Value);
+            state.Effect = null;
         }
 
         private static void SpawnChicken(CCSPlayerController player)
@@ -136,7 +148,7 @@ namespace src.player.skills
                 chicken.Teleport(new Vector(pawn.AbsOrigin.X + offset.X, pawn.AbsOrigin.Y + offset.Y, pawn.AbsOrigin.Z + offset.Z));
                 chicken.Leader.Raw = pawn.Index;
 
-                list.Add(new ChickenState { Chicken = chicken, TickCounter = 0 });
+                list.Add(new ChickenState { Chicken = chicken, TickCounter = 0, Effect = WorkshopEffects.Attach("heal_chicken", chicken, player.Key(), effectRadius) });
             }
 
             activeChickens[player.Key()] = list;
@@ -189,6 +201,7 @@ namespace src.player.skills
                     var chickenOrigin = chicken != null && chicken.IsValid ? chicken.AbsOrigin : null;
                     if (chicken == null || chickenOrigin == null)
                     {
+                        HideEffect(state);
                         chickens.RemoveAt(i);
                         continue;
                     }
@@ -247,7 +260,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#b5ab8f", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Legendary, int amount = 3, int heal = 2, int tickCooldown = 16, float healRadius = 150.0f, int chickenHealth = 50, float boostFactor = 2.5f, float returnDistance = 500f, int materialGroup = 3) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Rare, int amount = 4, int heal = 1, int tickCooldown = 16, float healRadius = 150.0f, int chickenHealth = 25, float boostFactor = 2.5f, float returnDistance = 500f, int materialGroup = 3) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public int Amount { get; set; } = amount;
             public int Heal { get; set; } = heal;

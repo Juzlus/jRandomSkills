@@ -25,7 +25,7 @@ namespace src.player.skills
             if (players.IsEmpty || jRandomSkills.Instance.GameRules?.FreezePeriod == true) return;
 
             int cooldown = Math.Max(1, (int)(SkillsInfo.GetValue<float>(skillName, "cooldown") * 64));
-            if (Server.TickCount % cooldown != 0) return;
+            if (SkillUtils.Tick % cooldown != 0) return;
             int damage = SkillsInfo.GetValue<int>(skillName, "damage");
 
             var owner = GetSkillOwner();
@@ -41,7 +41,7 @@ namespace src.player.skills
                 bool hasC4 = pawn.WeaponServices.MyWeapons.Any(w => w.Value?.DesignerName == "weapon_c4");
                 if (!hasC4) continue;
 
-                SkillUtils.TakeHealth(pawn, damage, owner, KillfeedIcons.C4);
+                SkillUtils.TakeHealth(pawn, damage, owner, KillfeedIcons.C4, skillName);
                 SkillUtils.EmitSoundToPlayer(playerEvent, hurtSound, SkillsInfo.GetValue<float>(skillName, "soundVolume"));
             }
         }
@@ -129,7 +129,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#baf081", CsTeam onlyTeam = CsTeam.CounterTerrorist, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common, float cooldown = 1, int damage = 2, float soundVolume = .35f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.CounterTerrorist, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Epic, float cooldown = 1, int damage = 4, float soundVolume = .35f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;

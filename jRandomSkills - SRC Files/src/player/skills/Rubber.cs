@@ -53,7 +53,7 @@ namespace src.player.skills
 
             var rubberTime = SkillsInfo.GetValue<float>(skillName, "slownessTime");
             if (attackerInfo?.Skill == skillName)
-                playersToSlow.AddOrUpdate(victim.Key(), Server.TickCount + (64 * rubberTime), (k, v) => Server.TickCount + (64 * rubberTime));
+                playersToSlow.AddOrUpdate(victim.Key(), SkillUtils.Tick + (64 * rubberTime), (k, v) => SkillUtils.Tick + (64 * rubberTime));
         }
 
         public static void OnTick()
@@ -68,7 +68,7 @@ namespace src.player.skills
                 var player = PlayerManager.GetController(playerIndex);
                 if (player == null || !player.IsValid) continue;
 
-                if (time >= Server.TickCount)
+                if (time >= SkillUtils.Tick)
                     ChangeVelocity(player);
                 else
                     playersToSlow.TryRemove(item.Key, out _);
@@ -85,7 +85,7 @@ namespace src.player.skills
             pawn.VelocityModifier = SkillsInfo.GetValue<float>(skillName, "slownessModifier");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#8B4513", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float slownessTime = 2f, float slownessModifier = .2f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float slownessTime = 1f, float slownessModifier = .2f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SlownessTime { get; set; } = slownessTime;
             public float SlownessModifier { get; set; } = slownessModifier;

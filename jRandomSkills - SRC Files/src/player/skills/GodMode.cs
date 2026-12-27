@@ -13,6 +13,7 @@ namespace src.player.skills
         private const Skills skillName = Skills.GodMode;
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
         private static readonly object setLock = new();
+        private const string aura = "aura_godmode";
 
         public static bool HaveHodMode(uint playerIndex) => SkillPlayerInfo.TryGetValue(playerIndex, out var skillInfo) && skillInfo.CanUse == false;
 
@@ -66,6 +67,7 @@ namespace src.player.skills
             {
                 playerPawn.TakesDamage = true;
                 RestoreRender(playerPawn, skillInfo?.OriginalRender);
+                PlayerAura.Set(player, aura, false);
             }
         }
 
@@ -135,6 +137,7 @@ namespace src.player.skills
                     PlayerManager.GetPlayerFromEvent(player)?.PrintToChat($" {ChatColors.Green} {player.GetTranslation("godmode_on")}");
                     player.PlayerPawn.Value.TakesDamage = false;
                     SetGodModeRender(player.PlayerPawn.Value, skillInfo);
+                    PlayerAura.Set(player, aura, true);
 
                     Instance.AddTimer(SkillsInfo.GetValue<float>(skillName, "duration"), () =>
                     {
@@ -153,6 +156,7 @@ namespace src.player.skills
 
                             player.PlayerPawn.Value.TakesDamage = true;
                             RestoreRender(player.PlayerPawn.Value, originalRender);
+                            PlayerAura.Set(player, aura, false);
                             PlayerManager.GetPlayerFromEvent(player)?.PrintToChat($" {ChatColors.Red} {player.GetTranslation("godmode_off")}");
 
                             if (player.PlayerPawn.Value.Health <= 0)
@@ -173,7 +177,7 @@ namespace src.player.skills
             public Color? OriginalRender { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#e0d83a", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 30f, float duration = 2f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Epic, float cooldown = 25f, float duration = 3f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
             public float Duration { get; set; } = duration;

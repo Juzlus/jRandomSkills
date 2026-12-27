@@ -15,6 +15,8 @@ namespace src.player.skills
         private const Skills skillName = Skills.Ninja;
         private static readonly ConcurrentDictionary<nint, float> invisibilityChanged = [];
         private static readonly ConcurrentDictionary<uint, byte> invisiblePlayers = [];
+        private static readonly ConcurrentDictionary<uint, int> hideSince = [];
+        private const int HideDelayTicks = 32;
         private const string bloodParticle = "particles/blood_impact/blood_impact_high.vpcf";
         private const string cameraViewModel = "models/sprays/spray_plane.vmdl";
         private static readonly object setLock = new();
@@ -44,6 +46,7 @@ namespace src.player.skills
             {
                 invisibilityChanged.Clear();
                 invisiblePlayers.Clear();
+                hideSince.Clear();
             }
         }
 
@@ -72,9 +75,10 @@ namespace src.player.skills
         public static void RevealOnDeath(uint playerIndex)
         {
             invisiblePlayers.TryRemove(playerIndex, out _);
+            hideSince.TryRemove(playerIndex, out _);
         }
 
-        public static void CheckTransmit([CastFrom(typeof(nint))] CCheckTransmitInfoList infoList)
+        public static void CheckTransmit(TransmitList infoList)
         {
             if (invisiblePlayers.IsEmpty) return;
 
@@ -88,7 +92,7 @@ namespace src.player.skills
             {
                 if (player == null || !player.IsValid || player.Team == CsTeam.Spectator) continue;
 
-                var targetHandle = player.Pawn.Value?.ObserverServices?.ObserverTarget.Value?.Handle ?? nint.Zero;
+                var targetHandle = player.PawnIsAlive ? nint.Zero : player.Pawn.Value?.ObserverServices?.ObserverTarget.Value?.Handle ?? nint.Zero;
 
                 foreach (var target in hidden)
                 {
@@ -111,7 +115,7 @@ namespace src.player.skills
 
         public static void OnTick()
         {
-            if (Server.TickCount % 2 != 0) return;
+            if (SkillUtils.Tick % 2 != 0) return;
 
             PlayerManager.FillSkillHolders(skillName, holderBuffer);
             foreach (var player in holderBuffer)
@@ -135,6 +139,7 @@ namespace src.player.skills
         {
             SkillUtils.SetPlayerInvisibility(player, 0);
             invisiblePlayers.TryRemove(player.Key(), out _);
+            hideSince.TryRemove(player.Key(), out _);
             SkillUtils.ResetPrintHTML(player);
             EntityManager.DestroyPlayerEntities(player.Key());
         }
@@ -195,22 +200,37 @@ namespace src.player.skills
             var playerInfo = PlayerManager.GetPlayer(playerEvent);
             bool hudMissing = playerInfo != null && string.IsNullOrEmpty(playerInfo.PrintHTML);
 
-            if (invisibilityChanged.TryGetValue(playerEvent.Handle, out float oldInvisibility))
-                if (percentInvisibility == oldInvisibility && !hudMissing)
-                    return;
-
-            if (playerInfo != null)
-                playerInfo.PrintHTML = BuildHud(playerEvent, percentInvisibility);
-
-            invisibilityChanged.AddOrUpdate(playerEvent.Handle, percentInvisibility, (_, _) => percentInvisibility);
-
-            if (percentInvisibility > .9)
-                invisiblePlayers.TryAdd(playerEvent.Key(), 0);
-            else
+            bool changed = !invisibilityChanged.TryGetValue(playerEvent.Handle, out float oldInvisibility) || percentInvisibility != oldInvisibility || hudMissing;
+            if (changed)
             {
-                SkillUtils.SetPlayerInvisibility(playerEvent, percentInvisibility);
-                invisiblePlayers.TryRemove(playerEvent.Key(), out _);
+                if (playerInfo != null)
+                    playerInfo.PrintHTML = BuildHud(playerEvent, percentInvisibility);
+                invisibilityChanged.AddOrUpdate(playerEvent.Handle, percentInvisibility, (_, _) => percentInvisibility);
             }
+
+            uint key = playerEvent.Key();
+            if (percentInvisibility > .9)
+            {
+                if (invisiblePlayers.ContainsKey(key)) return;
+
+                int tick = SkillUtils.Tick;
+                int since = hideSince.GetOrAdd(key, tick);
+                if (tick < since) hideSince[key] = since = tick;
+                if (tick - since < HideDelayTicks)
+                {
+                    if (changed) SkillUtils.SetPlayerInvisibility(playerEvent, .9f);
+                    return;
+                }
+
+                hideSince.TryRemove(key, out _);
+                invisiblePlayers.TryAdd(key, 0);
+                return;
+            }
+
+            hideSince.TryRemove(key, out _);
+            if (!changed) return;
+            SkillUtils.SetPlayerInvisibility(playerEvent, percentInvisibility);
+            invisiblePlayers.TryRemove(key, out _);
         }
 
         private static string BuildHud(CCSPlayerController player, float percentInvisibility)
@@ -237,7 +257,7 @@ namespace src.player.skills
             particle.AcceptInput("Start");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#dedede", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float idlePercentInvisibility = .3f, float duckPercentInvisibility = .3f, float knifePercentInvisibility = .3f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Epic, float idlePercentInvisibility = .3f, float duckPercentInvisibility = .3f, float knifePercentInvisibility = .3f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float IdlePercentInvisibility { get; set; } = idlePercentInvisibility;
             public float DuckPercentInvisibility { get; set; } = duckPercentInvisibility;

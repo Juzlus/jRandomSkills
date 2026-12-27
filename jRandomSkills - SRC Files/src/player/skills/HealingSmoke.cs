@@ -10,13 +10,19 @@ namespace src.player.skills
     public class HealingSmoke : ISkill
     {
         private const Skills skillName = Skills.HealingSmoke;
-        private static readonly ConcurrentDictionary<Vector, uint> smokes = [];
+        private static readonly ConcurrentDictionary<Vector, (uint Owner, uint? Effect)> smokes = [];
 
         private static void RemoveOwnerSmokes(uint ownerIndex)
         {
             foreach (var smoke in smokes)
-                if (smoke.Value == ownerIndex)
-                    smokes.TryRemove(smoke.Key, out _);
+                if (smoke.Value.Owner == ownerIndex)
+                    RemoveSmoke(smoke.Key);
+        }
+
+        private static void RemoveSmoke(Vector position)
+        {
+            if (smokes.TryRemove(position, out var smoke) && smoke.Effect != null)
+                WorkshopEffects.Hide(smoke.Effect.Value);
         }
         private readonly static ConcurrentDictionary<uint, int> playersWithSkill = [];
 
@@ -43,7 +49,9 @@ namespace src.player.skills
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
 
-            smokes.TryAdd(new Vector(@event.X, @event.Y, @event.Z), player.Key());
+            Vector position = new(@event.X, @event.Y, @event.Z);
+            uint? effect = WorkshopEffects.Ready ? WorkshopEffects.Show("heal", position, SkillsInfo.GetValue<float>(skillName, "smokeRadius"), 0f) : null;
+            smokes.TryAdd(position, (player.Key(), effect));
         }
 
         public static void SmokegrenadeExpired(EventSmokegrenadeExpired @event)
@@ -52,7 +60,7 @@ namespace src.player.skills
             if (player == null || !player.IsValid) return;
 
             foreach (var smoke in smokes.Keys.Where(v => v.X == @event.X && v.Y == @event.Y && v.Z == @event.Z))
-                smokes.TryRemove(smoke, out _);
+                RemoveSmoke(smoke);
         }
 
         public static void OnEntitySpawned(CEntityInstance entity)
@@ -85,7 +93,7 @@ namespace src.player.skills
         public static void OnTick()
         {
             int tick = Math.Max(1, SkillsInfo.GetValue<int>(skillName, "tickCooldown"));
-            if (Server.TickCount % tick != 0) return;
+            if (SkillUtils.Tick % tick != 0) return;
 
             float smokeRadius = SkillsInfo.GetValue<float>(skillName, "smokeRadius");
             int smokeHeal = SkillsInfo.GetValue<int>(skillName, "smokeHeal");
@@ -167,7 +175,7 @@ namespace src.player.skills
             SkillUtils.UpdateGrenadeCount(player, CsItem.SmokeGrenade, 1);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#1fe070", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int smokeHeal = 1, float smokeRadius = 180, int tickCooldown = 16, int grenadeLimit = 1, float soundVolume = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int smokeHeal = 1, float smokeRadius = 180, int tickCooldown = 16, int grenadeLimit = 2, float soundVolume = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public int SmokeHeal { get; set; } = smokeHeal;

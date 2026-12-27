@@ -48,8 +48,8 @@ namespace src.player.skills
 
         private static void SpawnExplosion(Vector vector, CCSPlayerController player)
         {
-            lastTickByPlayer[player.Key()] = Server.TickCount;
-            nades.GetOrAdd(Server.TickCount, static _ => new ConcurrentQueue<(byte, uint)>()).Enqueue((player.TeamNum, player.Key()));
+            lastTickByPlayer[player.Key()] = SkillUtils.Tick;
+            nades.GetOrAdd(SkillUtils.Tick, static _ => new ConcurrentQueue<(byte, uint)>()).Enqueue((player.TeamNum, player.Key()));
             SkillUtils.CreateHEGrenadeProjectile(vector, angle, new Vector(0, 0, 0), player.TeamNum);
         }
 
@@ -60,7 +60,7 @@ namespace src.player.skills
             var heProjectile = entity.As<CBaseCSGrenadeProjectile>();
             if (heProjectile == null || !heProjectile.IsValid || heProjectile.AbsRotation == null) return;
 
-            int spawnTick = Server.TickCount;
+            int spawnTick = SkillUtils.Tick;
 
             Server.NextFrame(() =>
             {
@@ -119,8 +119,9 @@ namespace src.player.skills
             var owner = PlayerManager.GetController(ownerIndex);
             if (owner != null && !owner.IsValid) owner = null;
 
+            if (owner != null) SkillDamage.Credited(victim.Key(), owner.Key(), skillName);
             if (owner != null && SkillUtils.IsPredictedLethal(damageInfo, victimPawn))
-                SkillUtils.RegisterKillCredit(victim.Key(), owner.Key(), KillfeedIcons.Explosion);
+                SkillUtils.RegisterKillCredit(victim.Key(), owner.Key(), KillfeedIcons.Explosion, skill: skillName);
         }
 
         private static bool NearlyEquals(float a, float b, float epsilon = 0.001f) => Math.Abs(a - b) < epsilon;
@@ -133,7 +134,7 @@ namespace src.player.skills
             if (player == null || !player.IsValid) return;
 
             // One explosion per player per tick: a shotgun reports every pellet as its own impact.
-            if (lastTickByPlayer.TryGetValue(player.Key(), out int last) && last == Server.TickCount) return;
+            if (lastTickByPlayer.TryGetValue(player.Key(), out int last) && last == SkillUtils.Tick) return;
 
             var pos = new Vector(@event.X, @event.Y, @event.Z);
 
@@ -144,7 +145,7 @@ namespace src.player.skills
                 SpawnExplosion(pos, player);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#9c0000", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float damage = 25f, float damageRadius = 210f, float chanceFrom = .15f, float chanceTo = .3f, float dmgReductionForTeamates = 0.5f, bool friendlyFire = true) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float damage = 30f, float damageRadius = 180f, float chanceFrom = .15f, float chanceTo = .3f, float dmgReductionForTeamates = 0.3f, bool friendlyFire = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Damage { get; set; } = damage;
             public float DamageRadius { get; set; } = damageRadius;

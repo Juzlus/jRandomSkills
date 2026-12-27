@@ -217,11 +217,6 @@ namespace src.utils
             return Vector3.Distance(result.StartPos, result.EndPos);
         }
 
-        public static Vector3 Direction(this CustomTraceResult result)
-        {
-            return Vector3.Normalize(result.EndPos - result.Normal);
-        }
-
         public static bool HitEntityByDesignerName<T>(this CustomTraceResult result, out T? entity, string designerName, DesignerNameMatchType matchType = DesignerNameMatchType.Equals) where T : CEntityInstance
         {
             if (result.HitEntity == IntPtr.Zero)
@@ -278,31 +273,6 @@ namespace src.utils
             return false;
         }
 
-        public static bool HitWeapon(this CustomTraceResult result, out CBasePlayerWeapon? weapon)
-        {
-            return result.HitEntityByDesignerName<CBasePlayerWeapon>(out weapon, "weapon_", DesignerNameMatchType.StartsWith);
-        }
-
-        public static bool HitChicken(this CustomTraceResult result, out CChicken? chicken)
-        {
-            return result.HitEntityByDesignerName<CChicken>(out chicken, "chicken");
-        }
-
-        public static bool HitButton(this CustomTraceResult result, out CBaseButton? button)
-        {
-            return result.HitEntityByDesignerName<CBaseButton>(out button, "func_door");
-        }
-
-        public static bool HitBuyzone(this CustomTraceResult result, out CBuyZone? buyzone)
-        {
-            return result.HitEntityByDesignerName<CBuyZone>(out buyzone, "func_buyzone");
-        }
-
-        public static bool HitSky(this CustomTraceResult result, out CEnvSky? sky)
-        {
-            return result.HitEntityByDesignerName<CEnvSky>(out sky, "env_sky");
-        }
-
         public static bool HitDoor(this CustomTraceResult result, out CBaseDoor? door)
         {
             return result.HitEntityByDesignerName<CBaseDoor>(out door, "func_door");
@@ -311,31 +281,6 @@ namespace src.utils
         public static bool HitDoor(this CustomTraceResult result, out CRotDoor? door)
         {
             return result.HitEntityByDesignerName<CRotDoor>(out door, "func_door_rotating");
-        }
-
-        public static bool HitLadder(this CustomTraceResult result, out CFuncLadder? ladder)
-        {
-            return result.HitEntityByDesignerName<CFuncLadder>(out ladder, "func_ladder");
-        }
-
-        public static bool HitGrenade(this CustomTraceResult result, out CBaseCSGrenade? grenade)
-        {
-            return result.HitEntityByDesignerName<CBaseCSGrenade>(out grenade, "grenade");
-        }
-
-        public static bool HitPlantedC4(this CustomTraceResult result, out CPlantedC4? c4)
-        {
-            return result.HitEntityByDesignerName<CPlantedC4>(out c4, "planted_c4");
-        }
-
-        public static bool HitPointWorldText(this CustomTraceResult result, out CPointWorldText? pointWorldText)
-        {
-            return result.HitEntityByDesignerName<CPointWorldText>(out pointWorldText, "point_worldtext");
-        }
-
-        public static bool HitC4(this CustomTraceResult result, out CC4? c4)
-        {
-            return result.HitEntityByDesignerName<CC4>(out c4, "weapon_c4");
         }
 
         public static bool HitWorld(this CustomTraceResult result, out CWorld? world)

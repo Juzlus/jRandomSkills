@@ -37,7 +37,8 @@ namespace src.player.skills
             var spawnpoint = SkillUtils.GetSpawnPointVector(victim);
             if (spawnpoint == null) return;
 
-            victim!.PlayerPawn!.Value!.Teleport(spawnpoint);
+            WorkshopEffects.Blink(victim!.PlayerPawn!.Value!.AbsOrigin, spawnpoint);
+            victim.PlayerPawn.Value.Teleport(spawnpoint);
             playersToSender.TryAdd(victim.Handle, 0);
         }
 
@@ -46,7 +47,7 @@ namespace src.player.skills
             playersToSender.TryRemove(player.Handle, out _);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#a68132", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
         }
     }

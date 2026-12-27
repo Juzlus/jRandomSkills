@@ -85,7 +85,7 @@ namespace src.player.skills
             var attackerInfo = PlayerManager.GetPlayer(PlayerManager.GetPlayerEvent(attacker) ?? attacker);
             if (attackerInfo?.Skill != skillName) return;
 
-            SkillUtils.TakeHealth(victim!.PlayerPawn.Value, SkillsInfo.GetValue<int>(skillName, "damageDeal"), attacker, KillfeedIcons.Decoy);
+            SkillUtils.TakeHealth(victim!.PlayerPawn.Value, SkillsInfo.GetValue<int>(skillName, "damageDeal"), attacker, KillfeedIcons.Decoy, skillName);
         }
 
         public static void OnEntitySpawned(CEntityInstance entity)
@@ -111,6 +111,13 @@ namespace src.player.skills
 
             decoy.Collision.CollisionAttribute.InteractsWith = pawn.Collision.CollisionAttribute.InteractsWith;
             decoy.Collision.CollisionGroup = pawn.Collision.CollisionGroup;
+
+            if (!WorkshopEffects.Ready) return;
+            Server.NextFrame(() =>
+            {
+                if (decoy.IsValid)
+                    decoy.SetModel(WorkshopEffects.Model("baseball"));
+            });
         }
 
         public static void DecoyStarted(EventDecoyStarted @event)
@@ -128,7 +135,7 @@ namespace src.player.skills
 
         public static void OnTick()
         {
-            if (Server.TickCount % 8 != 0) return;
+            if (SkillUtils.Tick % 8 != 0) return;
 
             var keys = decoys.Keys.ToArray();
             if (keys.Length == 0) return;
@@ -227,7 +234,7 @@ namespace src.player.skills
             SkillUtils.UpdateGrenadeCount(player, CsItem.DecoyGrenade, 1);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#2effc7", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float speedMultipier = 2f, float maxSpeed = 900f, int damageDeal = 9999, int grenadeLimit = 3) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float speedMultipier = 2f, float maxSpeed = 900f, int damageDeal = 9999, int grenadeLimit = 3) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SpeedMultipier { get; set; } = speedMultipier;
             public float MaxSpeed { get; set; } = maxSpeed;

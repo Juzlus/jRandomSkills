@@ -48,7 +48,7 @@ namespace src.player.skills
 
         public static void OnTick()
         {
-            if (Server.TickCount % 32 != 0) return;
+            if (SkillUtils.Tick % 32 != 0) return;
 
             PlayerManager.FillSkillHolders(skillName, holderBuffer);
             if (holderBuffer.Count == 0) return;
@@ -80,7 +80,7 @@ namespace src.player.skills
             damageInfo.Damage *= 1f + SkillsInfo.GetValue<float>(skillName, "extraDamagePercent");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#8a6d3b", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Epic, float sizeBonus = .3f, float extraDamagePercent = .3f, int health = 300) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Rare, float sizeBonus = .3f, float extraDamagePercent = .3f, int health = 300) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SizeBonus { get; set; } = sizeBonus;
             public float ExtraDamagePercent { get; set; } = extraDamagePercent;

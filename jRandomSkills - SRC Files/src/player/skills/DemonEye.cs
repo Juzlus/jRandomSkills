@@ -31,7 +31,7 @@ namespace src.player.skills
         public static void OnTick()
         {
             int tickCooldown = (int)(64 * SkillsInfo.GetValue<float>(skillName, "SecondCooldown"));
-            if (Server.TickCount % tickCooldown != 0) return;
+            if (SkillUtils.Tick % tickCooldown != 0) return;
 
             int damage = SkillsInfo.GetValue<int>(skillName, "damage");
 
@@ -76,13 +76,13 @@ namespace src.player.skills
 
                 if (playerSeesEnemy)
                 {
-                    SkillUtils.TakeHealth(enemyPawn, damage, player, KillfeedIcons.Fist);
+                    SkillUtils.TakeHealth(enemyPawn, damage, player, KillfeedIcons.Fist, skillName);
                     SkillUtils.EmitSoundToPlayer(enemyEvent, "Player.DamageBody.Victim", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
                 }
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#c91243", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float secondCooldown = 1f, int damage = 5, float soundVolume = .3f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float secondCooldown = 1f, int damage = 5, float soundVolume = .3f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float SecondCooldown { get; set; } = secondCooldown;

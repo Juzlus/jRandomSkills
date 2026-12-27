@@ -1,6 +1,7 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using jRandomSkills.src.utils;
 using src.utils;
 using System.Collections.Concurrent;
 using System.Drawing;
@@ -20,6 +21,7 @@ namespace src.player.skills
         private static readonly Color counterTerroristRope = Color.FromArgb(255, 52, 92, 138);
 
         private const double attemptCooldown = .3;
+        private const float ropeEyeOffset = 32f;
         private const string hookModel = "models/generic/grapplinghook_01/grapplinghook_hook_01_open.vmdl";
         private const string hookSound = "SolidMetal.BulletImpact";
 
@@ -132,11 +134,13 @@ namespace src.player.skills
             if (SkillUtils.GetDistance(eyePos, anchor) < SkillsInfo.GetValue<float>(skillName, "minDistance")) return false;
 
             skillInfo.Anchor = anchor;
-            skillInfo.EndTick = Server.TickCount + (int)(SkillsInfo.GetValue<float>(skillName, "maxPullSeconds") * 64);
+            skillInfo.EndTick = SkillUtils.Tick + (int)(SkillsInfo.GetValue<float>(skillName, "maxPullSeconds") * 64);
 
             SpawnHook(player, skillInfo, anchor, result.Value.NormalX, result.Value.NormalY, result.Value.NormalZ);
 
-            if (!EntityManager.OverBudget())
+            if (WorkshopEffects.Ready)
+                skillInfo.RopeEffect = WorkshopEffects.Rope(pawn, RopeEye(anchor, result.Value), player.Key());
+            else if (!EntityManager.OverBudget())
             {
                 Color ropeColor = player.Team == CsTeam.Terrorist ? terroristRope : counterTerroristRope;
                 var rope = EntityManager.CreateTrackedBeam(player.Key(), eyePos, anchor, ropeColor);
@@ -161,6 +165,12 @@ namespace src.player.skills
             }
 
             return true;
+        }
+
+        private static Vector RopeEye(Vector anchor, CustomTraceResult hit)
+        {
+            float distance = (SkillsInfo.GetValue<float>(skillName, "hookEmbed") + ropeEyeOffset) * SkillsInfo.GetValue<float>(skillName, "hookScale");
+            return new Vector(anchor.X + hit.NormalX * distance, anchor.Y + hit.NormalY * distance, anchor.Z + hit.NormalZ * distance);
         }
 
         private static void EmitHookSound(CBaseEntity? source, CCSPlayerController player)
@@ -222,7 +232,7 @@ namespace src.player.skills
                 if (node != null)
                     node.Flags = (uint)(node.Flags & ~(1 << 2));
 
-                prop.SetModel(hookModel);
+                prop.SetModel(WorkshopEffects.ModelOr("grapple_hook", hookModel));
                 prop.Teleport(pos, angle);
                 prop.DispatchSpawn();
 
@@ -255,6 +265,12 @@ namespace src.player.skills
             skillInfo.EndTick = 0;
 
             DestroyHook(skillInfo);
+
+            if (skillInfo.RopeEffect != null)
+            {
+                EntityManager.DestroyEntity(skillInfo.RopeEffect.Value, 0f);
+                skillInfo.RopeEffect = null;
+            }
 
             if (skillInfo.RopeIndex == null) return;
 
@@ -306,7 +322,7 @@ namespace src.player.skills
                 return;
             }
 
-            if (Server.TickCount >= skillInfo.EndTick)
+            if (SkillUtils.Tick >= skillInfo.EndTick)
             {
                 DestroyRope(skillInfo);
                 return;
@@ -372,11 +388,12 @@ namespace src.player.skills
             public DateTime LastAttempt { get; set; }
             public Vector? Anchor { get; set; }
             public uint? RopeIndex { get; set; }
+            public uint? RopeEffect { get; set; }
             public uint? HookIndex { get; set; }
             public int EndTick { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#38e0c4", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 10f, float maxDistance = 1500f, float minDistance = 150f, float stopDistance = 90f, float pullSpeed = 850f, float maxPullSeconds = 3f, float ropeWidth = 0.8f, float hookEmbed = 8f, float hookScale = .4f, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 10f, float maxDistance = 1500f, float minDistance = 150f, float stopDistance = 90f, float pullSpeed = 850f, float maxPullSeconds = 3f, float ropeWidth = 0.8f, float hookEmbed = 8f, float hookScale = .4f, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;

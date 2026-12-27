@@ -10,6 +10,7 @@ namespace src.player.skills
     public class TurtleShield : ISkill
     {
         private const Skills skillName = Skills.TurtleShield;
+        private const string shell = "turtle_shell";
         private static readonly List<CCSPlayerController> holderBuffer = [];
         private static readonly ConcurrentDictionary<uint, bool> lastState = [];
 
@@ -30,6 +31,7 @@ namespace src.player.skills
         {
             if (player == null || !player.IsValid) return;
             lastState.TryRemove(player.Key(), out _);
+            PlayerAura.Set(player, shell, false);
             SkillUtils.ResetPrintHTML(player);
         }
 
@@ -59,7 +61,7 @@ namespace src.player.skills
 
         public static void OnTick()
         {
-            if (Server.TickCount % 4 != 0) return;
+            if (SkillUtils.Tick % 4 != 0) return;
 
             PlayerManager.FillSkillHolders(skillName, holderBuffer);
             foreach (var player in holderBuffer)
@@ -74,6 +76,7 @@ namespace src.player.skills
                 if (lastState.TryGetValue(key, out bool previous) && previous == active) continue;
 
                 lastState[key] = active;
+                PlayerAura.Set(player, shell, active);
                 UpdateHud(player, active);
             }
         }
@@ -102,7 +105,7 @@ namespace src.player.skills
             damageInfo.Damage *= 1f - reduction;
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#4caf50", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float reduction = .4f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float reduction = .4f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Reduction { get; set; } = reduction;
         }

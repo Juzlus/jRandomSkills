@@ -72,7 +72,7 @@ namespace src.player.skills
 
                 UpdateLightPosition(player, lightEntity);
 
-                if (Server.TickCount % 32 != 0) continue;
+                if (SkillUtils.Tick % 32 != 0) continue;
                 CanBlind(player, lightEntity);
             }
         }
@@ -438,7 +438,6 @@ namespace src.player.skills
         public class SkillConfig(
             Skills skill = skillName,
             bool active = true,
-            string color = "#a3000b",
             CsTeam onlyTeam = CsTeam.None,
             bool disableOnFreezeTime = true,
             bool needsTeammates = false,
@@ -446,7 +445,7 @@ namespace src.player.skills
             float? hudDuration = null,
             float? descriptionHudDuration = null,
             int maxPerServer = 2,
-            Rarity rarity = Rarity.Legendary,
+            Rarity rarity = Rarity.Epic,
             float cooldown = 2f,
             int colorR = 255,
             int colorG = 255,
@@ -456,7 +455,7 @@ namespace src.player.skills
             float blindDuration = 5f,
             float blindAngle = 10.0f,
             float blindAlpha = 200
-        ) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        ) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
             public int ColorR { get; set; } = colorR;

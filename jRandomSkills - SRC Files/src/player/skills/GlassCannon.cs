@@ -48,7 +48,7 @@ namespace src.player.skills
 
         public static void OnTick()
         {
-            if (Server.TickCount % 8 != 0) return;
+            if (SkillUtils.Tick % 8 != 0) return;
 
             int health = MaxHealth();
             foreach (var player in PlayerManager.GetTickPlayers())
@@ -96,7 +96,7 @@ namespace src.player.skills
             damageInfo.Damage *= 1f + SkillsInfo.GetValue<float>(skillName, "extraDamagePercent");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#9fe8ff", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, int startHealth = 70, float extraDamagePercent = .3f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, int startHealth = 70, float extraDamagePercent = .3f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public int StartHealth { get; set; } = startHealth;
             public float ExtraDamagePercent { get; set; } = extraDamagePercent;

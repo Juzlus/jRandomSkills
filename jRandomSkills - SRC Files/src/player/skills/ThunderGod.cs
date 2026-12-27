@@ -31,6 +31,7 @@ namespace src.player.skills
         private static readonly ConcurrentDictionary<uint, uint> pendingDecoys = [];
         private static readonly ConcurrentDictionary<uint, Storm> storms = [];
         private static readonly ConcurrentDictionary<uint, int> decoysLeft = [];
+        private static jRandomSkills? registeredOn;
 
         public static void LoadSkill()
         {
@@ -39,6 +40,10 @@ namespace src.player.skills
             Instance.AddToManifest(lightningParticle);
             Instance.AddToManifest(shockParticle);
             Instance.AddToManifest(tracerParticle);
+
+            // LoadSkill runs again on css_reload; register the global handler only once per plugin instance.
+            if (ReferenceEquals(registeredOn, Instance)) return;
+            registeredOn = Instance;
 
             Instance.RegisterEventHandler<EventDecoyFiring>((@event, _) => { Strike(@event.Entityid); return HookResult.Continue; });
         }
@@ -216,7 +221,7 @@ namespace src.player.skills
                 if (pawn.Health <= damage && ownerPawn != null && owner != null)
                     Electrocute(pawn, ownerPawn);
                 else
-                    SkillUtils.TakeHealth(pawn, damage, owner, KillfeedIcons.Taser);
+                    SkillUtils.TakeHealth(pawn, damage, owner, KillfeedIcons.Taser, skillName);
             }
         }
 
@@ -225,16 +230,16 @@ namespace src.player.skills
             var taser = Utilities.CreateEntityByName<CBasePlayerWeapon>("weapon_taser");
             if (taser == null || !taser.IsValid)
             {
-                SkillUtils.TakeHealth(victim, 9999, attacker.Controller.Value?.As<CCSPlayerController>(), KillfeedIcons.Taser);
+                SkillUtils.TakeHealth(victim, 9999, attacker.Controller.Value?.As<CCSPlayerController>(), KillfeedIcons.Taser, skillName);
                 return;
             }
 
             SkillUtils.RegisterNativeKill(victim, attacker, taser, DamageTypes_t.DMG_SHOCK);
-            SkillUtils.TakeHealth(victim, 9999);
+            SkillUtils.TakeHealth(victim, 9999, skill: skillName);
             taser.AddEntityIOEvent("Kill", taser, taser, "", 1f);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#7ac7ff", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Epic, float radius = 130f, int damage = 25, int grenadeLimit = 3, float soundVolume = .8f, float lightningHeight = 40f, float lightningPitch = 90f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Rare, float radius = 130f, int damage = 25, int grenadeLimit = 3, float soundVolume = .8f, float lightningHeight = 40f, float lightningPitch = 90f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Radius { get; set; } = radius;
             public int Damage { get; set; } = damage;

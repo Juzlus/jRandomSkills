@@ -2,6 +2,7 @@
 using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CounterStrikeSharp.API.Modules.UserMessages;
+using src.utils;
 
 namespace src.player;
 
@@ -17,7 +18,7 @@ public interface ISkill
     public static void OnTakeDamagePost(CBaseEntity _, CTakeDamageInfo __, CTakeDamageResult ___) { }
     public static void OnEntitySpawned(CEntityInstance _) { }
     public static void OnTick() { }
-    public static void CheckTransmit([CastFrom(typeof(nint))] CCheckTransmitInfoList _) { }
+    public static void CheckTransmit(TransmitList _) { }
 
     public static void NewRound() { }
     public static void RoundEnd() { }
@@ -28,7 +29,6 @@ public interface ISkill
     public static bool PlayerHurtPre(EventPlayerHurt _) { return false; }
     public static void PlayerDeath(EventPlayerDeath _) { }
     public static void PlayerJump(EventPlayerJump _) { }
-    public static void SwitchTeam(EventSwitchTeam _, GameEventInfo __) { }
     public static void BotTakeover(EventBotTakeover _) { }
 
     public static void WeaponFire(EventWeaponFire _) { }
@@ -46,6 +46,8 @@ public interface ISkill
 
     public static void DecoyStarted(EventDecoyStarted _) { }
     public static void DecoyDetonate(EventDecoyDetonate _) { }
+
+    public static void HegrenadeDetonate(EventHegrenadeDetonate _) { }
 
     public static void SmokegrenadeDetonate(EventSmokegrenadeDetonate _) { }
     public static void SmokegrenadeExpired(EventSmokegrenadeExpired _) { }
@@ -152,6 +154,7 @@ public enum Skills
     KillerFlash,
     Knockback,
     LastGasp,
+    LastStand,
     LifeSwap,
     LongKnife,
     LongZeus,
@@ -198,7 +201,9 @@ public enum Skills
     RobinHood,
     Rubber,
     Saper,
+    Scavenger,
     SecondLife,
+    SecondWind,
     Shade,
     ShortBomb,
     Silent,

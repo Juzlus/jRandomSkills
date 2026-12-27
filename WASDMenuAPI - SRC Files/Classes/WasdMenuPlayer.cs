@@ -14,7 +14,7 @@ public class WasdMenuPlayer
     public LinkedListNode<IWasdMenuOption>? MenuStart = null;
     public string CenterHtml = "";
     public static int DefaultVisibleOptions = 3;
-    public int VisibleOptions => DefaultVisibleOptions;
+    public int VisibleOptions => WASDMenuAPI.VisibleOptions?.Invoke(this) ?? DefaultVisibleOptions;
     public PlayerButtons Buttons { get; set; }
     public bool Paused = false;
 

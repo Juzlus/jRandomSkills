@@ -42,7 +42,8 @@ namespace src.utils
                         json = sr.ReadToEnd();
                     newConfig = JsonConvert.DeserializeObject<SettingsModel>(json) ?? new SettingsModel();
 
-                    if (HasMissingKeys(json) || IsLegacyDebugMode(json))
+                    bool oldLayout = UpgradeLayout(newConfig);
+                    if (oldLayout || HasMissingKeys(json) || IsLegacyDebugMode(json))
                         SaveConfig(newConfig);
                 }
                 catch (Exception ex)
@@ -65,15 +66,27 @@ namespace src.utils
             }
         }
 
+        private static bool UpgradeLayout(SettingsModel model)
+        {
+            const string replaced = "panorama/layout/custom_game/jrandomskills/simple_skills.xml";
+            if (model.PanoramaHud?.Layout != replaced) return false;
+
+            var defaults = new PanoramaHudSettings();
+            model.PanoramaHud.Layout = defaults.Layout;
+            if (model.PanoramaHud.yOffset == 1) model.PanoramaHud.yOffset = defaults.yOffset;
+            return true;
+        }
+
         private static void ApplyRarityTables(SettingsModel model)
         {
             RarityManager.SetRarityPercentages(ToRarityTable(model.SkillsChance));
             RarityManager.SetVipRarityPercentages(ToRarityTable(model.VIPSkillsChance));
+            RarityManager.SetColors(ToRarityTable(model.RarityColors));
         }
 
-        private static Dictionary<Rarity, float> ToRarityTable(Dictionary<string, float>? source)
+        private static Dictionary<Rarity, T> ToRarityTable<T>(Dictionary<string, T>? source)
         {
-            var table = new Dictionary<Rarity, float>();
+            var table = new Dictionary<Rarity, T>();
             if (source == null) return table;
 
             foreach (var kv in source)
@@ -155,6 +168,7 @@ namespace src.utils
             public bool KillerSkillChatInfo { get; set; }
             public bool TeamMateSkillChatInfo { get; set; }
             public bool SummaryAfterTheRound { get; set; }
+            public bool SkillDamageReport { get; set; }
             public bool EnableBotSkills { get; set; }
             public bool EnableBotKickDebug { get; set; }
             public bool EnableFullForceUpdate { get; set; }
@@ -177,11 +191,14 @@ namespace src.utils
             public Dictionary<string, float> SkillsChance { get; set; }
             [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
             public Dictionary<string, float> VIPSkillsChance { get; set; }
+            [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
+            public Dictionary<string, string> RarityColors { get; set; }
             public int? CurseSkillPerPlayer { get; set; }
             public bool ShowDecoyRing { get; set; }
             public WeaponPools Weapons { get; set; }
             public LanguageSystem LanguageSystem { get; set; }
             public HtmlHudCustomisation HtmlHudCustomisation { get; set; }
+            public SkillWheelSettings SkillWheel { get; set; }
             public PanoramaHudSettings PanoramaHud { get; set; }
             public ChatMessage ChatMessage { get; set; }
             public NormalCommands NormalCommands { get; set; }
@@ -195,6 +212,7 @@ namespace src.utils
                 KillerSkillChatInfo = true;
                 TeamMateSkillChatInfo = true;
                 SummaryAfterTheRound = true;
+                SkillDamageReport = true;
                 EnableBotSkills = true;
                 EnableBotKickDebug = false;
                 EnableFullForceUpdate = false;
@@ -230,6 +248,7 @@ namespace src.utils
                     ["Epic"] = 0.07f,
                     ["Legendary"] = 0.01f,
                 };
+                RarityColors = RarityManager.DefaultColors.ToDictionary(entry => entry.Key.ToString(), entry => entry.Value);
                 CurseSkillPerPlayer = null;
                 ShowDecoyRing = true;
 
@@ -290,13 +309,14 @@ namespace src.utils
                     WSADMenuItemLineColor = "white",
                     WSADMenuItemHoverLineColor = "orange",
                     WSADMenuItemLineSize = "sm",
-                    WSADMenuVisibleItems = 3,
+                    WSADMenuVisibleItems = 4,
                     WSADMenuControllsLineSize = "sm",
                     WSADMenuControllsLineColor1 = "cyan",
                     WSADMenuControllsLineColor2 = "white",
                     WSADMenuControllsLineColor3 = "green",
                 };
 
+                SkillWheel = new SkillWheelSettings();
                 PanoramaHud = new PanoramaHudSettings();
 
                 ChatMessage = new ChatMessage
@@ -384,14 +404,26 @@ namespace src.utils
             public required string WSADMenuControllsLineColor3 { get; set; }
         }
 
+        public class SkillWheelSettings
+        {
+            public bool Enabled { get; set; } = true;
+            public float Seconds { get; set; } = 5;
+            public string TickSound { get; set; } = "UIPanorama.container_weapon_ticker";
+            public string ResultSound { get; set; } = "UIPanorama.container_sticker_reveal";
+            public float SoundVolume { get; set; } = .5f;
+        }
+
         public class PanoramaHudSettings
         {
             public bool Enabled { get; set; } = false;
-            public string Layout { get; set; } = "panorama/layout/custom_game/jrandomskills/simple_skills.xml";
+            public string Layout { get; set; } = "panorama/layout/custom_game/jrandomskills/skills.xml";
             public string Font { get; set; } = "stratum";
             public int FontSize { get; set; } = 100;
-            public int yOffset { get; set; } = 1;
-            public int ySpecOffset { get; set; } = 9;
+            public int MenuVisibleItems { get; set; } = 7;
+            public bool KillIcons { get; set; } = true;
+            public bool SkillEffects { get; set; } = true;
+            public int yOffset { get; set; } = 11;
+            public int ySpecOffset { get; set; } = 11;
             public int xOffset { get; set; } = 0;
         }
 

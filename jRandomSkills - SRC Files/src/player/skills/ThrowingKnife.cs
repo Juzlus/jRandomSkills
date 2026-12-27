@@ -81,7 +81,10 @@ namespace src.player.skills
                     float z = BitConverter.ToSingle(packedParams, 15);
                     soundPos = new Vector(x, y, z);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    src.player.Debug.WriteToDebug($"ThrowingKnife: could not read sound position ({ex.Message})", DebugCategory.Skill);
+                }
             }
             if (soundPos == null) return;
 
@@ -432,7 +435,7 @@ namespace src.player.skills
 
                 if (CheckHasKnife(thrower!)) return;
 
-                SkillUtils.TakeHealth(victimPawn, SkillsInfo.GetValue<int>(skillName, "damage"), thrower, KillfeedIcons.Knife);
+                SkillUtils.TakeHealth(victimPawn, SkillsInfo.GetValue<int>(skillName, "damage"), thrower, KillfeedIcons.Knife, skillName);
             }
         }
 
@@ -473,7 +476,7 @@ namespace src.player.skills
 
         private static readonly List<(uint OwnerIndex, uint GlowEntityIndex)> transmitGlows = [];
 
-        public static void CheckTransmit([CastFrom(typeof(nint))] CCheckTransmitInfoList infoList)
+        public static void CheckTransmit(TransmitList infoList)
         {
             if (knivesInfo.IsEmpty) return;
 
@@ -501,17 +504,17 @@ namespace src.player.skills
                 uint viewerIndex = PlayerManager.GetPlayerEvent(player)?.Key() ?? player.Key();
 
                 uint? observedPlayerIndex = null;
-                var playerPawn = player.Pawn?.Value;
-                if (playerPawn != null && playerPawn.IsValid)
+                if (!player.PawnIsAlive)
                 {
-                    var obs = playerPawn.ObserverServices?.ObserverTarget?.Value;
-                    if (obs != null && obs.IsValid)
+                    uint targetRaw = player.Pawn.Value?.ObserverServices?.ObserverTarget.Raw ?? 0;
+                    if (targetRaw != 0 && targetRaw != 0xFFFFFFFF)
                     {
-                        var observed = PlayerManager.GetTickPlayers().FirstOrDefault(p =>
-                            p != null && p.IsValid &&
-                            p.Pawn?.Value?.Handle == obs.Handle);
-                        if (observed != null)
-                            observedPlayerIndex = observed.Key();
+                        foreach (var p in PlayerManager.GetTickPlayers())
+                        {
+                            if (p == null || !p.IsValid || p.Pawn.Raw != targetRaw) continue;
+                            observedPlayerIndex = p.Key();
+                            break;
+                        }
                     }
                 }
 
@@ -539,7 +542,7 @@ namespace src.player.skills
             public Timer? Timer { get; set; } = null;
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#8f108f", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common, bool friendlyFire = false, int damage = 9999) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Common, bool friendlyFire = false, int damage = 9999) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public bool FriendlyFire { get; set; } = friendlyFire;
             public int Damage { get; set; } = damage;

@@ -296,6 +296,7 @@ Wszystkie sypermoce można dostosować w pliku **`config.cfg`** / **`skillsInfo.
         "KillerSkillChatInfo": true,     // Pokazuj supermoc zabójcy na czacie
         "TeamMateSkillChatInfo": true,   // Pokazuj supermoc sojuszników na czacie
         "SummaryAfterTheRound": true,    // Pokazuj podsumowanie z ostatniej rundy
+        "SkillDamageReport": true,       // Pokazuje pod radarem na koniec rundy, komu i ile obrażeń zadała supermoc
         "EnableBotSkills": true,         // Włącz umiejętności dla botów
         "EnableBotKickDebug": false,     // Co 45 sekund wyrzuć losowego bota (do celów debugowania/testowania)
         "DebugMode": 0,                  // Zapisuje logi debugowania (zdarzenia graczy i działanie pluginu) do folderu Debug
@@ -339,6 +340,13 @@ Wszystkie sypermoce można dostosować w pliku **`config.cfg`** / **`skillsInfo.
             "Epic": 0.07,
             "Legendary": 0.01
         },
+        "RarityColors": {                // Kolor HUD dla każdej rzadkości (zaokrąglany do najbliższego z 216 kolorów)
+            "Common": "#8BBFEB",
+            "Uncommon": "#BE6BFE",
+            "Rare": "#E314F1",
+            "Epic": "#F14D4B",
+            "Legendary": "#FFD900"
+        },
         "CurseSkillPerPlayer": null,     // Maksymalna liczba efektów przypadających na jednego gracza
         "ShowDecoyRing": true,           // Pokazuje pierścień wokół wabików
 
@@ -352,7 +360,24 @@ Wszystkie sypermoce można dostosować w pliku **`config.cfg`** / **`skillsInfo.
                                          // xxxl: 64px, xxl: 40px, xl: 32px
                                          // l: 24px, ml: 20px, m: 18px
             ...                          // sm: 16px, s: 12px, xs: 8px
-            "WSADMenuVisibleItems": 3    // Liczba widocznych wierszy
+            "WSADMenuVisibleItems": 4    // Liczba widocznych wierszy (HUD HTML)
+        },
+
+        "SkillWheel": {                  // Koło supermocy podczas freeze time
+            "Enabled": true,             // false = supermoc jest przyznawana od razu, bez koła
+            "Seconds": 5.0,              // Najdłuższy czas kręcenia; koło jest pomijane, gdy freeze time jest za krótki
+            ...
+        },
+
+        "PanoramaHud": {                 // HUD Panorama, wymaga dodatku z warsztatu u graczy
+            "Enabled": false,
+            "Layout": "panorama/layout/custom_game/jrandomskills/skills.xml",
+            "MenuVisibleItems": 7,       // Liczba widocznych wierszy menu w HUD Panorama
+            "KillIcons": true,           // Pokazuje ikonę supermocy na liście zabójstw
+            "SkillEffects": true,        // Własne efekty i modele z dodatku; false = standardowe efekty gry
+            "yOffset": 11,               // Domyślna pozycja w procentach; gracz może ją zmienić komendą !hud
+            "ySpecOffset": 11,
+            "xOffset": 0
         }
         ...
     },
@@ -368,7 +393,6 @@ Wszystkie sypermoce można dostosować w pliku **`config.cfg`** / **`skillsInfo.
                                       // 0 - Wszyscy
                                       // 2 - Terrorist
                                       // 3 - CounterTerrorist
-        "Color": "#ff0000",           // Kolor supermocy
         "Active": true,               // Włączona przy uruchamianiu
         "Name": "Aimbot",             // Nazwa supermocy
         "HudDuration": null,          // Nadpisuje globalne ustawienie SkillHudDuration dla tej mocy.

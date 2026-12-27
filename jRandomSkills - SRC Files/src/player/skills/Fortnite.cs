@@ -11,6 +11,7 @@ namespace src.player.skills
     public class Fortnite : ISkill
     {
         private const Skills skillName = Skills.Fortnite;
+        private const string defaultModel = "models/props/de_aztec/hr_aztec/aztec_scaffolding/aztec_scaffold_wall_support_128.vmdl";
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
         private static readonly ConcurrentDictionary<uint, int> barricades = [];
         public static bool skillInThisRound = false;
@@ -93,24 +94,33 @@ namespace src.player.skills
 
                 if (skillInfo.CanUse)
                 {
+                    if (!CreateBox(player)) return;
                     skillInfo.CanUse = false;
                     skillInfo.Cooldown = DateTime.Now;
-                    CreateBox(player);
                 }
             }
         }
 
-        private static void CreateBox(CCSPlayerController player)
+        private static string PropModel()
+        {
+            string model = SkillsInfo.GetValue<string>(skillName, "propModel");
+            return model == defaultModel ? WorkshopEffects.ModelOr("barricade", model) : model;
+        }
+
+        private static bool CreateBox(CCSPlayerController player)
         {
             var playerPawn = player.PlayerPawn.Value;
-            var box = EntityManager.CreateTrackedPropOverride(player.Key());
-            if (box == null || playerPawn == null || !playerPawn.IsValid || playerPawn.AbsOrigin == null || playerPawn.AbsRotation == null) return;
+            if (playerPawn == null || !playerPawn.IsValid || playerPawn.AbsOrigin == null || playerPawn.AbsRotation == null) return false;
 
             float distance = 50;
+            string model = PropModel();
             Vector pos = playerPawn.AbsOrigin + SkillUtils.GetForwardVector(playerPawn.AbsRotation) * distance;
             QAngle angle = new(playerPawn.AbsRotation.X, playerPawn.V_angle.Y + 90, playerPawn.AbsRotation.Z);
 
-            box.Entity!.Name = $"FortniteWall_{Server.TickCount}";
+            var box = EntityManager.CreateTrackedPropOverride(player.Key());
+            if (box == null) return false;
+
+            box.Entity!.Name = $"FortniteWall_{SkillUtils.Tick}";
             box.Collision.SolidType = SolidType_t.SOLID_VPHYSICS;
             box.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags = (uint)(box.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags & ~(1 << 2));
             box.Health = box.MaxHealth = 1_000_000;
@@ -118,7 +128,7 @@ namespace src.player.skills
             var keys = new CEntityKeyValues();
             try
             {
-                keys.SetString("model", SkillsInfo.GetValue<string>(skillName, "propModel"));
+                keys.SetString("model", model);
                 keys.SetVector("origin", pos);
                 keys.SetBool("solid", true);
                 box.DispatchSpawn(keys);
@@ -128,10 +138,10 @@ namespace src.player.skills
                 keys.Dispose();
             }
 
-            if (!box.IsValid) return;
+            if (!box.IsValid) return false;
             box.Teleport(pos, angle, null);
 
-            barricades.TryAdd(box.Index, SkillsInfo.GetValue<int>(skillName, "barricadeHealth"));
+            barricades[box.Index] = SkillsInfo.GetValue<int>(skillName, "barricadeHealth");
 
             Server.NextFrame(() =>
             {
@@ -139,6 +149,7 @@ namespace src.player.skills
                 box.Teleport(pos, angle, null);
                 NetStateFast.Changed(box, "CBaseEntity", "m_CBodyComponent");
             });
+            return true;
         }
 
         public static void OnTakeDamage(CBaseEntity damagedEntity, CTakeDamageInfo damageInfo)
@@ -157,15 +168,14 @@ namespace src.player.skills
 
             if (barricades.TryGetValue(box.Index, out int health))
             {
-                int newHealth = health - (int)damageInfo.Damage;
-
-                if (newHealth <= 0)
+                health -= (int)damageInfo.Damage;
+                if (health > 0)
+                    barricades[box.Index] = health;
+                else
                 {
                     barricades.TryRemove(box.Index, out _);
                     EntityManager.DestroyEntity(box.Index);
                 }
-                else
-                    barricades.AddOrUpdate(box.Index, newHealth, (k, v) => newHealth);
             }
             else EntityManager.DestroyEntity(box.Index);
         }
@@ -177,7 +187,7 @@ namespace src.player.skills
             public DateTime Cooldown { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#1b04cc", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 5, Rarity rarity = Rarity.Common, float cooldown = 2f, int barricadeHealth = 115, string propModel = "models/props/de_aztec/hr_aztec/aztec_scaffolding/aztec_scaffold_wall_support_128.vmdl", float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 5, Rarity rarity = Rarity.Common, float cooldown = 3f, int barricadeHealth = 80, string propModel = defaultModel, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;

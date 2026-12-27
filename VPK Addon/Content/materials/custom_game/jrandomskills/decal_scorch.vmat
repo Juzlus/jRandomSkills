@@ -1,0 +1,13 @@
+Layer0
+{
+	shader "csgo_projected_decals.vfx"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"
+	F_CUTOFF_ANGLE "1"
+	g_flCutoffAngle "62.0"
+	g_flCutoffAngleSoftness "0.4"
+	TextureColor "materials/custom_game/jrandomskills/fx_scorch.png"
+	TextureTranslucency "materials/custom_game/jrandomskills/fx_scorch_mask.png"
+	TextureRoughness "[0.900000 0.900000 0.900000 0.000000]"
+	g_bFogEnabled "1"
+}

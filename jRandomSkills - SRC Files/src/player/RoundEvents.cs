@@ -104,6 +104,8 @@ namespace src.player
                 setSkillDueAt = DateTime.MaxValue;
                 PlayerManager.ResetBombPlanted();
                 PanoramaHud.OnRoundStart();
+                PanoramaHud.HideReports();
+                SkillDamage.Clear();
                 SkillUtils.ClearKillCredits();
                 SkillUtils.ClearCurses();
                 SafeTimer.Add(.1f, () => DisableAll(), CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
@@ -118,7 +120,7 @@ namespace src.player
 
                 Instance.RemoveListener<CheckTransmit>(CheckTransmit);
                 int freezetime = SkillUtils.CvarValue("mp_freezetime", 0);
-                int introDelay = IsTeamIntroPeriod() ? 7 : 0;
+                float introDelay = IsTeamIntroPeriod() ? Math.Max(SkillUtils.CvarValue("mp_team_intro_time", 0f), 0f) : 0f;
                 freezeTimeEnd = DateTime.Now.AddSeconds(freezetime + introDelay);
 
                 SafeTimer.Kill(setSkillTimer);
@@ -130,13 +132,122 @@ namespace src.player
                     return HookResult.Continue;
                 }
 
-                float timeToDraw = introDelay + Math.Max(freezetime - Config.LoadedConfig.SkillTimeBeforeStart, 0) + .3f;
+                const float settleDelay = .3f;
+                float window = Math.Max(freezetime - Config.LoadedConfig.SkillTimeBeforeStart, 0);
+                float spin = PanoramaHud.Enabled ? PanoramaHud.WheelSeconds(window) : 0f;
+                float timeToDraw = introDelay + settleDelay;
+                if (introDelay > 0f) HideDrawing(introDelay);
+                if (!Config.LoadedConfig.SkillWheel.Enabled)
+                    HideDrawing(timeToDraw + settleDelay);
+                else if (spin > 0f && (Config.GameModes)Config.LoadedConfig.GameMode != Config.GameModes.Debug)
+                {
+                    HideDrawing(timeToDraw);
+                    SafeTimer.Add(timeToDraw, () => SpinWheels(spin), CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
+                    timeToDraw += PanoramaHud.WheelLeadSeconds + spin;
+                }
+                else
+                    timeToDraw += window;
+
                 setSkillTimer = SafeTimer.Add(timeToDraw, SetSkill, CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
                 setSkillDueAt = DateTime.Now.AddSeconds(timeToDraw);
-                Debug.WriteToDebug($"RoundStart: SetSkill scheduled in {timeToDraw:F2}s (freezetime={freezetime}, intro={introDelay}, timer={(setSkillTimer == null ? "null" : "ok")}).", DebugCategory.Round);
+                Debug.WriteToDebug($"RoundStart: SetSkill scheduled in {timeToDraw:F2}s (freezetime={freezetime}, intro={introDelay:F1}, timer={(setSkillTimer == null ? "null" : "ok")}).", DebugCategory.Round);
                 return HookResult.Continue;
             }
         }
+
+        private static void HideDrawing(float seconds)
+        {
+            foreach (var skillPlayer in Instance.SkillPlayer)
+                skillPlayer.HudSuppressedUntil = DateTime.Now.AddSeconds(seconds);
+        }
+
+        private static void SpinWheels(float seconds)
+        {
+            lock (setLock)
+            {
+                if (setSkillRanThisRound || IsWarmupPeriod()) return;
+
+                var gameMode = (Config.GameModes)Config.LoadedConfig.GameMode;
+                if (gameMode is Config.GameModes.TeamSkills or Config.GameModes.SameSkills)
+                    RollSharedSkills();
+                else
+                    CompletePicks(gameMode);
+
+                foreach (var player in ValidPlayers())
+                {
+                    if (player.IsBot || PlayerManager.GetPlayer(player)?.IsDrawing != true) continue;
+
+                    var pick = gameMode switch
+                    {
+                        Config.GameModes.TeamSkills => player.Team == CsTeam.Terrorist ? tSkill : ctSkill,
+                        Config.GameModes.SameSkills => allSkill,
+                        _ => nextRoundPicks.GetValueOrDefault(player.Key())
+                    };
+                    bool lucky = gameMode is Config.GameModes.Normal or Config.GameModes.NoRepeat or Config.GameModes.FullRandom && RarityManager.VipIsLuckier && IsVip(player);
+                    if (pick != null) PanoramaHud.StartWheel(player, pick.Skill, seconds, lucky);
+                }
+            }
+        }
+
+        private static void CompletePicks(Config.GameModes gameMode)
+        {
+            var validPlayers = ValidPlayers();
+            var assignmentCounts = AssignmentCounts();
+            PickContext? context = null;
+
+            foreach (var player in validPlayers)
+            {
+                var skillPlayer = PlayerManager.GetPlayer(player);
+                if (skillPlayer == null || player.PlayerPawn.Value == null || !player.PlayerPawn.IsValid) continue;
+
+                if (!nextRoundPicks.TryGetValue(player.Key(), out var pick) || !IsPickStillValid(pick, player, validPlayers, assignmentCounts))
+                {
+                    context ??= BuildPickContext(validPlayers);
+                    nextRoundPicks[player.Key()] = pick = PickSkillForPlayer(player, skillPlayer, context, assignmentCounts, gameMode);
+                }
+
+                if (pick.Skill != Skills.None)
+                    assignmentCounts[pick.Skill] = assignmentCounts.GetValueOrDefault(pick.Skill) + 1;
+            }
+        }
+
+        private static List<CCSPlayerController> ValidPlayers() =>
+            [.. Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsHLTV && InPlayingTeam(p))];
+
+        private static Dictionary<Skills, int> AssignmentCounts()
+        {
+            Dictionary<Skills, int> counts = [];
+            foreach (var skillPlayer in Instance.SkillPlayer)
+                if (skillPlayer != null) counts[skillPlayer.Skill] = counts.GetValueOrDefault(skillPlayer.Skill) + 1;
+            return counts;
+        }
+
+        private static bool sharedSkillsRolled;
+
+        private static void RollSharedSkills()
+        {
+            if (sharedSkillsRolled) return;
+            sharedSkillsRolled = true;
+
+            if (Config.LoadedConfig.GameMode == (int)Config.GameModes.TeamSkills)
+            {
+                List<jSkill_SkillInfo> tSkills = [.. SkillData.Skills];
+                tSkills.RemoveAll(s => s.Skill == tSkill.Skill || s.Skill == Skills.None || counterterroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
+                tSkill = tSkills.Count == 0 ? noneSkill : tSkills[Instance.Random.Next(tSkills.Count)];
+
+                List<jSkill_SkillInfo> ctSkills = [.. SkillData.Skills];
+                ctSkills.RemoveAll(s => s.Skill == ctSkill.Skill || s.Skill == Skills.None || terroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
+                ctSkill = ctSkills.Count == 0 ? noneSkill : ctSkills[Instance.Random.Next(ctSkills.Count)];
+            }
+            else if (Config.LoadedConfig.GameMode == (int)Config.GameModes.SameSkills)
+            {
+                List<jSkill_SkillInfo> allSkills = [.. SkillData.Skills];
+                allSkills.RemoveAll(s => s.Skill == allSkill.Skill || s.Skill == Skills.None || !allTeamsSkills.Any(s2 => s2.Name == s.Skill.ToString()));
+                allSkill = allSkills.Count == 0 ? noneSkill : allSkills[Instance.Random.Next(allSkills.Count)];
+            }
+        }
+
+        private static float SecondsUntilLive() => Math.Max((float)(freezeTimeEnd - DateTime.Now).TotalSeconds, 0f) + .1f;
 
         private static HookResult RoundFreezeEnd(EventRoundFreezeEnd @event, GameEventInfo info)
         {
@@ -146,7 +257,7 @@ namespace src.player
 
         private static void CheckSetSkillOverdue()
         {
-            if (Server.TickCount % 8 != 0) return;
+            if (SkillUtils.Tick % 8 != 0) return;
             RunOverdueSetSkill("on time");
         }
 
@@ -182,6 +293,7 @@ namespace src.player
                 Fortnite.skillInThisRound = false;
                 SkillUtils.ClearHiddenCache();
                 EntityManager.DestroyAllTracked();
+                PlayerAura.Clear();
 
                 foreach (var player in Utilities.GetPlayers().Where(p => p != null && p.IsValid))
                 {
@@ -240,6 +352,7 @@ namespace src.player
 
                 Fortnite.skillInThisRound = false;
                 SkillUtils.ClearHealthBeforeHit();
+                SkillDamage.Clear();
                 PlayerManager.ResetBombCache();
                 PanoramaHud.Reset();
 
@@ -247,6 +360,7 @@ namespace src.player
                 try
                 {
                     EntityManager.Clear();
+                    PlayerAura.Clear();
                     foreach (var skill in SkillData.Skills)
                         SafeNewRound(skill.Skill.ToString());
                 }
@@ -264,6 +378,7 @@ namespace src.player
                 playersCustomFOV.Clear();
                 playersSkills.Clear();
                 staticSkills.Clear();
+                src.command.Command.ClearNextSkill();
 
                 ctSkill = noneSkill;
                 tSkill = noneSkill;
@@ -271,8 +386,21 @@ namespace src.player
 
                 PlayerManager.Clear();
 
-                if (SkillUtils.Cvar("sv_legacy_jump") is { } legacyJump) legacyJump.ValueAsString = "1";
+                if (SkillUtils.Cvar("sv_legacy_jump") is { } legacyJump)
+                {
+                    originalLegacyJump ??= legacyJump.ValueAsString;
+                    legacyJump.ValueAsString = "1";
+                }
             }
+        }
+
+        private static string? originalLegacyJump;
+
+        private static void RestoreLegacyJump()
+        {
+            if (originalLegacyJump == null) return;
+            if (SkillUtils.Cvar("sv_legacy_jump") is { } legacyJump) legacyJump.ValueAsString = originalLegacyJump;
+            originalLegacyJump = null;
         }
 
         private static HookResult RoundEnd(EventRoundEnd @event, GameEventInfo info)
@@ -284,6 +412,7 @@ namespace src.player
             {
                 SafeTimer.Add(.5f, () =>
                 {
+                    SkillDamage.ShowAll();
                     if (!Config.LoadedConfig.SummaryAfterTheRound) return;
 
                     var _players = Utilities.GetPlayers().Where(p => p.IsValid && p.Team is CsTeam.CounterTerrorist or CsTeam.Terrorist).OrderBy(p => p.Team).ToList();
@@ -349,7 +478,7 @@ namespace src.player
             PerfLog.End("SetSkill total", perfStart, 2.0);
         }
 
-        private sealed class PickContext
+        public sealed class PickContext
         {
             public required List<jSkill_SkillInfo> BaseList { get; init; }
             public required Dictionary<Skills, string> RequiredPermissions { get; init; }
@@ -396,21 +525,21 @@ namespace src.player
             return set;
         }
 
-        private static jSkill_SkillInfo PickSkillForPlayer(CCSPlayerController player, jSkill_PlayerInfo skillPlayer, PickContext ctx, Dictionary<Skills, int> assignmentCounts, Config.GameModes gameMode)
+        public static List<jSkill_SkillInfo> FilterCandidates(PickContext ctx, CsTeam team, bool isBot, Func<string, bool> hasPermission, Skills? current, Skills? special, HashSet<Skills>? history, Config.GameModes gameMode)
         {
             List<jSkill_SkillInfo> skillList = [.. ctx.BaseList];
 
-            if (!player.IsBot && ctx.RequiredPermissions.Count != 0)
-                skillList.RemoveAll(s => ctx.RequiredPermissions.TryGetValue(s.Skill, out var perm) && !HasPermission(player, perm));
+            if (!isBot && ctx.RequiredPermissions.Count != 0)
+                skillList.RemoveAll(s => ctx.RequiredPermissions.TryGetValue(s.Skill, out var perm) && !hasPermission(perm));
 
             if (gameMode != Config.GameModes.FullRandom)
-                skillList.RemoveAll(s => s?.Skill == skillPlayer?.Skill || s?.Skill == skillPlayer?.SpecialSkill);
+                skillList.RemoveAll(s => s?.Skill == current || s?.Skill == special);
 
-            int teamCount = player.Team == CsTeam.Terrorist ? ctx.TerroristCount : ctx.CounterTerroristCount;
+            int teamCount = team == CsTeam.Terrorist ? ctx.TerroristCount : ctx.CounterTerroristCount;
             if (teamCount == 1)
                 skillList.RemoveAll(s => ctx.NeedsTeammates.Contains(s.Skill));
 
-            if (player.Team == CsTeam.Terrorist)
+            if (team == CsTeam.Terrorist)
                 skillList.RemoveAll(s => ctx.CtOnly.Contains(s.Skill));
             else
                 skillList.RemoveAll(s => ctx.TOnly.Contains(s.Skill));
@@ -421,11 +550,19 @@ namespace src.player
             if (ctx.MinPlayerBanned.Count != 0)
                 skillList.RemoveAll(s => ctx.MinPlayerBanned.Contains(s.Skill));
 
-            if (gameMode == Config.GameModes.NoRepeat && playersSkills.TryGetValue(player.Key(), out HashSet<Skills>? skills))
+            if (gameMode == Config.GameModes.NoRepeat && history != null)
             {
-                skillList.RemoveAll(s => skills.Contains(s.Skill));
-                if (skillList.Count == 0) skills.Clear();
+                skillList.RemoveAll(s => history.Contains(s.Skill));
+                if (skillList.Count == 0) history.Clear();
             }
+
+            return skillList;
+        }
+
+        private static jSkill_SkillInfo PickSkillForPlayer(CCSPlayerController player, jSkill_PlayerInfo skillPlayer, PickContext ctx, Dictionary<Skills, int> assignmentCounts, Config.GameModes gameMode)
+        {
+            playersSkills.TryGetValue(player.Key(), out HashSet<Skills>? history);
+            var skillList = FilterCandidates(ctx, player.Team, player.IsBot, perm => HasPermission(player, perm), skillPlayer?.Skill, skillPlayer?.SpecialSkill, history, gameMode);
 
             var randomSkill = skillList.Count == 0 ? noneSkill : ChooseSkillByRarityAndMax(skillList, assignmentCounts, gameMode, IsVip(player));
 
@@ -472,9 +609,7 @@ namespace src.player
                 if (gameMode is not (Config.GameModes.Normal or Config.GameModes.FullRandom or Config.GameModes.NoRepeat)) return;
                 if (Instance?.GameRules == null || Instance.GameRules.WarmupPeriod == true) return;
 
-                var validPlayers = Utilities.GetPlayers()
-                    .Where(p => p != null && p.IsValid && !p.IsHLTV)
-                    .Where(p => { try { return p.Team is CsTeam.CounterTerrorist or CsTeam.Terrorist; } catch { return false; } }).ToList();
+                var validPlayers = ValidPlayers();
 
                 var ctx = BuildPickContext(validPlayers);
 
@@ -585,41 +720,14 @@ namespace src.player
                 gameRulesPolls = 0;
                 setSkillRanThisRound = true;
 
-                var validPlayers = Utilities.GetPlayers()
-                    .Where(p => p != null && p.IsValid && !p.IsHLTV)
-                    .Where(p =>
-                    {
-                        try { return p.Team is CsTeam.CounterTerrorist or CsTeam.Terrorist; }
-                        catch { return false; }
-                    }).ToList();
+                var validPlayers = ValidPlayers();
 
-                if (Config.LoadedConfig.GameMode == (int)Config.GameModes.TeamSkills)
-                {
-                    List<jSkill_SkillInfo> tSkills = [.. SkillData.Skills];
-                    tSkills.RemoveAll(s => s.Skill == tSkill.Skill || s.Skill == Skills.None || counterterroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-                    tSkill = tSkills.Count == 0 ? noneSkill : tSkills[Instance.Random.Next(tSkills.Count)];
-
-                    List<jSkill_SkillInfo> ctSkills = [.. SkillData.Skills];
-                    ctSkills.RemoveAll(s => s.Skill == ctSkill.Skill || s.Skill == Skills.None || terroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-                    ctSkill = ctSkills.Count == 0 ? noneSkill : ctSkills[Instance.Random.Next(ctSkills.Count)];
-                }
-                else if (Config.LoadedConfig.GameMode == (int)Config.GameModes.SameSkills)
-                {
-                    List<jSkill_SkillInfo> allSkills = [.. SkillData.Skills];
-                    allSkills.RemoveAll(s => s.Skill == allSkill.Skill || s.Skill == Skills.None || !allTeamsSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-                    allSkill = allSkills.Count == 0 ? noneSkill : allSkills[Instance.Random.Next(allSkills.Count)];
-                }
-                else if (Config.LoadedConfig.GameMode == (int)Config.GameModes.Debug && debugSkills.Count == 0)
+                RollSharedSkills();
+                sharedSkillsRolled = false;
+                if (Config.LoadedConfig.GameMode == (int)Config.GameModes.Debug && debugSkills.Count == 0)
                     debugSkills = [.. SkillData.Skills];
 
-                Dictionary<Skills, int> assignmentCounts = new();
-                foreach (var sp in Instance.SkillPlayer)
-                {
-                    if (sp == null) continue;
-                    if (assignmentCounts.TryGetValue(sp.Skill, out var cnt)) assignmentCounts[sp.Skill] = cnt + 1;
-                    else assignmentCounts[sp.Skill] = 1;
-                }
-
+                var assignmentCounts = AssignmentCounts();
                 PickContext? pickContext = null;
                 int assigned = 0, noSkillPlayer = 0, noPawn = 0;
 
@@ -693,7 +801,7 @@ namespace src.player
                         if (playerTarget == null || !playerTarget.IsValid) return;
 
                         if (SkillsInfo.GetValue<bool>(randomSkill.Skill, "disableOnFreezeTime") && SkillUtils.IsFreezeTime())
-                            SafeTimer.Add(Config.LoadedConfig.SkillTimeBeforeStart, () =>
+                            SafeTimer.Add(SecondsUntilLive(), () =>
                             {
                                 var playerTarget = PlayerManager.GetController(playerIndex);
                                 if (playerTarget == null || !playerTarget.IsValid) return;
@@ -777,15 +885,23 @@ namespace src.player
             {
                 var validPlayers = Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsHLTV && p.Team is CsTeam.CounterTerrorist or CsTeam.Terrorist).ToList();
 
+                // TeamSkills: a late joiner must receive the skill their team already has this round.
+                // Only roll a team skill if none was set yet (never re-roll it under teammates' feet).
                 if (Config.LoadedConfig.GameMode == (int)Config.GameModes.TeamSkills)
                 {
-                    List<jSkill_SkillInfo> tSkills = [.. SkillData.Skills];
-                    tSkills.RemoveAll(s => s.Skill == tSkill.Skill || s.Skill == Skills.None || counterterroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-                    tSkill = tSkills.Count == 0 ? noneSkill : tSkills[0];
+                    if (tSkill.Skill == Skills.None)
+                    {
+                        List<jSkill_SkillInfo> tSkills = [.. SkillData.Skills];
+                        tSkills.RemoveAll(s => s.Skill == Skills.None || counterterroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
+                        tSkill = tSkills.Count == 0 ? noneSkill : tSkills[Instance.Random.Next(tSkills.Count)];
+                    }
 
-                    List<jSkill_SkillInfo> ctSkills = [.. SkillData.Skills];
-                    ctSkills.RemoveAll(s => s.Skill == ctSkill.Skill || s.Skill == Skills.None || terroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-                    ctSkill = ctSkills.Count == 0 ? noneSkill : ctSkills[0];
+                    if (ctSkill.Skill == Skills.None)
+                    {
+                        List<jSkill_SkillInfo> ctSkills = [.. SkillData.Skills];
+                        ctSkills.RemoveAll(s => s.Skill == Skills.None || terroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
+                        ctSkill = ctSkills.Count == 0 ? noneSkill : ctSkills[Instance.Random.Next(ctSkills.Count)];
+                    }
                 }
 
                 if (player == null) return;
@@ -807,47 +923,9 @@ namespace src.player
                         randomSkill = staticSkill;
                     else if (gameMode == Config.GameModes.Normal || gameMode == Config.GameModes.FullRandom || gameMode == Config.GameModes.NoRepeat)
                     {
-                        List<jSkill_SkillInfo> skillList = [.. SkillData.Skills];
-                        skillList.RemoveAll(s => s?.Skill == Skills.None);
-                        if (!player.IsBot)
-                            skillList.RemoveAll(s => !string.IsNullOrEmpty(SkillsInfo.GetValue<string>(s.Skill, "requiredPermission")) && !HasPermission(player, SkillsInfo.GetValue<string>(s.Skill, "requiredPermission")));
-
-                        if (gameMode != Config.GameModes.FullRandom)
-                            skillList.RemoveAll(s => s?.Skill == skillPlayer?.Skill || s?.Skill == skillPlayer?.SpecialSkill);
-
-                        if (validPlayers.Count(p => p.Team == player.Team) == 1)
-                        {
-                            SkillsInfo.DefaultSkillInfo[] skillsNeedsTeammates = [.. SkillsInfo.LoadedConfig.Where(s => s.NeedsTeammates)];
-                            skillList.RemoveAll(s => skillsNeedsTeammates.Any(s2 => s2.Name == s.Skill.ToString()));
-                        }
-
-                        if (player.Team == CsTeam.Terrorist)
-                            skillList.RemoveAll(s => counterterroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-                        else
-                            skillList.RemoveAll(s => terroristSkills.Any(s2 => s2.Name == s.Skill.ToString()));
-
-                        if (SkillUtils.IsPistolRound())
-                            skillList.RemoveAll(s => SkillsInfo.GetValue<bool>(s.Skill, "disableOnPistolRound"));
-
-                        SkillsInfo.DefaultSkillInfo[] skillsMinPlayer = [.. SkillsInfo.LoadedConfig.Where(s => s.MinPlayer > 0 && validPlayers.Count < s.MinPlayer)];
-                        if (skillsMinPlayer.Length != 0)
-                            skillList.RemoveAll(s => skillsMinPlayer.Any(s2 => s2.Name == s.Skill.ToString()));
-
-                        if (gameMode == Config.GameModes.NoRepeat && playersSkills.TryGetValue(player.Key(), out HashSet<Skills>? skills))
-                        {
-                            skillList.RemoveAll(s => skills.Contains(s.Skill));
-                            if (skillList.Count == 0) skills.Clear();
-                        }
-
-                        var assignmentCounts = new Dictionary<Skills, int>();
-                        foreach (var sp in Instance.SkillPlayer)
-                        {
-                            if (sp == null) continue;
-                            if (assignmentCounts.TryGetValue(sp.Skill, out var cnt)) assignmentCounts[sp.Skill] = cnt + 1;
-                            else assignmentCounts[sp.Skill] = 1;
-                        }
-
-                        randomSkill = skillList.Count == 0 ? noneSkill : ChooseSkillByRarityAndMax(skillList, assignmentCounts, gameMode, IsVip(player));
+                        // Same pick pipeline as the round-start assignment (permissions, team, pistol round, NoRepeat...).
+                        var assignmentCounts = AssignmentCounts();
+                        randomSkill = PickSkillForPlayer(player, skillPlayer, BuildPickContext(validPlayers), assignmentCounts, gameMode);
                     }
                     else if (gameMode == Config.GameModes.TeamSkills)
                         randomSkill = player.Team == CsTeam.Terrorist ? tSkill : ctSkill;
@@ -876,7 +954,7 @@ namespace src.player
                 SafeTimer.Add(.2f, () =>
                 {
                     if (SkillsInfo.GetValue<bool>(randomSkill.Skill, "disableOnFreezeTime") && SkillUtils.IsFreezeTime())
-                        SafeTimer.Add(Config.LoadedConfig.SkillTimeBeforeStart, () =>
+                        SafeTimer.Add(SecondsUntilLive(), () =>
                         {
                             if (PlayerManager.GetPlayer(player)?.Skill != randomSkill.Skill) return;
                             Instance?.SkillAction(randomSkill.Skill.ToString(), "EnableSkill", [player]);

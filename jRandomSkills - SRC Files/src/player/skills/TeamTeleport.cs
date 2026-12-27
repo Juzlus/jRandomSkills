@@ -91,14 +91,14 @@ namespace src.player.skills
             GetTeamate(player, skillInfo);
             if (skillInfo.TeamateIndex == null || skillInfo.TeamatePosition == null)
             {
-                skillInfo.NoEnemy = Server.TickCount + (64 * 2);
+                skillInfo.NoEnemy = SkillUtils.Tick + (64 * 2);
                 return;
             }
 
             var victim = PlayerManager.GetTickPlayers().FirstOrDefault(p => p.Key() == skillInfo.TeamateIndex.Value);
             if (victim == null || !victim.IsValid)
             {
-                skillInfo.NoEnemy = Server.TickCount + (64 * 2);
+                skillInfo.NoEnemy = SkillUtils.Tick + (64 * 2);
                 return;
             }
 
@@ -203,6 +203,7 @@ namespace src.player.skills
 
                 if (CheckTeleport(player, victim, traceStart, targetPos, targetAngle))
                 {
+                    WorkshopEffects.Blink(playerPawn.AbsOrigin, targetPos);
                     playerPawn.Teleport(targetPos, targetAngle, Vector.Zero);
                     teleported = true;
                     break;
@@ -210,7 +211,7 @@ namespace src.player.skills
             }
 
             if (!teleported)
-                skillInfo.NoSpace = Server.TickCount + (64 * 2);
+                skillInfo.NoSpace = SkillUtils.Tick + (64 * 2);
             else
             {
                 skillInfo.NoSpace = int.MinValue;
@@ -235,9 +236,9 @@ namespace src.player.skills
 
             if (cooldown != 0)
                 playerInfo.PrintHTML = $"{player.GetTranslation("hud_info", $"<font color='#FF0000'>{cooldown}</font>")}";
-            else if (skillInfo.NoSpace >= Server.TickCount)
+            else if (skillInfo.NoSpace >= SkillUtils.Tick)
                 playerInfo.PrintHTML = $"<font color='#FF0000'>{player.GetTranslation("shade_nospace")}</font>";
-            else if (skillInfo.NoEnemy >= Server.TickCount)
+            else if (skillInfo.NoEnemy >= SkillUtils.Tick)
                 playerInfo.PrintHTML = $"<font color='#FF0000'>{player.GetTranslation("teamteleport_noenemy")}</font>";
             else
             {
@@ -251,7 +252,7 @@ namespace src.player.skills
             }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#bcf542", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = true, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Common, float cooldown = 15f, float teleportAngle = 10.0f, float teleportDistance = 100f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = true, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Uncommon, float cooldown = 15f, float teleportAngle = 10.0f, float teleportDistance = 100f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
             public float TeleportAngle { get; set; } = teleportAngle;

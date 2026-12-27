@@ -10,12 +10,14 @@ namespace src.player.skills
     public class Rewind : ISkill
     {
         private const Skills skillName = Skills.Rewind;
+        private const int DoublePressTicks = 16;
 
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
 
         public static void LoadSkill()
         {
             SkillUtils.RegisterSkill(skillName, SkillsInfo.GetValue<string>(skillName, "color"));
+            Localization.RegisterDescriptionArgs(skillName, () => [SkillsInfo.GetValue<float>(skillName, "returnDelay")]);
         }
 
         public static void NewRound()
@@ -75,18 +77,35 @@ namespace src.player.skills
         {
             if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
             if (!SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo)) return;
-            if (!skillInfo.CanUse || skillInfo.ReturnTick != 0) return;
+            if (skillInfo.ReturnTick != 0)
+            {
+                CancelReturn(player, skillInfo);
+                return;
+            }
+            if (!skillInfo.CanUse) return;
 
             var pawn = player.PlayerPawn?.Value;
             if (pawn == null || !pawn.IsValid || pawn.AbsOrigin == null) return;
 
             skillInfo.Mark = new Vector(pawn.AbsOrigin.X, pawn.AbsOrigin.Y, pawn.AbsOrigin.Z);
             skillInfo.MarkAngle = new QAngle(0, pawn.V_angle.Y, 0);
-            skillInfo.ReturnTick = Server.TickCount + (int)(SkillsInfo.GetValue<float>(skillName, "returnDelay") * 64);
+            skillInfo.MarkTick = SkillUtils.Tick;
+            skillInfo.ReturnTick = SkillUtils.Tick + (int)(SkillsInfo.GetValue<float>(skillName, "returnDelay") * 64);
             skillInfo.CanUse = false;
             skillInfo.Cooldown = DateTime.Now;
 
             SpawnMarker(player, skillInfo);
+            SkillUtils.EmitSoundToPlayer(player, "UIPanorama.buttonclick", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+        }
+
+        private static void CancelReturn(CCSPlayerController player, PlayerSkillInfo skillInfo)
+        {
+            if (SkillUtils.Tick - skillInfo.MarkTick < DoublePressTicks) return;
+
+            skillInfo.ReturnTick = 0;
+            skillInfo.Mark = null;
+            DestroyMarker(skillInfo);
+            player.PrintToChat($" {ChatColors.Lime}{player.GetTranslation("rewind_cancel_info")}");
             SkillUtils.EmitSoundToPlayer(player, "UIPanorama.buttonclick", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
         }
 
@@ -102,7 +121,7 @@ namespace src.player.skills
                 if (!SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo)) continue;
                 if (PlayerManager.GetPlayer(player)?.Skill != skillName) continue;
 
-                if (skillInfo.ReturnTick != 0 && Server.TickCount >= skillInfo.ReturnTick)
+                if (skillInfo.ReturnTick != 0 && SkillUtils.Tick >= skillInfo.ReturnTick)
                 {
                     skillInfo.ReturnTick = 0;
                     Teleport(player, skillInfo);
@@ -125,6 +144,7 @@ namespace src.player.skills
                 return;
             }
 
+            WorkshopEffects.Blink(pawn.AbsOrigin, skillInfo.Mark);
             pawn.Teleport(skillInfo.Mark, skillInfo.MarkAngle, new Vector(0, 0, 0));
             skillInfo.Mark = null;
         }
@@ -136,7 +156,10 @@ namespace src.player.skills
 
             Color color = Color.White;
             try { color = ColorTranslator.FromHtml(SkillsInfo.GetValue<string>(skillName, "color")); }
-            catch { }
+            catch (Exception ex)
+            {
+                src.player.Debug.WriteToDebug($"Rewind: invalid marker color, using white ({ex.Message})", DebugCategory.Skill);
+            }
 
             Vector bottom = new(skillInfo.Mark.X, skillInfo.Mark.Y, skillInfo.Mark.Z + 2);
             Vector top = new(skillInfo.Mark.X, skillInfo.Mark.Y, skillInfo.Mark.Z + 68);
@@ -176,7 +199,7 @@ namespace src.player.skills
 
             if (skillInfo.ReturnTick != 0)
             {
-                int remaining = (int)Math.Ceiling((skillInfo.ReturnTick - Server.TickCount) / 64f);
+                int remaining = (int)Math.Ceiling((skillInfo.ReturnTick - SkillUtils.Tick) / 64f);
                 playerInfo.PrintHTML = $"<font color='#00FF00'>{player.GetTranslation("rewind_pending_info", Math.Max(remaining, 0))}</font>";
             }
             else if (cooldown == 0)
@@ -193,9 +216,10 @@ namespace src.player.skills
             public QAngle? MarkAngle { get; set; }
             public uint? MarkerIndex { get; set; }
             public int ReturnTick { get; set; }
+            public int MarkTick { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#4fc3f7", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float returnDelay = 4f, float cooldown = 30f, float soundVolume = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float returnDelay = 4f, float cooldown = 30f, float soundVolume = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float ReturnDelay { get; set; } = returnDelay;

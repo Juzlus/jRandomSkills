@@ -52,7 +52,7 @@ namespace src.player.skills
             var attackerInfo = PlayerManager.GetPlayer(attacker);
             if (attackerInfo?.Skill != skillName) return;
 
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             if (victimCooldowns.TryGetValue(victim.Key(), out int readyTick) && tick < readyTick) return;
             if (Random.Shared.NextDouble() > (attackerInfo.SkillChance ?? 0f)) return;
 
@@ -108,7 +108,7 @@ namespace src.player.skills
             weapon.AddEntityIOEvent("Kill", weapon, weapon, "", 0f);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#d18cff", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float chanceFrom = .25f, float chanceTo = .45f, float cooldown = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float chanceFrom = .25f, float chanceTo = .45f, float cooldown = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float ChanceFrom { get; set; } = chanceFrom;
             public float ChanceTo { get; set; } = chanceTo;

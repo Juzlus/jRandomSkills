@@ -320,6 +320,7 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
         "KillerSkillChatInfo": true,     // Show killer's skill in chat
         "TeamMateSkillChatInfo": true,   // Show allies' skills in chat
         "SummaryAfterTheRound": true,    // Show summary of the last round
+        "SkillDamageReport": true,       // Show which skill damage hit whom, under the radar at round end
         "EnableBotSkills": true,         // Enable skills for bots
         "EnableBotKickDebug": false,     // Kick a random bot every 45s (for debug/testing)
         "DebugMode": 0,                  // Save debug logs (player events and plugin activity) to the Debug folder
@@ -363,6 +364,13 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
             "Epic": 0.07,
             "Legendary": 0.01
         },
+        "RarityColors": {                // HUD colour of each rarity tier (rounded to the nearest of 216 HUD colours)
+            "Common": "#8BBFEB",
+            "Uncommon": "#BE6BFE",
+            "Rare": "#E314F1",
+            "Epic": "#F14D4B",
+            "Legendary": "#FFD900"
+        },
         "CurseSkillPerPlayer": null,     // Maximum number of effects per player
         "ShowDecoyRing": true,           // Show the ring around decoys
         
@@ -376,7 +384,24 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
                                          // xxxl: 64px, xxl: 40px, xl: 32px
                                          // l: 24px, ml: 20px, m: 18px
             ...                          // sm: 16px, s: 12px, xs: 8px
-            "WSADMenuVisibleItems": 3    // Number of visible rows
+            "WSADMenuVisibleItems": 4    // Number of visible rows (HTML HUD)
+        },
+
+        "SkillWheel": {                  // Skill wheel during freeze time
+            "Enabled": true,             // false = the skill is given instantly, without a wheel
+            "Seconds": 5.0,              // Longest spin time; the wheel is skipped when freeze time is too short
+            ...
+        },
+
+        "PanoramaHud": {                 // Panorama HUD, needs the workshop addon on the clients
+            "Enabled": false,
+            "Layout": "panorama/layout/custom_game/jrandomskills/skills.xml",
+            "MenuVisibleItems": 7,       // Number of visible menu rows in the Panorama HUD
+            "KillIcons": true,           // Show the skill's own icon in the kill feed
+            "SkillEffects": true,        // Own particles and models from the addon; false = standard game effects
+            "yOffset": 11,               // Default position in percent; players can move it with !hud
+            "ySpecOffset": 11,
+            "xOffset": 0
         }
         ...
     },
@@ -392,7 +417,6 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
                                       // 0 - Everyone
                                       // 2 - Terrorist
                                       // 3 - CounterTerrorist
-        "Color": "#ff0000",           // Skill color
         "Active": true,               // Enabled on startup
         "Name": "Aimbot",             // Skill name
         "HudDuration": null,          // Overrides the global SkillHudDuration for this skill.

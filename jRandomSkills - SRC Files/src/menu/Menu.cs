@@ -15,7 +15,7 @@ namespace src.menu
         private const string SkillsKind = "skills";
         private const string LanguageKind = "language";
         private const string TitleColor = "#FFFFFF";
-        private const string CurrentColor = "#00FF00";
+        private const string CurrentColor = "#5FD38A";
 
         private static readonly ConditionalWeakTable<IWasdMenu, Label> labels = new();
 

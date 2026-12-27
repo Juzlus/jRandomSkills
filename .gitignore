@@ -31,6 +31,7 @@ project.fragment.lock.json
 
 # Logs, caches, temp
 log/
+__pycache__/
 *.log
 debug_*.txt
 perf_*.txt

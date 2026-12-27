@@ -11,6 +11,7 @@ namespace src.player.skills
         private const Skills skillName = Skills.ReactiveArmor;
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
         private static readonly object setLock = new();
+        private const string aura = "aura_shield";
 
         public static void LoadSkill()
         {
@@ -50,6 +51,8 @@ namespace src.player.skills
             skillInfo.CanUse = false;
             skillInfo.Cooldown = DateTime.Now;
             SkillUtils.RestoreHealth(victimEvent);
+            PlayerAura.Set(victimEvent, aura, false);
+            WorkshopEffects.Burst("shield_break", victimEvent.PlayerPawn.Value?.AbsOrigin);
             return true;
         }
 
@@ -66,6 +69,7 @@ namespace src.player.skills
         public static void DisableSkill(CCSPlayerController player)
         {
             SkillPlayerInfo.TryRemove(player.Key(), out _);
+            PlayerAura.Set(player, aura, false);
             SkillUtils.ResetPrintHTML(player);
         }
 
@@ -79,6 +83,8 @@ namespace src.player.skills
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
                     skillInfo.CanUse = true;
+
+                PlayerAura.Set(player, aura, skillInfo!.CanUse);
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);
@@ -97,7 +103,7 @@ namespace src.player.skills
             public DateTime Cooldown { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#3cded3", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 15) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 20) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
         }

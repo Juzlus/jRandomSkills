@@ -66,13 +66,13 @@ namespace src.player.skills
             var victimInfo = PlayerManager.GetPlayer(PlayerManager.GetPlayerEvent(victim) ?? victim);
             if (victimInfo == null || victimInfo.Skill != skillName) return false;
 
-            if (phoenixTicks.TryGetValue(victim.Key(), out int savedTick) && savedTick + 4 > Server.TickCount)
+            if (phoenixTicks.TryGetValue(victim.Key(), out int savedTick) && savedTick + 4 > SkillUtils.Tick)
                 return true;
 
             if (victim.TeamChanged) return false;
             if (victimInfo.SkillChance is float chance && Instance.Random.NextDouble() > chance) return false; // roll failed -> die
 
-            phoenixTicks[victim.Key()] = Server.TickCount;
+            phoenixTicks[victim.Key()] = SkillUtils.Tick;
 
             victimPawn.Health = 100;
             NetStateFast.Changed(victimPawn, "CBaseEntity", "m_iHealth");
@@ -84,6 +84,8 @@ namespace src.player.skills
                 if (victim == null || !victim.IsValid) return;
                 var pawn = victim.PlayerPawn.Value;
                 if (pawn == null || !pawn.IsValid) return;
+
+                WorkshopEffects.Burst("phoenix", pawn.AbsOrigin);
 
                 var spawnpoint = SkillUtils.GetSpawnPointVector(victim);
                 if (spawnpoint == null) return;
@@ -106,7 +108,7 @@ namespace src.player.skills
                 border: !PlayerManager.GetTickPlayers().Any(p => p.Team == player.Team && p != player) ? "tb" : "t");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, string color = "#ff5C0A", CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float chanceFrom = .2f, float chanceTo = .4f) : SkillsInfo.DefaultSkillInfo(skill, active, color, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float chanceFrom = 0.15f, float chanceTo = 0.35f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float ChanceFrom { get; set; } = chanceFrom;
             public float ChanceTo { get; set; } = chanceTo;

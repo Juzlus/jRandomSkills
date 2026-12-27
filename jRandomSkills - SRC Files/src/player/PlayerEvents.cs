@@ -33,9 +33,17 @@ namespace src.player
         private static jSkill_SkillInfo allSkill = noneSkill;
         private static List<jSkill_SkillInfo> debugSkills = [.. SkillData.Skills];
 
-        public static readonly SkillsInfo.DefaultSkillInfo[] terroristSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == (int)CsTeam.Terrorist)];
-        public static readonly SkillsInfo.DefaultSkillInfo[] counterterroristSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == (int)CsTeam.CounterTerrorist)];
-        private static readonly SkillsInfo.DefaultSkillInfo[] allTeamsSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == 0)];
+        public static SkillsInfo.DefaultSkillInfo[] terroristSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == (int)CsTeam.Terrorist)];
+        public static SkillsInfo.DefaultSkillInfo[] counterterroristSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == (int)CsTeam.CounterTerrorist)];
+        private static SkillsInfo.DefaultSkillInfo[] allTeamsSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == 0)];
+
+        /// <summary>Rebuilds the per-team skill snapshots after skillsInfo.json was reloaded (css_reload).</summary>
+        public static void RefreshTeamSkillSnapshots()
+        {
+            terroristSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == (int)CsTeam.Terrorist)];
+            counterterroristSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == (int)CsTeam.CounterTerrorist)];
+            allTeamsSkills = [.. SkillsInfo.LoadedConfig.Where(s => s.OnlyTeam == 0)];
+        }
 
         private static readonly ConcurrentDictionary<uint, HashSet<Skills>> playersSkills = [];
         public static readonly ConcurrentDictionary<uint, jSkill_SkillInfo> staticSkills = [];
@@ -74,6 +82,8 @@ namespace src.player
             Instance.RegisterEventHandler<EventDecoyStarted>(DecoyStarted);
             Instance.RegisterEventHandler<EventDecoyDetonate>(DecoyDetonate);
 
+            Instance.RegisterEventHandler<EventHegrenadeDetonate>(HegrenadeDetonate);
+
             Instance.RegisterEventHandler<EventSmokegrenadeDetonate>(SmokegrenadeDetonate);
             Instance.RegisterEventHandler<EventSmokegrenadeExpired>(SmokegrenadeExpired);
 
@@ -81,6 +91,7 @@ namespace src.player
             Instance.RegisterListener<OnEntitySpawned>(EntitySpawned);
             Instance.RegisterListener<OnTick>(OnTick);
             Instance.RegisterListener<OnClientPutInServer>(OnPlayerConnectedBot);
+            Instance.RegisterListener<OnCustomHudClicked>(PanoramaHud.OnClicked);
 
             Instance.HookUserMessage(208, PlayerMakeSound);
             Instance.HookUserMessage(207, GetPrintToCenterHtml);
@@ -103,6 +114,10 @@ namespace src.player
 
         public static void Unload()
         {
+            // Strip skill effects and tracked entities first, so nothing outlives the plugin.
+            TryUnhook(DisableAllCore);
+            TryUnhook(RestoreLegacyJump);
+
             TryUnhook(() => Instance.RemoveListener<OnEntityTakeDamagePre>(OnEntityTakeDamagePre));
             TryUnhook(() => Instance.RemoveListener<OnEntityTakeDamagePost>(OnEntityTakeDamagePost));
             TryUnhook(() => VirtualFunctions.CBaseTrigger_StartTouchFunc.Unhook(OnTriggerEnter, HookMode.Post));
@@ -111,6 +126,7 @@ namespace src.player
             TryUnhook(() => Instance.UnhookUserMessage(208, PlayerMakeSound));
             TryUnhook(() => Instance.RemoveListener<CheckTransmit>(CheckTransmit));
             TryUnhook(NoRecoil.RestoreSpread);
+            TryUnhook(PanoramaHud.Unload);
         }
 
         private static void TryUnhook(Action unhook)
@@ -135,14 +151,26 @@ namespace src.player
             }
         }
 
+        private static readonly int SkillSlots = Enum.GetValues<Skills>().Max(s => (int)s) + 1;
+
         private static void DispatchToActiveSkills(string methodName, params object[] args)
         {
-            var seen = new HashSet<Skills>();
+            Span<bool> seen = stackalloc bool[SkillSlots];
             foreach (var p in Instance.SkillPlayer)
             {
-                if (p.IsDrawing || !seen.Add(p.Skill)) continue;
+                if (p.IsDrawing) continue;
+                int slot = (int)p.Skill;
+                if (seen[slot]) continue;
+                seen[slot] = true;
                 InvokeSkill(p.Skill, methodName, args);
             }
+        }
+
+        private static bool AnyPlayerHasSkill(Skills skill)
+        {
+            foreach (var p in Instance.SkillPlayer)
+                if (!p.IsDrawing && p.Skill == skill) return true;
+            return false;
         }
 
         private static void ReleaseCursesTargeting(uint victimKey)
@@ -168,27 +196,29 @@ namespace src.player
             }
         }
 
-        private static readonly HashSet<Skills> transmitSeen = [];
-
         private static void DispatchCheckTransmit(object[] args)
         {
-            var seen = transmitSeen;
-            seen.Clear();
+            Span<bool> seen = stackalloc bool[SkillSlots];
             foreach (var p in Instance.SkillPlayer)
             {
-                if (!seen.Add(p.Skill)) continue;
+                int slot = (int)p.Skill;
+                if (seen[slot]) continue;
+                seen[slot] = true;
                 InvokeSkill(p.Skill, "CheckTransmit", args);
             }
         }
 
         private static void DispatchOnTakeDamage(CBaseEntity damagedEntity, CTakeDamageInfo damageInfo, object[] args, bool post = false)
         {
-            var seen = new HashSet<Skills>();
+            Span<bool> seen = stackalloc bool[SkillSlots];
             List<Skills>? deferred = null;
 
             foreach (var p in Instance.SkillPlayer)
             {
-                if (p.IsDrawing || !seen.Add(p.Skill)) continue;
+                if (p.IsDrawing) continue;
+                int slot = (int)p.Skill;
+                if (seen[slot]) continue;
+                seen[slot] = true;
 
                 if (Array.IndexOf(lateDamageSkills, p.Skill) >= 0)
                 {
@@ -206,7 +236,8 @@ namespace src.player
 
         private static void InvokeOnTakeDamage(Skills skill, CBaseEntity damagedEntity, CTakeDamageInfo damageInfo, object[] args, bool post)
         {
-            if (!Config.DebugEnabled(DebugCategory.Damage))
+            bool debug = Config.DebugEnabled(DebugCategory.Damage);
+            if (!debug && (post || !SkillDamage.Enabled))
             {
                 InvokeSkill(skill, post ? "OnTakeDamagePost" : "OnTakeDamage", args);
                 return;
@@ -217,7 +248,8 @@ namespace src.player
             InvokeSkill(skill, post ? "OnTakeDamagePost" : "OnTakeDamage", args);
 
             float after = damageInfo == null ? 0f : damageInfo.Damage;
-            if (Math.Abs(before - after) > 0.01f)
+            if (!post && after > before) SkillDamage.Changed(skill, damagedEntity, damageInfo, before);
+            if (debug && Math.Abs(before - after) > 0.01f)
                 Debug.WriteToDebug($"[DMG] {skill} changed damage {before:0.#} -> {after:0.#}{DescribeDamageTarget(damagedEntity)}", DebugCategory.Damage);
         }
 
@@ -259,7 +291,7 @@ namespace src.player
         {
             if (!Config.LoadedConfig.HideHudForOtherPlugins && !PanoramaHud.Enabled) return HookResult.Continue;
 
-            int tickCount = Server.TickCount;
+            int tickCount = SkillUtils.Tick;
             if (tickCount % 10 != 0) return HookResult.Continue;
             
             lock (setLock)
@@ -419,6 +451,7 @@ namespace src.player
         {
             lock (setLock)
             {
+                SkillDamage.Hurt(@event);
                 DispatchToActiveSkills("PlayerHurt", @event);
                 return HookResult.Continue;
             }
@@ -441,7 +474,7 @@ namespace src.player
         {
             if (player == null || !player.IsValid) return;
 
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             uint key = player.Key();
             if (jumpStates.TryGetValue(key, out var state) && tick - state.JumpTick <= JumpDedupTicks) return;
             jumpStates[key] = (false, tick);
@@ -465,7 +498,7 @@ namespace src.player
                 return;
             }
 
-            int tick = Server.TickCount;
+            int tick = SkillUtils.Tick;
             foreach (var player in PlayerManager.GetTickPlayers())
             {
                 if (player == null || !player.IsValid) continue;
@@ -560,7 +593,7 @@ namespace src.player
             if (gapMs >= stallThresholdMs && !PlayerManager.IsServerIdle())
             {
                 var (tracked, owners) = EntityManager.GetStatistics();
-                PerfLog.Info($"STALL gap={gapMs:F2}ms tick={Server.TickCount} tracked={tracked} owners={owners}{PerfContext()}");
+                PerfLog.Info($"STALL gap={gapMs:F2}ms tick={SkillUtils.Tick} tracked={tracked} owners={owners}{PerfContext()}");
             }
         }
 
@@ -591,6 +624,13 @@ namespace src.player
         }
 
         private static void OnTick()
+        {
+            SkillUtils.BeginFrame();
+            try { OnTickCore(); }
+            finally { SkillUtils.EndFrame(); }
+        }
+
+        private static void OnTickCore()
         {
             ReportStall();
             CheckSetSkillOverdue();
@@ -714,7 +754,7 @@ namespace src.player
             {
                 PlayerManager.ResetKeyCache();
                 if (@event.Userid is { IsValid: true } leaving)
-                    PanoramaHud.Forget(leaving.Slot);
+                    PanoramaHud.Forget(leaving);
 
                 var player = PlayerManager.GetPlayerEvent(@event.Userid);
                 if (player == null || !player.IsValid) return HookResult.Continue;
@@ -733,6 +773,7 @@ namespace src.player
 
                 SkillUtils.ClearCursesFor(leavingKey);
                 SkillUtils.ForgetHealthBeforeHit(leavingKey);
+                SkillUtils.ForgetFollowedProp(leavingKey);
                 SkillUtils.ForgetGrenadeThrow(leavingKey);
                 SkillUtils.InvalidateHiddenCache(leavingKey);
                 playersSkills.TryRemove(leavingKey, out _);
@@ -859,7 +900,6 @@ namespace src.player
                 var attacker = PlayerManager.GetPlayerEvent(@event.Attacker);
                 if (attacker == null || victim == attacker) return HookResult.Continue;
 
-                if (victim == attacker) return HookResult.Continue;
                 if (Config.LoadedConfig.KillerSkillChatInfo)
                 {
                     var attackerInfo = PlayerManager.GetPlayer(attacker);
@@ -879,20 +919,42 @@ namespace src.player
             }
         }
 
+        private static string? skillButtonSource;
+        private static PlayerButtons skillButtonCached;
+        private static bool skillButtonValid;
+
+        private static bool TryGetSkillButton(out PlayerButtons skillButton)
+        {
+            string? button = Config.LoadedConfig.AlternativeSkillButton;
+            if (!ReferenceEquals(button, skillButtonSource))
+            {
+                skillButtonSource = button;
+                skillButtonValid = false;
+                if (!string.IsNullOrEmpty(button) && button.Length >= 2)
+                {
+                    string buttonName = $"{char.ToUpperInvariant(button[0])}{button[1..].ToLowerInvariant()}";
+                    skillButtonValid = Enum.TryParse(buttonName, out skillButtonCached);
+                }
+            }
+
+            skillButton = skillButtonCached;
+            return skillButtonValid;
+        }
+
         private static void CheckUseSkill(CCSPlayerController player, PlayerButtons pressed, PlayerButtons released)
         {
+            SkillUtils.BeginFrame();
+            try { CheckUseSkillCore(player, pressed, released); }
+            finally { SkillUtils.EndFrame(); }
+        }
+
+        private static void CheckUseSkillCore(CCSPlayerController player, PlayerButtons pressed, PlayerButtons released)
+        {
+            if (!TryGetSkillButton(out var skillButton) || (pressed & skillButton) == 0) return;
             if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
 
             lock (setLock)
             {
-                string? button = Config.LoadedConfig.AlternativeSkillButton;
-                if (string.IsNullOrEmpty(button) || button.Length < 2) return;
-
-                string buttonName = $"{char.ToUpperInvariant(button[0])}{button[1..].ToLowerInvariant()}";
-                if (!Enum.TryParse<PlayerButtons>(buttonName, out var skillButton)) return;
-
-                if ((pressed & skillButton) == 0) return;
-
                 if (SkillUtils.HasMenu(player)) return;
 
                 var playerInfo = PlayerManager.GetPlayer(player);

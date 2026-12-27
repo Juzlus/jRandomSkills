@@ -1,0 +1,10 @@
+Layer0
+{
+	shader "cables.vfx"
+	g_bFogEnabled "1"
+	TextureColor "materials/custom_game/jrandomskills/fx_rope.png"
+	TextureNormal "materials/custom_game/jrandomskills/fx_rope_n.png"
+	TextureRoughness "[0.950000 0.950000 0.950000 0.000000]"
+	TextureMetalness "[0.000000 0.000000 0.000000 0.000000]"
+	TextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"
+}

@@ -13,6 +13,8 @@ public class WASDMenuAPI
     public static readonly Dictionary<ulong, WasdMenuPlayer> Players = [];
 
     public static Func<WasdMenuPlayer, bool>? Renderer;
+    public static Func<WasdMenu, bool>? CanClose;
+    public static Func<WasdMenuPlayer, int?>? VisibleOptions;
     
     public static void LoadPlugin(BasePlugin basePlugin, bool hotReload)
     {
@@ -58,8 +60,12 @@ public class WASDMenuAPI
                 player.ScrollDown();
             else if((player.Buttons & PlayerButtons.Use) == 0 && (player.Player.Buttons & PlayerButtons.Use) != 0)
                 player.Choose();
+            else if((player.Buttons & PlayerButtons.Reload) == 0 && (player.Player.Buttons & PlayerButtons.Reload) != 0 && CanClose?.Invoke(player.MainMenu!) == true)
+                player.OpenMainMenu(null);
             
             player.Buttons = player.Player.Buttons;
+            if (player.MainMenu == null)
+                continue;
             if (Renderer?.Invoke(player) == true)
                 continue;
             if (!string.IsNullOrEmpty(player.CenterHtml))
