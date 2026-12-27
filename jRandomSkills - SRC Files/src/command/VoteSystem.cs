@@ -1,4 +1,4 @@
-﻿using CounterStrikeSharp.API;
+using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using src.utils;
@@ -24,6 +24,10 @@ namespace src.command
                 Localization.PrintTranslationToChatAll($" {ChatColors.Red}{{0}}", ["vote_timeout"], false, [commandName]);
             }, CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
         }
+
+        // Vote arguments end up in the server console: a semicolon, quote or newline would let a player append their own command.
+        private static bool SafeArgs(string? args) =>
+            string.IsNullOrEmpty(args) || (args.Length <= 80 && args.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or ' '));
 
         private static VoteData? CreateVote(VoteType voteType, string? args = null)
         {
@@ -56,6 +60,8 @@ namespace src.command
 
         public static void Vote(this CCSPlayerController player, VoteType voteType, string? args = null)
         {
+            if (!SafeArgs(args)) return;
+
             var vote = votes.Keys.FirstOrDefault(v => v.Type == voteType && v.Args == args && v.GetActive());
             if (vote == null)
             {
