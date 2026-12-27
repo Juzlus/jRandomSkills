@@ -223,7 +223,15 @@ namespace src.command
                 if (!string.IsNullOrEmpty(config.VotingCommands.ChangeMapCommand.Permissions) && !AdminManager.PlayerHasPermissions(player, config.VotingCommands.ChangeMapCommand.Permissions))
                 {
                     if (!config.VotingCommands.ChangeMapCommand.EnableVoting) return;
-                    player.Vote(VoteType.ChangeMap, command.ArgString);
+                    // Only a map name or a workshop id may reach the voted console command, never the player's raw text.
+                    string map = command.GetArg(1).ToLowerInvariant();
+                    if (map.Length is 0 or > 64 || !map.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-')
+                        || (!uint.TryParse(map, out _) && !Server.IsMapValid(map)))
+                    {
+                        SkillUtils.PrintToChat(player, $" {ChatColors.Red}{player.GetTranslationWithoutIlliterate("invalid_map")}");
+                        return;
+                    }
+                    player.Vote(VoteType.ChangeMap, map);
                     return;
                 }
             ChangeMap(command);
@@ -456,7 +464,13 @@ namespace src.command
                 if (!string.IsNullOrEmpty(config.VotingCommands.SetScoreCommand.Permissions) && !AdminManager.PlayerHasPermissions(player, config.VotingCommands.SetScoreCommand.Permissions))
                 {
                     if (!config.VotingCommands.SetScoreCommand.EnableVoting) return;
-                    player.Vote(VoteType.SetScore, command.ArgString);
+                    // Only two integers may reach the voted console command.
+                    if (!int.TryParse(command.GetArg(1), out int ctVote) || !int.TryParse(command.GetArg(2), out int tVote))
+                    {
+                        SkillUtils.PrintToChat(player, player.GetTranslationWithoutIlliterate("correct_form_setscore"));
+                        return;
+                    }
+                    player.Vote(VoteType.SetScore, $"{(short)ctVote} {(short)tVote}");
                     return;
                 }
             SetScore(player, command);
