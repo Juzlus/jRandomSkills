@@ -530,7 +530,7 @@ This plugin uses content from the following projects:
 
 **Update by [@ByDexterTR](https://github.com/ByDexterTR) in pull request [#74](https://github.com/Juzlus/jRandomSkills/pull/74), including changes by [@ByDexterTR](https://github.com/dgziom1-ctrl) from pull request [#72](https://github.com/Juzlus/jRandomSkills/pull/72). Thanks to both!**
 
-<details>
+</details>
 
 <details>
 <summary><b>v1.2.4.b8</b></summary>
