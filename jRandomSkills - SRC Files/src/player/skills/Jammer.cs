@@ -9,7 +9,6 @@ namespace src.player.skills
     public class Jammer : ISkill
     {
         private const Skills skillName = Skills.Jammer;
-        private const string ownerTag = "Jammer";
         private static readonly ConcurrentDictionary<uint, byte> jammedPlayers = [];
         private static readonly ConcurrentDictionary<uint, uint> jammerToTarget = [];
         private static readonly object setLock = new();
@@ -119,7 +118,7 @@ namespace src.player.skills
 
         private static void SetCrosshair(CCSPlayerController player, bool enabled)
         {
-            SkillUtils.SetCrosshairHidden(player, ownerTag, !enabled);
+            SkillUtils.SetPlayerHideHUD(player, skillName, SkillUtils.HideHudFlags.Crosshair, enabled);
         }
 
         public static void BotTakeover(EventBotTakeover @event)

@@ -35,7 +35,7 @@ namespace src.utils
         private static readonly string[] FootIds = [.. MenuKeys.Select((_, i) => "js-mf" + i)];
         private static HashSet<string>? offByDefault;
         private static HashSet<string> OffByDefault => offByDefault ??=
-            [SkillId, MenuId, WheelId, ReportId, EditId, .. DescIds, .. StatusIds, .. CurseIds, .. BanIds, .. MenuRowIds, .. FootIds, .. ReportBlockIds, .. ReportRowIds.SelectMany(rows => rows), .. ReportMoreIds];
+            [SkillId, MenuId, WheelId, ReportId, EditId, .. DescIds, .. StatusIds, .. CurseIds, .. BanIds, .. MenuRowIds, .. FootIds, .. ReportBlockIds, .. ReportRowIds.SelectMany(rows => rows), .. ReportMoreIds, .. SkillHudIds];
         private static readonly HashSet<string> FontNames = ["stratum", "light", "cond", "boldcond", "mono", "noto", "serif", "notomono"];
         private static readonly Dictionary<string, string> plainCache = [];
         private static readonly Dictionary<string, string> colorCache = [];
@@ -59,6 +59,7 @@ namespace src.utils
             public readonly Dictionary<(string Panel, string Name), bool> Classes = [];
             public readonly Dictionary<(string Panel, string Name), string> Vars = [];
             public readonly Dictionary<(string Panel, string Group), string> Groups = [];
+            public readonly Dictionary<string, SkillHud> SkillHuds = [];
             public uint Key;
             public int LastSkillTick = int.MinValue;
             public int LookTick = int.MinValue;
@@ -527,9 +528,22 @@ namespace src.utils
             foreach (var player in PlayerManager.GetTickPlayers())
             {
                 if (!Active(player)) continue;
-
                 var view = GetView(player);
+
                 bool alive = IsAlive(player);
+                var pawn = player.PlayerPawn.Value;
+
+                bool scoreboard = player.Buttons.HasFlag(PlayerButtons.Scoreboard);
+                bool buyMenu = pawn != null && pawn.IsValid && pawn.IsBuyMenuOpen;
+
+                bool disableOthers = UpdateSkillHuds(player, view, alive, scoreboard, buyMenu);
+
+                bool isHide = disableOthers
+                    || (Config.LoadedConfig.PanoramaHud?.DisableOnScoreboard == true && scoreboard)
+                    || (Config.LoadedConfig.PanoramaHud?.DisableInBuyMenu == true && buyMenu);
+
+                SetClass(player, view, ScopeId, OffClass, isHide);
+                if (isHide) continue;
 
                 ApplyLook(player, view);
                 if (view.LayoutDirty) DrawLayout(player, view);
@@ -578,6 +592,10 @@ namespace src.utils
         public static void OnRoundStart()
         {
             if (!Enabled) return;
+
+            foreach (var view in views.Values)
+                view.SkillHuds.Clear();
+
             Server.NextFrame(() =>
             {
                 if (layout is { IsValid: true }) return;

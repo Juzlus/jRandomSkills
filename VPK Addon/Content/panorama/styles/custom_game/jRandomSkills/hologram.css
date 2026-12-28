@@ -1,0 +1,55 @@
+.hex_root {
+    width: 100%;
+    height: 100%;
+}
+
+.hex_pattern {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(170, 137, 4, 0.10); 
+    opacity: 0.40; 
+    
+    background-image: url("s2r://panorama/images/custom_game/jRandomSkills/hexagon.vsvg");
+    background-repeat: repeat;
+    background-size: 40px 69.28px;
+}
+
+.hex_vignette {
+    width: 100%;
+    height: 100%;
+}
+
+.hex_border {
+    width: 100%;
+    height: 100%;
+    border: 4px solid #ffcc0033; 
+    box-shadow: inset 0px 0px 40px #ffcc0015; 
+    padding: 4px;
+}
+
+.hex_content {
+    horizontal-align: center;
+    vertical-align: center;
+    flow-children: down;
+}
+
+.hex_text {
+    font-family: monospace;
+    color: #ffcc00dd; 
+    font-size: 46px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    text-shadow: 0px 0px 10px #ffcc0066;
+    horizontal-align: center;
+}
+
+.hex_timer {
+    font-family: monospace;
+    color: #ff4444;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-top: 20px;
+    horizontal-align: center;
+    text-shadow: 0px 0px 8px #ff444455;
+}

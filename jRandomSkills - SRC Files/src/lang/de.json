@@ -137,6 +137,16 @@
   "cypher": "Kamera",
   "cypher_desc": "Klicken Sie auf [css_useSkill], um eine Kamera zu erstellen/zu wechseln",
   "cypher_nospace": "Die Kamera muss im rechten Winkel zur Wand positioniert werden",
+  "cypher_hud_date": "DATUM: {0}",
+  "cypher_hud_encryption": "VERSCHLÜSSELUNG: AKTIVIERT",
+  "cypher_hud_rec": "REC",
+  "cypher_hud_time": "AUFNAHMESTART: {0}",
+  "cypher_hud_live": "[ LIVE-ÜBERTRAGUNG ]",
+  "cypher_hud_camera_name": "KAMERA: {0}",
+  "cypher_hud_system": "SYSTEM BETRIEBSBEREIT",
+  "cypher_hud_signal": "KEIN SIGNALVERLUST",
+  "cypher_hud_zoom": "OPTISCHER ZOOM: 1.0x",
+  "cypher_hud_track": "AUTOMATISCHE VERFOLGUNG: AUS",
 
   "darkness": "Dunkelheit",
   "darkness_desc": "Wendet einen Dunkelheitseffekt auf einen ausgewählten Gegner an",
@@ -323,6 +333,8 @@
 
   "iana": "Hologramm",
   "iana_desc": "Drücke [css_useSkill], um {0} Sekunden als Hologramm ohne Waffen zu spähen. Dein Körper bleibt stehen; erneutes Drücken oder ein Treffer bringt dich zurück",
+  "iana_hud_active": "HOLOGRAMM AKTIV",
+  "iana_hud_timer": "VERBLEIBENDE ZEIT: {0}s",
 
   "illiterate": "Analphabet",
   "illiterate_desc": "Solange du am Leben bist, können deine Feinde nichts lesen",

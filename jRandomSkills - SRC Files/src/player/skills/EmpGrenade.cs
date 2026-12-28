@@ -10,9 +10,6 @@ namespace src.player.skills
     public class EmpGrenade : ISkill
     {
         private const Skills skillName = Skills.EmpGrenade;
-
-        private const string ownerTag = "EmpGrenade";
-
         private static readonly ConcurrentDictionary<uint, int> jammedUntilTick = [];
         private static readonly ConcurrentDictionary<uint, int> playersWithSkill = [];
 
@@ -112,8 +109,8 @@ namespace src.player.skills
         {
             if (player == null || !player.IsValid) return;
 
-            SkillUtils.SetCrosshairHidden(player, ownerTag, jam);
-            SkillUtils.SetRadarDisabled(player, ownerTag, jam);
+            SkillUtils.SetPlayerHideHUD(player, skillName, SkillUtils.HideHudFlags.Crosshair, !jam);
+            SkillUtils.SetRadar(player, skillName, !jam);
         }
 
         public static void GrenadeThrown(EventGrenadeThrown @event)

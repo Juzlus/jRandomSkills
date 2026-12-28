@@ -416,6 +416,8 @@ namespace src.utils
         public class PanoramaHudSettings
         {
             public bool Enabled { get; set; } = false;
+            public bool DisableOnScoreboard { get; set; } = false;
+            public bool DisableInBuyMenu { get; set; } = true;
             public string Layout { get; set; } = "panorama/layout/custom_game/jrandomskills/skills.xml";
             public string Font { get; set; } = "stratum";
             public int FontSize { get; set; } = 100;

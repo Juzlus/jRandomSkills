@@ -3,6 +3,7 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Utils;
 using src.utils;
+using System.Collections;
 using System.Collections.Concurrent;
 
 namespace src.player.skills
@@ -225,42 +226,16 @@ namespace src.player.skills
         {
             RemoveVolume(recipientKey);
 
-            if (targetPawn.AbsOrigin == null) return false;
+            var index = WorkshopEffects.Volume(
+                SkillsInfo.GetValue<string>(skillName, "postProcessing"),
+                targetPawn, ownerIndex, $"Nightmare_{recipientKey}",
+                SkillsInfo.GetValue<float>(skillName, "fadeTime"),
+                SkillsInfo.GetValue<float>(skillName, "minExposure"),
+                SkillsInfo.GetValue<float>(skillName, "maxExposure"));
 
-            if (EntityManager.OverBudget()) return false;
+            if (index == null) return false;
 
-            var volume = Utilities.CreateEntityByName<CPostProcessingVolume>("post_processing_volume");
-            if (volume == null || !volume.IsValid || volume.Entity == null) return false;
-
-            var keys = new CEntityKeyValues();
-            try
-            {
-                keys.SetString("targetname", $"Nightmare_{recipientKey}");
-                keys.SetString("postprocessing", SkillsInfo.GetValue<string>(skillName, "postProcessing"));
-                keys.SetBool("master", true);
-                keys.SetBool("enableexposure", true);
-                keys.SetFloat("fadetime", SkillsInfo.GetValue<float>(skillName, "fadeTime"));
-                keys.SetFloat("minexposure", SkillsInfo.GetValue<float>(skillName, "minExposure"));
-                keys.SetFloat("maxexposure", SkillsInfo.GetValue<float>(skillName, "maxExposure"));
-                keys.SetFloat("exposurespeedup", 1f);
-                keys.SetFloat("exposurespeeddown", 1f);
-                keys.SetBool("startdisabled", false);
-                keys.SetInt("spawnflags", 4097);
-                keys.SetVector("origin", targetPawn.AbsOrigin);
-
-                volume.DispatchSpawn(keys);
-            }
-            finally
-            {
-                keys.Dispose();
-            }
-
-            if (!volume.IsValid) return false;
-
-            volume.AcceptInput("SetParent", targetPawn, null, "!activator");
-
-            EntityManager.RegisterExisting(volume, ownerIndex, "post_processing_volume");
-            targetVolumes[recipientKey] = volume.Index;
+            targetVolumes[recipientKey] = index.Value;
             return true;
         }
 

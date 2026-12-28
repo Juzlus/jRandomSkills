@@ -1,0 +1,187 @@
+.cctv_root {
+    width: 100%;
+    height: 100%;
+}
+
+.cctv_filter {
+    width: 100%;
+    height: 100%;
+    background-color: #0044ff1a;
+}
+
+.cctv_scanlines {
+    width: 100%;
+    height: 100%;
+}
+
+.cctv_overlay {
+    width: 100%;
+    height: 100%;
+    padding: 50px;
+}
+
+.cctv_text {
+    font-family: monospace;
+    color: #e6e6e6;
+    font-size: 32px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 0px 0px 8px #ffffff66;
+}
+
+.cctv_text.small {
+    font-size: 20px;
+    margin-top: 5px;
+    color: #a3a3a3;
+    text-shadow: 0px 0px 4px #a3a3a344;
+}
+
+.text_red {
+    color: #ff3333;
+    text-shadow: 0px 0px 10px #ff000088;
+}
+
+.cctv_top_left_container {
+    horizontal-align: left;
+    vertical-align: top;
+    flow-children: down;
+    margin-top: 35px;
+    margin-left: 45px;
+}
+
+.cctv_top_right_container {
+    horizontal-align: right;
+    vertical-align: top;
+    flow-children: down;
+    margin-top: 35px;
+    margin-right: 45px;
+}
+
+.cctv_rec_wrapper {
+    flow-children: right;
+    horizontal-align: right;
+    margin-bottom: 8px;
+}
+
+.cctv_rec_dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #ff1111;
+    margin-right: 12px;
+    vertical-align: center;
+    box-shadow: 0px 0px 15px #ff0000cc;
+
+    animation-name: SmoothBlink;
+    animation-duration: 1.5s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+}
+
+@keyframes 'SmoothBlink' {
+    0%   { opacity: 1.0; box-shadow: 0px 0px 15px #ff0000cc; }
+    50%  { opacity: 0.3; box-shadow: 0px 0px 4px #ff000044; }
+    100% { opacity: 1.0; box-shadow: 0px 0px 15px #ff0000cc; }
+}
+
+.time_text {
+    horizontal-align: right;
+}
+
+.cctv_bottom_left_container {
+    horizontal-align: left;
+    vertical-align: bottom;
+    flow-children: down;
+    margin-left: 45px;
+    margin-bottom: 35px;
+}
+
+.cctv_bottom_right_container {
+    horizontal-align: right;
+    vertical-align: bottom;
+    flow-children: down;
+    margin-right: 45px;
+    margin-bottom: 35px;
+}
+
+.cctv_corner {
+    width: 100px;
+    height: 100px;
+    border: 4px solid #ffffff44;
+}
+
+.top_left {
+    horizontal-align: left;
+    vertical-align: top;
+    border-right: 0px solid transparent;
+    border-bottom: 0px solid transparent;
+}
+
+.top_right {
+    horizontal-align: right;
+    vertical-align: top;
+    border-left: 0px solid transparent;
+    border-bottom: 0px solid transparent;
+}
+
+.bottom_left {
+    horizontal-align: left;
+    vertical-align: bottom;
+    border-right: 0px solid transparent;
+    border-top: 0px solid transparent;
+}
+
+.bottom_right {
+    horizontal-align: right;
+    vertical-align: bottom;
+    border-left: 0px solid transparent;
+    border-top: 0px solid transparent;
+}
+
+.cctv_crosshair {
+    horizontal-align: center;
+    vertical-align: center;
+    width: 90px;
+    height: 90px;
+}
+
+.crosshair_horizontal {
+    width: 100%;
+    height: 2px;
+    background-color: #ffffff33;
+    vertical-align: center;
+}
+
+.crosshair_vertical {
+    width: 2px;
+    height: 100%;
+    background-color: #ffffff33;
+    horizontal-align: center;
+}
+
+.crosshair_center {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ffffff66;
+    horizontal-align: center;
+    vertical-align: center;
+    background-color: #0000001a;
+}
+
+.text_live {
+    color: #44ff44;
+    text-shadow: 0px 0px 8px #00ff0088;
+    horizontal-align: right;
+    margin-top: 8px;
+    
+    animation-name: PulseLive;
+    animation-duration: 2.0s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+}
+
+@keyframes 'PulseLive' {
+    0%   { opacity: 1.0; }
+    50%  { opacity: 0.2; }
+    100% { opacity: 1.0; }
+}

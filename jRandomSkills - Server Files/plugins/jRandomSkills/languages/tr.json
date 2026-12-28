@@ -137,6 +137,16 @@
   "cypher": "Gözcü",
   "cypher_desc": "[css_useSkill] tuşuna basarak kamera kur ve kameraya geç",
   "cypher_nospace": "Kamerayı duvara dik yerleştir",
+  "cypher_hud_date": "TARİH: {0}",
+  "cypher_hud_encryption": "ŞİFRELEME: ETKİN",
+  "cypher_hud_rec": "REC",
+  "cypher_hud_time": "KAYIT BAŞLANGICI: {0}",
+  "cypher_hud_live": "[ CANLI YAYIN ]",
+  "cypher_hud_camera_name": "KAM: {0}",
+  "cypher_hud_system": "SİSTEM ÇEVRİM İÇİ",
+  "cypher_hud_signal": "SİNYAL KAYBI YOK",
+  "cypher_hud_zoom": "OPTİK ZOOM: 1.0x",
+  "cypher_hud_track": "OTOMATİK TAKİP: KAPALI",
 
   "darkness": "Karanlık",
   "darkness_desc": "Düşmanın ekranını karart",
@@ -315,6 +325,8 @@
 
   "iana": "Hologram",
   "iana_desc": "[css_useSkill] ile {0} saniye hologram olarak keşfe çık, silah kullanamazsın. Bedenin yerinde kalır; tekrar basınca ya da vurulunca ona dönersin",
+  "iana_hud_active": "HOLOGRAM AKTİF",
+  "iana_hud_timer": "KALAN SÜRE: {0}s",
 
   "illiterate": "Cahiliye",
   "illiterate_desc": "Yaşadığın sürece rakip hiçbir yazıyı okuyamaz",

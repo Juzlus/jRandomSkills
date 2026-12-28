@@ -1,7 +1,5 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using CounterStrikeSharp.API.Modules.Commands.Targeting;
-using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CounterStrikeSharp.API.Modules.Timers;
 using CounterStrikeSharp.API.Modules.Utils;
 using src.utils;
@@ -92,12 +90,17 @@ namespace src.player.skills
 
             playerSkill.CameraActive = false;
             playerSkill.NextCamera = SkillUtils.Tick + SkillsInfo.GetValue<float>(skillName, "Cooldown") * 64;
+
+            HideCameraHud(playerSkill.Player);
         }
 
         public static void OnTick()
         {
-            foreach (var playerSkill in playersInfo.Values)
+            foreach (var player in PlayerManager.GetTickPlayers())
             {
+                var playerSkill = playersInfo.GetValueOrDefault(player.Key());
+                if (playerSkill == null) continue;
+
                 if (playerSkill.CameraActive && playerSkill.CameraView != null && playerSkill.CameraView != 0)
                 {
                     var enemy = PlayerManager.GetController(playerSkill.Player);
@@ -112,6 +115,7 @@ namespace src.player.skills
                         continue;
                     }
                 }
+
                 if (SkillUtils.IsHudFrame()) UpdateHUD(playerSkill);
             }
         }
@@ -178,6 +182,7 @@ namespace src.player.skills
                     if (cameraView == null || !cameraView.IsValid) return;
 
                     pawn.CameraServices.ViewEntity.Raw = cameraView.EntityHandle.Raw;
+                    ShowCameraHud(player);
 
                     var eventTarget = PlayerManager.GetPlayerFromEvent(player);
                     if (eventTarget != null && eventTarget.IsValid)
@@ -212,7 +217,10 @@ namespace src.player.skills
                     }, TimerFlags.STOP_ON_MAPCHANGE | TimerFlags.REPEAT);
                 }
                 else
+                {
                     pawn.CameraServices.ViewEntity.Raw = playerInfo.PlayerCameraRaw;
+                    HideCameraHud(playerInfo.Player);
+                }
 
                 NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
             });
@@ -375,6 +383,51 @@ namespace src.player.skills
                 playerInfo.PrintHTML = null;
         }
 
+        private static void ShowCameraHud(CCSPlayerController player)
+        {
+            PanoramaHud.ShowSkillHud(player, new SkillHud(PanoramaHud.CypherSkill,
+                SkillsInfo.GetValue<bool>(skillName, "hudDisableOnScoreboard"),
+                SkillsInfo.GetValue<bool>(skillName, "hudDisableInBuyMenu"),
+                SkillsInfo.GetValue<bool>(skillName, "hudDisableOthers")));
+
+            UpdateCameraHud(player);
+            SkillUtils.SetPlayerHideHUD(player, skillName, SkillUtils.HideHudFlags.All, false);
+            SkillUtils.SetMoneyHud(player, skillName, false);
+        }
+
+        private static void UpdateCameraHud(CCSPlayerController player)
+        {
+            var now = DateTime.Now;
+            string formattedDate = now.ToString("yyyy-MM-dd");
+            string formattedTime = now.ToString("HH:mm:ss");
+
+            (string Name, string Value)[] texts =
+            [
+                ("cypher_hud_date", player.GetTranslationWithoutIlliterate("cypher_hud_date", [formattedDate])),
+                ("cypher_hud_encryption", player.GetTranslationWithoutIlliterate("cypher_hud_encryption")),
+                ("cypher_hud_rec", player.GetTranslationWithoutIlliterate("cypher_hud_rec")),
+                ("cypher_hud_time", player.GetTranslationWithoutIlliterate("cypher_hud_time", [formattedTime])),
+                ("cypher_hud_live", player.GetTranslationWithoutIlliterate("cypher_hud_live")),
+                ("cypher_hud_camera_name", player.GetTranslationWithoutIlliterate("cypher_hud_camera_name", [player.PlayerName])),
+                ("cypher_hud_system", player.GetTranslationWithoutIlliterate("cypher_hud_system")),
+                ("cypher_hud_signal", player.GetTranslationWithoutIlliterate("cypher_hud_signal")),
+                ("cypher_hud_zoom", player.GetTranslationWithoutIlliterate("cypher_hud_zoom")),
+                ("cypher_hud_track", player.GetTranslationWithoutIlliterate("cypher_hud_track")),
+            ];
+
+            PanoramaHud.UpdateSkillVars(player, PanoramaHud.CypherSkill, texts);
+        }
+
+        private static void HideCameraHud(uint playerKey)
+        {
+            var player = PlayerManager.GetController(playerKey);
+            if (player == null || !player.IsValid) return;
+
+            PanoramaHud.HideSkillHud(player, PanoramaHud.CypherSkill);
+            SkillUtils.SetPlayerHideHUD(player, skillName, SkillUtils.HideHudFlags.All, true);
+            SkillUtils.SetMoneyHud(player, skillName, true);
+        }
+
         public class PlayerSkill
         {
             public required uint Player { get; set; }
@@ -388,10 +441,13 @@ namespace src.player.skills
             public required QAngle LastCameraAngle { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 15, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 15, float soundVolume = 1f, bool hudDisableOnScoreboard = false, bool hudDisableInBuyMenu = false, bool hudDisableOthers = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;
+            public bool HudDisableOnScoreboard { get; set; } = hudDisableOnScoreboard;
+            public bool HudDisableInBuyMenu { get; set; } = hudDisableInBuyMenu;
+            public bool HudDisableOthers { get; set; } = hudDisableOthers;
         }
     }
 }

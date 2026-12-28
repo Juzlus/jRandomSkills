@@ -129,6 +129,16 @@
   "cypher": "相机",
   "cypher_desc": "点击 [css_useSkill] 创建/切换摄像机",
   "cypher_nospace": "相机必须与墙壁呈直角放置",
+  "cypher_hud_date": "日期: {0}",
+  "cypher_hud_encryption": "加密: 已启用",
+  "cypher_hud_rec": "录制",
+  "cypher_hud_time": "录制开始: {0}",
+  "cypher_hud_live": "[ 实时传输 ]",
+  "cypher_hud_camera_name": "摄像机: {0}",
+  "cypher_hud_system": "系统在线",
+  "cypher_hud_signal": "信号稳定",
+  "cypher_hud_zoom": "光学变焦: 1.0x",
+  "cypher_hud_track": "自动追踪: 关闭",
 
   "darkness": "黑暗",
   "darkness_desc": "对选定的敌人施加黑暗效果",
@@ -300,6 +310,8 @@
 
   "iana": "全息图",
   "iana_desc": "按 [css_useSkill] 以全息影像侦察 {0} 秒，期间不能使用武器。你的身体留在原地；再按一次或被击中即返回",
+  "iana_hud_active": "全息投影已激活",
+  "iana_hud_timer": "剩余时间: {0}s",
 
   "illiterate": "文盲",
   "illiterate_desc": "只要你还活着，你的敌人就无法阅读",

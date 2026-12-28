@@ -103,28 +103,14 @@ namespace src.player.skills
             if (playerPawn == null || !playerPawn.IsValid || playerPawn.AbsOrigin == null || playerPawn.AbsRotation == null)
                 return;
 
-            var replica = EntityManager.CreateTrackedPropOverride(player.Key());
-            if (replica == null || !replica.IsValid)
-                return;
+            string idleAnim = "idle_for_turns_stand_knife";
+            string idleDuckAnim = "idle_for_turns_crouch_knife";
+            string enityName = $"Replica_{SkillUtils.Tick}_{(player.Team == CsTeam.CounterTerrorist ? "CT" : "TT")}";
+
+            var (replica, clone) = EntityManager.CreatePlayerReplica(enityName, player, 40f, idleAnim, idleDuckAnim);
+            if (replica == null || !replica.IsValid || clone == null || !clone.IsValid) return;
 
             consumedReplicas.TryRemove(replica.Index, out _);
-
-            replica.Flags = playerPawn.Flags;
-            replica.Flags |= (uint)Flags_t.FL_DUCKING;
-            replica.Collision.SolidType = SolidType_t.SOLID_VPHYSICS;
-            replica.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags = (uint)(replica.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags & ~(1 << 2));
-            replica.SetModel(playerPawn!.CBodyComponent!.SceneNode!.GetSkeletonInstance().ModelState.ModelName);
-            replica.Entity!.Name = $"Replica_{SkillUtils.Tick}_{(player.Team == CsTeam.CounterTerrorist ? "CT" : "TT")}";
-
-            replica.UseAnimGraph = true;
-            replica.AnimGraphUpdateEnabled = true;
-            bool isDucking = ((PlayerFlags)playerPawn.Flags).HasFlag(PlayerFlags.FL_DUCKING);
-
-            float distance = 40;
-            Vector pos = playerPawn.AbsOrigin + SkillUtils.GetForwardVector(playerPawn.AbsRotation) * distance;
-
-            replica.Teleport(pos, playerPawn.AbsRotation, null);
-            replica.DispatchSpawn();
         }
 
         public static void OnTakeDamage(CBaseEntity damagedEntity, CTakeDamageInfo damageInfo)
@@ -146,6 +132,7 @@ namespace src.player.skills
 
             var owner = GetReplicaOwner(replica.Index);
             EntityManager.DestroyEntity(replica.Index);
+            EntityManager.DestroyEntityByType($"Clone_{replica.Entity?.Name}");
 
             CCSPlayerPawn attackerPawn = new(damageInfo.Attacker.Value.Handle);
             if (attackerPawn.DesignerName != "player")

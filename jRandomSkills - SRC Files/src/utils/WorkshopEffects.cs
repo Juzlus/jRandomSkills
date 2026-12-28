@@ -20,7 +20,12 @@ namespace src.utils
 
         private static readonly string[] models =
         [
-            "barricade", "holy_grenade", "baseball", "grapple_hook", "barrel", "bunny_ears", "jester_hat", "turtle_shell",
+            "barricade", "holy_grenade", "baseball", "grapple_hook", "barrel", "bunny_ears", "jester_hat", "turtle_shell", "animset_ct"
+        ];
+
+        private static readonly string[] postProcessings =
+        [
+            "black-white", "blur", "negative", "spectate-eye"
         ];
 
         private static bool precached;
@@ -35,6 +40,8 @@ namespace src.utils
 
         public static string ModelOr(string name, string stock) => Ready ? Model(name) : stock;
 
+        public static string PostProcessing(string name) => $"lighting/postprocessing/effects/jrandomskills/{name}.vpost";
+
         public static void Precache(ResourceManifest manifest)
         {
             precached = Enabled;
@@ -42,8 +49,12 @@ namespace src.utils
 
             foreach (var name in particles)
                 manifest.AddResource(Particle(name));
+
             foreach (var name in models)
                 manifest.AddResource(Model(name));
+
+            foreach (var name in postProcessings)
+                manifest.AddResource(PostProcessing(name));
         }
 
         public static uint? Show(string name, Vector position, float radius, float seconds)
@@ -144,6 +155,43 @@ namespace src.utils
             particle.DispatchSpawn();
             EntityManager.RegisterEntity(particle.Index, ownerKey, "workshop_effect");
             return particle.Index;
+        }
+
+        public static uint? Volume(string effect, CCSPlayerPawn target, uint ownerIndex, string targetName, float fadeTime = .25f, float minExposure = .5f, float maxExposure = 2f)
+        {
+            if (!target.IsValid || target.AbsOrigin == null || EntityManager.OverBudget()) return null;
+
+            var volume = Utilities.CreateEntityByName<CPostProcessingVolume>("post_processing_volume");
+            if (volume == null || !volume.IsValid || volume.Entity == null) return null;
+
+            var keys = new CEntityKeyValues();
+            try
+            {
+                keys.SetString("targetname", targetName);
+                keys.SetString("postprocessing", effect);
+                keys.SetBool("master", true);
+                keys.SetBool("enableexposure", true);
+                keys.SetFloat("fadetime", fadeTime);
+                keys.SetFloat("minexposure", minExposure);
+                keys.SetFloat("maxexposure", maxExposure);
+                keys.SetFloat("exposurespeedup", 1f);
+                keys.SetFloat("exposurespeeddown", 1f);
+                keys.SetBool("startdisabled", false);
+                keys.SetInt("spawnflags", 4097);
+                keys.SetVector("origin", target.AbsOrigin);
+
+                volume.DispatchSpawn(keys);
+            }
+            finally
+            {
+                keys.Dispose();
+            }
+
+            if (!volume.IsValid) return null;
+
+            volume.AcceptInput("SetParent", target, null, "!activator");
+            EntityManager.RegisterExisting(volume, ownerIndex, "post_processing_volume");
+            return volume.Index;
         }
     }
 }

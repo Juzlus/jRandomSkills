@@ -1,0 +1,25 @@
+.js-a
+{
+    opacity: 0;
+    transition-property: opacity, transform;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-in;
+}
+
+.js-a.show
+{
+    opacity: 1;
+    transform: translateY(0px) scale3d(1, 1, 1);
+    transition-duration: 0.45s;
+    transition-timing-function: cubic-bezier(0.18, 1.25, 0.4, 1);
+}
+
+.hidden {
+    visibility: collapse;
+    margin: 0px;
+    padding: 0px;
+}
+
+.invisible {
+    opacity: 0;
+}

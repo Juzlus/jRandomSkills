@@ -811,41 +811,74 @@ namespace src.utils
             else curseCounts[victimIndex] = used - 1;
         }
 
-        private const uint crosshairBit = 1u << 8;
+        public enum HideHudFlags : uint  // https://discord.com/channels/1160907911501991946/1504460992430477393/1504460992430477393
+        {
+            WeaponSelection = 1u << 0,  // Hide ammo count & weapon selection
+            Flashlight = 1u << 1,       // Hide flashlight
+            All = 1u << 2,              // Hide all HUD elements (except money)
+            Health = 1u << 3,           // Hide health & armor / suit battery
+            PlayerDead = 1u << 4,       // Hide when local player's dead
+            NeedSuit = 1u << 5,         // Hide when the local player doesn't have the HEV suit
+            MiscStatus = 1u << 6,       // Hide miscellaneous status elements (trains, pickup history, death notices, etc)
+            Chat = 1u << 7,             // Hide all communication elements (saytext, voice icon, etc)
+            Crosshair = 1u << 8,        // Hide crosshair
+            VehicleCrosshair = 1u << 9, // Hide vehicle crosshair
+            InVehicle = 1u << 10,       // Hide when in a vehicle
+            BonusProgress = 1u << 11,   // Hide bonus progress display (for bonus map challenges)
+            Radar = 1u << 12,           // Hide radar (CSGO specific) 
+            Money = 1u << 13,           // Doesn't work, only for flag
+        }
 
-        private static readonly object hudSuppressionLock = new();
-        private static readonly Dictionary<uint, HashSet<string>> crosshairOwners = [];
-        private static readonly Dictionary<uint, HashSet<string>> radarOwners = [];
+        private static readonly Lock hudSuppressionLock = new();
+        private static readonly Dictionary<HideHudFlags, Dictionary<uint, HashSet<string>>> hideHudOwners = [];
 
-        public static void SetCrosshairHidden(CCSPlayerController? player, string owner, bool hide)
+        public static void SetPlayerHideHUD(CCSPlayerController? player, Skills skill, HideHudFlags flags, bool active)
         {
             if (player == null || !player.IsValid) return;
 
             var pawn = player.PlayerPawn?.Value;
             if (pawn == null || !pawn.IsValid) return;
 
-            if (!TryUpdateOwners(crosshairOwners, player.Key(), owner, hide, out bool suppressed)) return;
+            foreach (var flag in Enum.GetValues<HideHudFlags>())
+            {
+                if ((flags & flag) == 0) continue;
+                if (!TryUpdateOwner(player.Key(), flag, skill.ToString(), !active, out bool suppressed)) continue;
 
-            if (suppressed) pawn.HideHUD |= crosshairBit;
-            else pawn.HideHUD &= ~crosshairBit;
+                if (suppressed) pawn.HideHUD |= (uint)flag;
+                else pawn.HideHUD &= ~(uint)flag;
+            }
 
-            ForceStateChanged(pawn, "CBasePlayerPawn", "m_iHideHUD");
+            Utilities.SetStateChanged(pawn, "CBasePlayerPawn", "m_iHideHUD");
         }
 
-        public static void SetRadarDisabled(CCSPlayerController? player, string owner, bool disable)
+        public static void SetRadar(CCSPlayerController? player, Skills skill, bool active) => SetRadar(player, skill.ToString(), active);
+        public static void SetRadar(CCSPlayerController? player, string skill, bool active)
         {
             if (player == null || !player.IsValid) return;
-            if (!TryUpdateOwners(radarOwners, player.Key(), owner, disable, out bool suppressed)) return;
+            if (!TryUpdateOwner(player.Key(), HideHudFlags.Radar, skill, !active, out bool suppressed)) return;
 
             player.ReplicateConVar("sv_disable_radar", suppressed ? "1" : "0");
+        }
+
+        public static void SetMoneyHud(CCSPlayerController? player, Skills skill, bool active)
+        {
+            if (player == null || !player.IsValid) return;
+            if (!TryUpdateOwner(player.Key(), HideHudFlags.Money, skill.ToString(), !active, out bool suppressed)) return;
+
+            player.ReplicateConVar("mp_maxmoney", !suppressed ? "1" : "0");
         }
 
         public static void ClearHudSuppression(uint playerIndex)
         {
             lock (hudSuppressionLock)
             {
-                crosshairOwners.Remove(playerIndex);
-                radarOwners.Remove(playerIndex);
+                foreach (var (flags, players) in hideHudOwners.ToList())
+                {
+                    players.Remove(playerIndex);
+
+                    if (players.Count == 0)
+                        hideHudOwners.Remove(flags);
+                }
             }
         }
 
@@ -853,26 +886,36 @@ namespace src.utils
         {
             lock (hudSuppressionLock)
             {
-                crosshairOwners.Clear();
-                radarOwners.Clear();
+                hideHudOwners.Clear();
             }
         }
 
-        private static bool TryUpdateOwners(Dictionary<uint, HashSet<string>> registry, uint playerIndex, string owner, bool claim, out bool suppressed)
+        private static bool TryUpdateOwner(uint playerIndex, HideHudFlags flags, string skill, bool claim, out bool suppressed)
         {
             lock (hudSuppressionLock)
             {
-                if (!registry.TryGetValue(playerIndex, out var owners))
+                if (!hideHudOwners.TryGetValue(flags, out var players))
+                {
+                    players = [];
+                    hideHudOwners[flags] = players;
+                }
+
+                if (!players.TryGetValue(playerIndex, out var owners))
                 {
                     owners = [];
-                    registry[playerIndex] = owners;
+                    players[playerIndex] = owners;
                 }
 
                 bool before = owners.Count > 0;
-                bool changed = claim ? owners.Add(owner) : owners.Remove(owner);
+                bool changed = claim ? owners.Add(skill) : owners.Remove(skill);
 
                 suppressed = owners.Count > 0;
-                if (!suppressed) registry.Remove(playerIndex);
+
+                if (owners.Count == 0)
+                    players.Remove(playerIndex);
+
+                if (players.Count == 0)
+                    hideHudOwners.Remove(flags);
 
                 return changed && before != suppressed;
             }

@@ -17,7 +17,8 @@ namespace src.player.skills
 
         private sealed class Soul
         {
-            public uint PropIndex;
+            public uint ReplicaIndex;
+            public uint CloneIndex;
             public uint? Effect;
             public uint OwnerKey;
             public byte Team;
@@ -64,44 +65,38 @@ namespace src.player.skills
 
             uint ownerKey = attacker.Key();
             byte team = attacker.TeamNum;
-            Server.NextFrame(() => Release(ownerKey, team, model, toX, toY, toZ, dx / length, dy / length, 0f));
+
+            string idleAnim = "sh_stand_anim_death_shoulder_r";
+            var (replica, clone) = EntityManager.CreatePlayerReplica("soul", victim, 0f, idleAnim, idleAnim);
+            if (replica == null || !replica.IsValid || clone == null || !clone.IsValid) return;
+
+            Server.NextFrame(() => Release(replica, clone, ownerKey, team, model, toX, toY, toZ, dx / length, dy / length, 0f));
         }
 
-        private static void Release(uint ownerKey, byte team, string model, float x, float y, float z, float dirX, float dirY, float dirZ)
+        private static void Release(CDynamicProp replica, CDynamicProp clone, uint ownerKey, byte team, string model, float x, float y, float z, float dirX, float dirY, float dirZ)
         {
-            var prop = EntityManager.CreateTrackedDynamicProp(ownerKey, "prop_dynamic", "soul");
-            if (prop == null || !prop.IsValid) return;
-
-            prop.AnimGraphUpdateEnabled = false;
-            using (var keys = new CEntityKeyValues())
-            {
-                keys.SetString("model", model);
-                keys.SetInt("spawnflags", 256);
-                keys.SetVector("origin", new Vector(x, y, z));
-                prop.DispatchSpawn(keys);
-            }
-            if (!prop.IsValid) return;
-            prop.AcceptInput("DisableCollision");
+            if (replica == null || !replica.IsValid || clone == null || !clone.IsValid) return;
 
             var color = SkillsInfo.GetValue<string>(skillName, "soulColor");
             try
             {
-                prop.Glow.GlowColorOverride = ColorTranslator.FromHtml(string.IsNullOrEmpty(color) ? "#ffffff" : color);
+                replica.Glow.GlowColorOverride = ColorTranslator.FromHtml(string.IsNullOrEmpty(color) ? "#ffffff" : color);
             }
             catch
             {
-                prop.Glow.GlowColorOverride = Color.White;
+                replica.Glow.GlowColorOverride = Color.White;
             }
-            prop.Glow.GlowRange = 5000;
-            prop.Glow.GlowRangeMin = 0;
-            prop.Glow.GlowTeam = -1;
-            prop.Glow.GlowType = 3;
+
+            replica.Glow.GlowRange = 5000;
+            replica.Glow.GlowRangeMin = 0;
+            replica.Glow.GlowTeam = -1;
+            replica.Glow.GlowType = 3;
 
             float yaw = MathF.Atan2(dirY, dirX) * 180f / MathF.PI;
-            prop.Teleport(new Vector(x, y, z), new QAngle(0, yaw, 0), new Vector(0, 0, 0));
+            replica.Teleport(new Vector(x, y, z), new QAngle(0, yaw, 0), new Vector(0, 0, 0));
 
             lock (setLock)
-                souls.Add(new Soul { PropIndex = prop.Index, Effect = WorkshopEffects.Attach("soul", prop, ownerKey), OwnerKey = ownerKey, Team = team, X = x, Y = y, Z = z, DirX = dirX, DirY = dirY, DirZ = dirZ, LaunchTick = SkillUtils.Tick + LaunchDelayTicks });
+                souls.Add(new Soul { ReplicaIndex = replica.Index, CloneIndex = clone.Index, Effect = WorkshopEffects.Attach("soul", replica, ownerKey), OwnerKey = ownerKey, Team = team, X = x, Y = y, Z = z, DirX = dirX, DirY = dirY, DirZ = dirZ, LaunchTick = SkillUtils.Tick + LaunchDelayTicks });
         }
 
         public static void OnTick()
@@ -119,7 +114,7 @@ namespace src.player.skills
                 for (int i = souls.Count - 1; i >= 0; i--)
                 {
                     var soul = souls[i];
-                    var prop = Utilities.GetEntityFromIndex<CDynamicProp>((int)soul.PropIndex);
+                    var prop = Utilities.GetEntityFromIndex<CDynamicProp>((int)soul.ReplicaIndex);
                     if (prop == null || !prop.IsValid)
                     {
                         souls.RemoveAt(i);
@@ -163,9 +158,12 @@ namespace src.player.skills
                     {
                         souls.RemoveAt(i);
                         Explode(soul);
+                        
                         if (soul.Effect != null)
                             WorkshopEffects.Hide(soul.Effect.Value);
-                        EntityManager.DestroyEntity(soul.PropIndex, 0f);
+
+                        EntityManager.DestroyEntity(soul.ReplicaIndex, 0f);
+                        EntityManager.DestroyEntity(soul.CloneIndex, 0f);
                         continue;
                     }
 

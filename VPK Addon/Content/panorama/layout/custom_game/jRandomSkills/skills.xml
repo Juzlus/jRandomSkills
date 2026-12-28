@@ -2,8 +2,75 @@
 	<styles>
 		<include src="s2r://panorama/styles/csgostyles.vcss_c" />
 		<include src="s2r://panorama/styles/custom_game/jrandomskills/skills.vcss_c" />
+		<include src="s2r://panorama/styles/custom_game/jrandomskills/main.vcss_c" />
+		<include src="s2r://panorama/styles/custom_game/jrandomskills/hologram.vcss_c" />
+		<include src="s2r://panorama/styles/custom_game/jrandomskills/cctv.vcss_c" />
 	</styles>
+
 	<Panel class="js-root" hittest="false">
+		<!-- ################################# -->
+		<!-- Hologram -->
+		<!-- ################################# -->
+		<Panel id="js-skill-hologram" class="hex_root js-a" hittest="false">
+			<Panel class="hex_pattern" hittest="false" />
+			<Panel class="hex_vignette" hittest="false" />
+			<Panel class="hex_border" hittest="false" />
+
+			<Panel class="hex_content" hittest="false">
+				<Label class="hex_text" id="hologram_hud_active" text="{s:hologram_hud_active}" />
+				<Label class="hex_timer" id="hologram_hud_timer" text="{s:hologram_hud_timer}" />
+			</Panel>
+		</Panel>
+
+		<!-- ################################# -->
+		<!-- Cypher -->
+		<!-- ################################# -->
+		<Panel id="js-skill-cypher" class="cctv_root js-a" hittest="false">
+			<Panel class="cctv_filter" hittest="false" />
+			<Panel class="cctv_scanlines" hittest="false" />
+
+			<Panel class="cctv_overlay" hittest="false">
+				<Panel class="cctv_corner top_left" />
+				<Panel class="cctv_corner top_right" />
+				<Panel class="cctv_corner bottom_left" />
+				<Panel class="cctv_corner bottom_right" />
+
+				<Panel class="cctv_top_left_container">
+					<Label class="cctv_text" id="cypher_hud_date" text="{s:cypher_hud_date}" />
+					<Label class="cctv_text small" id="cypher_hud_encryption" text="{s:cypher_hud_encryption}" />
+				</Panel>
+
+				<Panel class="cctv_top_right_container">
+					<Panel class="cctv_rec_wrapper">
+						<Panel class="cctv_rec_dot" />
+						<Label class="cctv_text text_red" id="cypher_hud_rec" text="{s:cypher_hud_rec}" />
+					</Panel>
+					<Label class="cctv_text time_text" id="cypher_hud_time" text="{s:cypher_hud_time}" />
+					<Label class="cctv_text small text_live" id="cypher_hud_live" text="{s:cypher_hud_live}" />
+				</Panel>
+
+				<Panel class="cctv_bottom_left_container">
+					<Label class="cctv_text" id="cypher_hud_camera_name" text="{s:cypher_hud_camera_name}" />
+					<Label class="cctv_text small" id="cypher_hud_system" text="{s:cypher_hud_system}" />
+					<Label class="cctv_text small" id="cypher_hud_signal" text="{s:cypher_hud_signal}" />
+				</Panel>
+
+				<Panel class="cctv_bottom_right_container">
+					<Label class="cctv_text small" id="cypher_hud_zoom" text="{s:cypher_hud_zoom}" />
+					<Label class="cctv_text small" id="cypher_hud_track" text="{s:cypher_hud_track}" />
+				</Panel>
+
+				<Panel class="cctv_crosshair">
+					<Panel class="crosshair_horizontal" />
+					<Panel class="crosshair_vertical" />
+					<Panel class="crosshair_center" />
+				</Panel>
+			</Panel>
+		</Panel>
+
+		<!-- ################################# -->
+		<!-- Main -->
+		<!-- ################################# -->
 		<Panel id="js-scope" class="js-scope" hittest="false">
 			<Panel id="he-grid" class="tg" hittest="false">
 				<Panel class="tg-r" hittest="false"><Button id="tg-c-0-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-1-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-2-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-3-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-4-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-5-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-6-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-7-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-8-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-9-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-10-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-11-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-12-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-13-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-14-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-15-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-16-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-17-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-18-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-19-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-20-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-21-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-22-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-23-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-24-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-25-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-26-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-27-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-28-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-29-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-30-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button><Button id="tg-c-31-0" class="tg-c"><Panel class="tg-gh" hittest="false" /></Button></Panel>

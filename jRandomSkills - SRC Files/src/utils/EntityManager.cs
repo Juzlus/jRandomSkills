@@ -371,6 +371,62 @@ namespace src.utils
             }
         }
 
+        public static (CDynamicProp? replica, CDynamicProp? clone) CreatePlayerReplica(string entityName, CCSPlayerController player, float distance = 40f, string standAnimation = "run_new_knife_n", string duckAnimation = "crouch_new_knife_n")
+        {
+            var playerPawn = player.PlayerPawn.Value;
+            if (playerPawn == null || !playerPawn.IsValid) return (null, null);
+            if (playerPawn.AbsOrigin == null || playerPawn.AbsRotation == null) return (null, null);
+
+            var replica = CreateTrackedDynamicProp(player.Key(), "prop_dynamic_override", entityName);
+            if (replica == null || !replica.IsValid) return (null, null);
+
+            string playerModel = playerPawn.CBodyComponent!.SceneNode!.GetSkeletonInstance().ModelState.ModelName;
+            replica.Entity!.Name = entityName;
+            replica.Collision.SolidType = distance == 0 ? SolidType_t.SOLID_NONE : SolidType_t.SOLID_VPHYSICS;
+            replica.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags &= ~(uint)(1 << 2);
+            replica.SetModel(playerModel);
+            replica.DispatchSpawn();
+            replica.UseAnimGraph = false;
+
+            replica.Render = Color.FromArgb(1, 0, 0, 0);
+            SkillUtils.NetworkChanged(replica, "CBaseModelEntity", "m_clrRender");
+
+            var clone = CreateTrackedDynamicProp(player.Key(), "prop_dynamic_override", $"Clone_{entityName}");
+            if (clone == null)
+            { 
+                DestroyEntity(replica.Index);
+                return (null, null);
+            }
+
+            clone.Entity!.Name = $"Clone_{entityName}";
+            clone.Collision.SolidType = distance == 0 ? SolidType_t.SOLID_NONE : SolidType_t.SOLID_VPHYSICS;
+            clone.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags &= ~(uint)(1 << 2);
+            clone.SetModel(playerModel);
+            clone.DispatchSpawn();
+            clone.UseAnimGraph = false;
+            clone.AcceptInput("FollowEntity", replica, replica, entityName);
+
+            Vector startPos = playerPawn.AbsOrigin + SkillUtils.GetForwardVector(playerPawn.AbsRotation) * distance;
+            QAngle angle = new(0, playerPawn.EyeAngles.Y, 0);
+            replica.Teleport(startPos, angle, new Vector(0, 0, -100));
+
+            if (WorkshopEffects.Ready)
+            {
+                bool ducking = ((PlayerFlags)playerPawn.Flags).HasFlag(PlayerFlags.FL_DUCKING);
+                string animName = ducking ? duckAnimation : standAnimation;
+
+                Server.NextWorldUpdate(() =>
+                {
+                    if (!replica.IsValid) return;
+                    replica.SetModel("models/custom_game/jrandomskills/animset_ct.vmdl");
+                    replica.AcceptInput("SetAnimation", value: animName);
+                    replica.AcceptInput("SetPlaybackRate", value: "1.0");
+                });
+            }
+
+            return (replica, clone);
+        }
+
         // Dying entities stay out of transmit until the engine processes the kill (Event.CheckTransmit).
         private readonly record struct DyingEntity(DateTime Expires, uint HandleRaw);
         private static readonly ConcurrentDictionary<uint, DyingEntity> recentlyDestroyed = new();
@@ -444,6 +500,13 @@ namespace src.utils
             }
 
             return false;
+        }
+
+        public static bool DestroyEntityByType(string type)
+        {
+            uint entityIndex = trackedEntities.Values.FirstOrDefault(v => v.EntityType == type).EntityIndex;
+            if (entityIndex == 0) return false;
+            return DestroyEntity(entityIndex);
         }
 
         public static bool DestroyBeam(uint entityIndex)

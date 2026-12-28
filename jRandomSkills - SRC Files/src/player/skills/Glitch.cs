@@ -9,14 +9,13 @@ namespace src.player.skills
     public class Glitch : ISkill
     {
         private const Skills skillName = Skills.Glitch;
-        private const string ownerTag = "Glitch";
         private const string spectatorTag = "GlitchSpec";
         private static readonly ConcurrentDictionary<uint, byte> glitchedPlayers = [];
         private static readonly ConcurrentDictionary<uint, uint> playersToTarget = [];
         private static readonly object setLock = new();
         private static readonly SpectatorMirror spectators = new(
-            (viewer, _) => SkillUtils.SetRadarDisabled(viewer, spectatorTag, true),
-            viewer => SkillUtils.SetRadarDisabled(viewer, spectatorTag, false));
+            (viewer, _) => SkillUtils.SetRadar(viewer, spectatorTag, false),
+            viewer => SkillUtils.SetRadar(viewer, spectatorTag, true));
 
         public static void LoadSkill()
         {
@@ -112,7 +111,7 @@ namespace src.player.skills
             var enemyEvent = PlayerManager.GetPlayerFromEvent(enemy);
             if (enemyEvent == null || !enemyEvent.IsValid) return;
 
-            SkillUtils.SetRadarDisabled(enemyEvent, ownerTag, true);
+            SkillUtils.SetRadar(enemyEvent, skillName, false);
             playerInfo.SkillUsed = true;
 
             playerEvent.PrintToChat($" {ChatColors.Green}" + playerEvent.GetTranslation("glitch_player_info", enemy.PlayerName));
@@ -129,7 +128,7 @@ namespace src.player.skills
 
             if (!glitchedPlayers.ContainsKey(bot.Key())) return;
 
-            SkillUtils.SetRadarDisabled(player, ownerTag, true);
+            SkillUtils.SetRadar(player, skillName, false);
         }
 
         public static void EnableSkill(CCSPlayerController player)
@@ -158,7 +157,7 @@ namespace src.player.skills
                 var target = PlayerManager.GetPlayerFromEvent(PlayerManager.GetController(targetIndex));
                 if (target != null && target.IsValid)
                 {
-                    SkillUtils.SetRadarDisabled(target, ownerTag, false);
+                    SkillUtils.SetRadar(target, skillName, true);
                     if (target.PawnIsAlive)
                         target.PrintToChat($" {ChatColors.Green}" + target.GetTranslation("glitch_disable_info"));
                 }
@@ -173,7 +172,7 @@ namespace src.player.skills
             var player = @event.Userid;
             if (player == null || !player.IsValid) return;
 
-            SkillUtils.SetRadarDisabled(player, ownerTag, false);
+            SkillUtils.SetRadar(player, skillName, true);
             glitchedPlayers.TryRemove(player.Key(), out _);
             SkillUtils.CloseMenu(player);
         }

@@ -10,9 +10,18 @@ namespace src.player.skills
     public class Spectator : ISkill
     {
         private const Skills skillName = Skills.Spectator;
-        private static readonly ConcurrentDictionary<uint, (uint, uint, uint)> cameras = [];
+        private static readonly ConcurrentDictionary<uint, CameraInfo> cameras = [];
         private static readonly ConcurrentDictionary<uint, DateTime> lastUse = [];
         private static readonly ConcurrentDictionary<uint, QAngle> savedAngles = [];
+
+        private class CameraInfo(uint originalCameraRaw)
+        {
+            public uint OriginalCameraRaw { get; } = originalCameraRaw;
+            public uint CameraEntityIndex { get; set; }
+            public uint TargetKey { get; set; }
+            public uint? PostProcessEntityIndex { get; set; }
+            public bool IsViewing => CameraEntityIndex != 0;
+        }
 
         public static void LoadSkill()
         {
@@ -21,19 +30,16 @@ namespace src.player.skills
 
         public static void NewRound()
         {
-            foreach (var info in cameras)
-                EntityManager.DestroyEntity(info.Value.Item2);
+            foreach (var playerKey in cameras.Keys)
+                RemoveCamera(playerKey);
 
-            cameras.Clear();
             lastUse.Clear();
             savedAngles.Clear();
         }
 
         public static void PlayerDisconnect(uint playerIndex)
         {
-            if (cameras.TryRemove(playerIndex, out var cameraInfo) && cameraInfo.Item2 != 0)
-                EntityManager.DestroyEntity(cameraInfo.Item2);
-
+            RemoveCamera(playerIndex);
             lastUse.TryRemove(playerIndex, out _);
             savedAngles.TryRemove(playerIndex, out _);
         }
@@ -45,9 +51,7 @@ namespace src.player.skills
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
 
-            var pawn = player!.PlayerPawn.Value;
-            if (pawn == null || !pawn.IsValid || pawn.CameraServices == null) return;
-            if (cameras.TryGetValue(player.Key(), out var cameraInfo) && cameraInfo.Item1 != pawn.CameraServices.ViewEntity.Raw)
+            if (cameras.TryGetValue(player!.Key(), out var cameraInfo) && cameraInfo.IsViewing)
                 BlockWeapon(player, true);
         }
 
@@ -67,8 +71,8 @@ namespace src.player.skills
         {
             if (player == null) return;
             ChangeCamera(player, true);
+            RemoveCamera(player.Key());
             EntityManager.DestroyPlayerEntities(player.Key());
-            cameras.TryRemove(player.Key(), out _);
             lastUse.TryRemove(player.Key(), out _);
             savedAngles.TryRemove(player.Key(), out _);
         }
@@ -78,76 +82,94 @@ namespace src.player.skills
             if (cameras.IsEmpty) return;
 
             foreach (var player in PlayerManager.GetTickPlayers())
-                if (cameras.TryGetValue(player.Key(), out var cameraInfo) && cameraInfo.Item2 != 0)
+            {
+                if (player == null || !player.IsValid) continue;
+                if (!cameras.TryGetValue(player.Key(), out var cameraInfo) || !cameraInfo.IsViewing) continue;
+
+                var enemyPawn = PlayerManager.GetController(cameraInfo.TargetKey)?.PlayerPawn?.Value;
+                var pawn = player.PlayerPawn?.Value;
+
+                if (enemyPawn == null || !enemyPawn.IsValid || enemyPawn.Health <= 0 || (pawn != null && pawn.Health <= 0))
+                    ChangeCamera(player, true);
+            }
+        }
+
+        public static void CheckTransmit(TransmitList infoList)
+        {
+            if (cameras.IsEmpty) return;
+
+            foreach (var (info, viewer) in infoList)
+            {
+                if (viewer == null || !viewer.IsValid) continue;
+
+                foreach (var (ownerKey, camera) in cameras)
                 {
-                    if (player == null || !player.IsValid) continue;
-
-                    var enemy = PlayerManager.GetController(cameraInfo.Item3);
-                    if (enemy == null || !enemy.IsValid || enemy.PlayerPawn == null)
-                    {
-                        ChangeCamera(player, true);
-                        continue;
-                    }
-
-                    var enemyPawn = enemy.PlayerPawn.Value;
-                    if (enemyPawn == null || !enemyPawn.IsValid)
-                    {
-                        ChangeCamera(player, true);
-                        continue;
-                    }
-
-                    if (enemyPawn.Health <= 0 || (player.PlayerPawn?.Value != null && player.PlayerPawn.Value.Health <= 0))
-                        ChangeCamera(player, true);
+                    if (camera.PostProcessEntityIndex is not { } index) continue;
+                    if (ownerKey == viewer.Key() && camera.IsViewing) continue;
+                    SkillUtils.HideTransmit(info, index);
                 }
+            }
         }
 
         private static void ChangeCamera(CCSPlayerController player, bool forceToDefault = false)
         {
             if (player == null || !player.IsValid) return;
 
-            uint orginalCameraRaw;
-            uint newCameraRaw = 0;
-
             var pawn = player.PlayerPawn.Value;
             if (pawn == null || !pawn.IsValid || pawn.CameraServices == null) return;
 
-            if (cameras.TryGetValue(player.Key(), out var cameraInfo) && cameraInfo.Item2 != 0)
-            {
-                orginalCameraRaw = cameraInfo.Item1;
+            cameras.TryGetValue(player.Key(), out var cameraInfo);
+            uint originalCameraRaw = cameraInfo?.OriginalCameraRaw ?? pawn.CameraServices.ViewEntity.Raw;
+            bool wasViewing = cameraInfo?.IsViewing == true;
 
-                var cam = Utilities.GetEntityFromIndex<CCSCustomPlayerCamera>((int)cameraInfo.Item2);
-                if (cam != null && cam.IsValid)
-                    EntityManager.DestroyEntity(cam.Index);
-
-                if (!forceToDefault && pawn.CameraServices.ViewEntity.Raw == orginalCameraRaw)
-                    newCameraRaw = CreateCamera(player);
-            }
-            else
+            if (wasViewing)
             {
-                orginalCameraRaw = pawn.CameraServices.ViewEntity.Raw;
-                if (!forceToDefault)
-                    newCameraRaw = CreateCamera(player);
+                var oldCamera = Utilities.GetEntityFromIndex<CCSCustomPlayerCamera>((int)cameraInfo!.CameraEntityIndex);
+                if (oldCamera != null && oldCamera.IsValid)
+                    EntityManager.DestroyEntity(oldCamera.Index);
             }
 
-            bool defaultCam = forceToDefault;
-            if (newCameraRaw != 0)
-            {
-                defaultCam = forceToDefault || (pawn.CameraServices.ViewEntity.Raw != orginalCameraRaw);
-                pawn.CameraServices.ViewEntity.Raw = defaultCam ? orginalCameraRaw : newCameraRaw;
-            }
-            else
-            {
-                defaultCam = true;
-                pawn.CameraServices.ViewEntity.Raw = orginalCameraRaw;
-            }
+            uint newCameraRaw = 0;
+            if (!forceToDefault && (!wasViewing || pawn.CameraServices.ViewEntity.Raw == originalCameraRaw))
+                newCameraRaw = CreateCamera(player);
 
+            bool defaultCam = newCameraRaw == 0 || pawn.CameraServices.ViewEntity.Raw != originalCameraRaw;
+            pawn.CameraServices.ViewEntity.Raw = defaultCam ? originalCameraRaw : newCameraRaw;
             NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
 
-            if (defaultCam && cameras.TryGetValue(player.Key(), out var current) && current.Item2 != 0)
-                cameras[player.Key()] = (current.Item1, 0, current.Item3);
+            if (cameras.TryGetValue(player.Key(), out var current))
+            {
+                if (defaultCam)
+                {
+                    current.CameraEntityIndex = 0;
+                    if (current.PostProcessEntityIndex is { } index)
+                        EntityManager.DestroyEntity(index);
+
+                    current.PostProcessEntityIndex = null;
+                }
+                else
+                    EnsureVolume(player, pawn, current);
+            }
 
             BlockWeapon(player, !defaultCam);
             AlignView(player, pawn, defaultCam);
+        }
+
+        private static void EnsureVolume(CCSPlayerController player, CCSPlayerPawn pawn, CameraInfo cameraInfo)
+        {
+            if (!WorkshopEffects.Ready || cameraInfo.PostProcessEntityIndex != null) return;
+            cameraInfo.PostProcessEntityIndex = WorkshopEffects.Volume(WorkshopEffects.PostProcessing("spectate-eye"), pawn, player.Key(), $"Spectator_{player.Key()}", 0, 0, 0);
+        }
+
+        private static void RemoveCamera(uint playerKey)
+        {
+            if (!cameras.TryRemove(playerKey, out var cameraInfo)) return;
+
+            if (cameraInfo.IsViewing)
+                EntityManager.DestroyEntity(cameraInfo.CameraEntityIndex);
+
+            if (cameraInfo.PostProcessEntityIndex is { } index)
+                EntityManager.DestroyEntity(index);
         }
 
         private static void AlignView(CCSPlayerController player, CCSPlayerPawn pawn, bool defaultCam)
@@ -163,7 +185,7 @@ namespace src.player.skills
 
             if (!cameras.TryGetValue(player.Key(), out var cameraInfo)) return;
 
-            var enemyPawn = PlayerManager.GetController(cameraInfo.Item3)?.PlayerPawn?.Value;
+            var enemyPawn = PlayerManager.GetController(cameraInfo.TargetKey)?.PlayerPawn?.Value;
             if (enemyPawn == null || !enemyPawn.IsValid) return;
 
             savedAngles.TryAdd(player.Key(), new QAngle(pawn.V_angle.X, pawn.V_angle.Y, 0));
@@ -185,7 +207,8 @@ namespace src.player.skills
 
             if (enemies.Count == 0) return 0;
 
-            uint lastTarget = cameras.TryGetValue(player.Key(), out var previous) ? previous.Item3 : 0;
+            cameras.TryGetValue(player.Key(), out var cameraInfo);
+            uint lastTarget = cameraInfo?.TargetKey ?? 0;
             if (lastTarget != 0 && enemies.Count > 1)
                 enemies.RemoveAll(p => p.Key() == lastTarget);
 
@@ -211,11 +234,14 @@ namespace src.player.skills
 
             PlayerCamera.Follow(camera, target, SkillsInfo.GetValue<float>(skillName, "distance"), followEyes ? 0f : 34f, followEyes);
 
-            uint originalView = cameras.TryGetValue(player.Key(), out var cameraInfo)
-                ? cameraInfo.Item1
-                : player.PlayerPawn?.Value?.CameraServices?.ViewEntity.Raw ?? 0;
+            if (cameraInfo == null)
+            {
+                cameraInfo = new CameraInfo(viewer.CameraServices?.ViewEntity.Raw ?? 0);
+                cameras[player.Key()] = cameraInfo;
+            }
 
-            cameras[player.Key()] = (originalView, camera.Index, enemy.Key());
+            cameraInfo.CameraEntityIndex = camera.Index;
+            cameraInfo.TargetKey = enemy.Key();
             return camera.EntityHandle.Raw;
         }
 

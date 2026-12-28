@@ -137,6 +137,16 @@
   "cypher": "Cypher",
   "cypher_desc": "Click [css_useSkill] to create/switch to a camera",
   "cypher_nospace": "The camera must be positioned at right angles to the wall",
+  "cypher_hud_date": "DAT: {0}",
+  "cypher_hud_encryption": "ENCRYPTION: ENABLED",
+  "cypher_hud_rec": "REC",
+  "cypher_hud_time": "REC START: {0}",
+  "cypher_hud_live": "[ LIVE TRANSMISSION ]",
+  "cypher_hud_camera_name": "CAM: {0}",
+  "cypher_hud_system": "SYSTEM ONLINE",
+  "cypher_hud_signal": "NO SIGNAL LOSS",
+  "cypher_hud_zoom": "OPTICAL ZOOM: 1.0x",
+  "cypher_hud_track": "AUTO-TRACK: OFF",
 
   "darkness": "Darkness",
   "darkness_desc": "Applies a darkness effect to a chosen enemy",
@@ -315,6 +325,8 @@
 
   "iana": "Hologram",
   "iana_desc": "Click [css_useSkill] to scout as a hologram for {0} seconds, without weapons. Your body stays here; press again or take a hit to return to it",
+  "iana_hud_active": "HOLOGRAM ACTIVE",
+  "iana_hud_timer": "TIME REMAINING: {0}s",
 
   "illiterate": "Illiterate",
   "illiterate_desc": "As long as you are alive, your enemies cannot read",

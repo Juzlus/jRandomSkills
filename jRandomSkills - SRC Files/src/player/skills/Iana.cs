@@ -36,6 +36,64 @@ namespace src.player.skills
             }
         }
 
+        public static void BombBegindefuse(EventBombBegindefuse @event)
+        {
+            var player = PlayerManager.GetPlayerEvent(@event.Userid);
+            if (player == null) return;
+
+            if (!playersInfo.TryGetValue(player.Key(), out var playerSkill) || playerSkill.CloneProp == null)
+                return;
+
+            var pawn = player.PlayerPawn.Value;
+            if (pawn == null || !pawn.IsValid) return;
+
+            SafeTimer.AddTick(10, () =>
+            {
+                if (pawn == null || !pawn.IsValid) return;
+
+                pawn.IsDefusing = false;
+                pawn.BlockingUseActionInProgress = CSPlayerBlockingUseAction_t.k_CSPlayerBlockingUseAction_None;
+
+                SkillUtils.NetworkChanged(pawn, "CCSPlayerPawn", "m_bIsDefusing");
+                SkillUtils.NetworkChanged(pawn, "CCSPlayerPawn", "m_iBlockingUseActionInProgress");
+
+                foreach (var bomb in Utilities.FindAllEntitiesByDesignerName<CPlantedC4>("planted_c4"))
+                {
+                    if (!bomb.IsValid)
+                        continue;
+
+                    bomb.BeingDefused = false;
+                    bomb.DefuseCountDown = 0f;
+
+                    SkillUtils.NetworkChanged(bomb, "CPlantedC4", "m_bBeingDefused");
+                    SkillUtils.NetworkChanged(bomb, "CPlantedC4", "m_flDefuseCountDown");
+                }
+            });
+        }
+
+        public static void BombBeginplant(EventBombBeginplant @event)
+        {
+            var player = PlayerManager.GetPlayerEvent(@event.Userid);
+            if (player == null) return;
+            
+            if (!playersInfo.TryGetValue(player.Key(), out var playerSkill) || playerSkill.CloneProp == null)
+                return;
+            
+            CancelUse(player);
+        }
+
+        private static void CancelUse(CCSPlayerController player)
+        {
+            var pawn = player.PlayerPawn?.Value;
+            if (pawn == null || !pawn.IsValid) return;
+
+            var movement = pawn.MovementServices;
+            if (movement == null) return;
+
+            var buttons = movement.Buttons.ButtonStates;
+            buttons[0] &= ~(ulong)PlayerButtons.Use;
+        }
+
         public static void WeaponPickup(EventItemPickup @event)
         {
             var player = PlayerManager.GetPlayerEvent(@event.Userid);
@@ -109,6 +167,8 @@ namespace src.player.skills
 
         private static void KillClone(PlayerSkill playerSkill)
         {
+            HideSkillHud(playerSkill.PlayerIndex);
+
             var player = PlayerManager.GetController(playerSkill.PlayerIndex);
             if (player == null || !player.IsValid) return;
 
@@ -123,14 +183,18 @@ namespace src.player.skills
                 var playerPawn = player.PlayerPawn.Value;
                 if (playerPawn != null && playerPawn.IsValid)
                 {
+                    float currentTime = Server.CurrentTime;
                     Vector pos = new(cloneProp.AbsOrigin.X, cloneProp.AbsOrigin.Y, cloneProp.AbsOrigin.Z);
+
                     Server.NextFrame(() =>
                     {
                         if (playerPawn == null || !playerPawn.IsValid) return;
-                        playerPawn.Teleport(pos);
+                        if (currentTime - GetRoundStartTime() > 1)
+                            playerPawn.Teleport(pos);
                     });
                 }
                 EntityManager.DestroyEntity(cloneProp.Index);
+                EntityManager.DestroyEntityByType($"Clone_{cloneProp.Entity?.Name}");
                 playerSkill.CloneProp = null;
             }
 
@@ -178,13 +242,9 @@ namespace src.player.skills
                 }
             }
 
-            var clone = EntityManager.CreateTrackedDynamicProp(player.Key());
-            if (clone == null || !clone.IsValid) return null;
-
-            clone.Collision.SolidType = SolidType_t.SOLID_VPHYSICS;
-            clone.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags = (uint)(clone.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags & ~(1 << 2));
-            clone.Entity!.Name = $"IanaClone_{SkillUtils.Tick}_{player.Key()}";
-            clone.DispatchSpawn();
+            string idleAnim = "idle_for_turns_stand_knife";
+            var (clone, cloneClone) = EntityManager.CreatePlayerReplica($"IanaClone_{SkillUtils.Tick}_{player.Key()}", player, 1f, idleAnim, idleAnim);
+            if (clone == null || !clone.IsValid || cloneClone == null || !cloneClone.IsValid) return null;
 
             Server.NextFrame(() =>
             {
@@ -208,13 +268,16 @@ namespace src.player.skills
                 playerSkill.NextUse = SkillUtils.Tick + 64000;
                 playerSkill.CloneProp = clone.Index;
 
+                ShowSkillHud(player);
+                UpdateSkillHud(player, (int)Math.Ceiling(SkillsInfo.GetValue<float>(skillName, "Duration")));
+
                 consumedClones.TryRemove(clone.Index, out _);
 
                 SafeTimer.Add(SkillsInfo.GetValue<float>(skillName, "Duration"), () =>
                 {
                     if (playerSkill.CloneProp != null)
                         KillClone(playerSkill);
-                }, CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
+                }, TimerFlags.STOP_ON_MAPCHANGE);
 
                 uint playerIndex = player.Key();
 
@@ -397,6 +460,17 @@ namespace src.player.skills
             }
         }
 
+        private static float GetRoundStartTime()
+        {
+            try
+            {
+                var gameRules = jRandomSkills.Instance?.GameRules;
+                if (gameRules == null || gameRules.Handle == IntPtr.Zero) return float.MinValue;
+                return gameRules.RoundStartTime;
+            }
+            catch { return float.MinValue; }
+        }
+
         private static void BlockWeapon(CCSPlayerController player, bool block)
         {
             if (player == null || !player.IsValid) return;
@@ -431,6 +505,9 @@ namespace src.player.skills
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo == null) return;
+
+            if (playerSkill.CloneProp != null)
+                UpdateSkillHud(player, (int)duration);
 
             if (playerSkill.InfoTime + (64 * 2) > SkillUtils.Tick)
                 playerInfo.PrintHTML = $"{player.GetTranslation("shade_nospace")}";
@@ -471,6 +548,38 @@ namespace src.player.skills
             return false;
         }
 
+        private static void ShowSkillHud(CCSPlayerController player)
+        {
+            PanoramaHud.ShowSkillHud(player, new SkillHud(PanoramaHud.IanaSkill,
+                SkillsInfo.GetValue<bool>(skillName, "hudDisableOnScoreboard"),
+                SkillsInfo.GetValue<bool>(skillName, "hudDisableInBuyMenu"),
+                SkillsInfo.GetValue<bool>(skillName, "hudDisableOthers")));
+
+            SkillUtils.SetPlayerHideHUD(player, skillName, SkillUtils.HideHudFlags.All, false);
+            SkillUtils.SetMoneyHud(player, skillName, false);
+        }
+
+        private static void UpdateSkillHud(CCSPlayerController player, float remaining)
+        {
+            (string Name, string Value)[] texts =
+            [
+                ("hologram_hud_active", player.GetTranslationWithoutIlliterate("iana_hud_active")),
+                ("hologram_hud_timer", player.GetTranslationWithoutIlliterate("iana_hud_timer", [remaining]))
+            ];
+
+            PanoramaHud.UpdateSkillVars(player, PanoramaHud.IanaSkill, texts);
+        }
+
+        private static void HideSkillHud(uint playerKey)
+        {
+            var player = PlayerManager.GetController(playerKey);
+            if (player == null || !player.IsValid) return;
+
+            PanoramaHud.HideSkillHud(player, PanoramaHud.IanaSkill);
+            SkillUtils.SetPlayerHideHUD(player, skillName, SkillUtils.HideHudFlags.All, true);
+            SkillUtils.SetMoneyHud(player, skillName, true);
+        }
+
         public class PlayerSkill
         {
             public required uint PlayerIndex { get; set; }
@@ -482,11 +591,14 @@ namespace src.player.skills
             public List<ulong> Weapons { get; set; } = [];
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 30, float duration = 10, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 30, float duration = 10, float soundVolume = 1f, bool hudDisableOnScoreboard = false, bool hudDisableInBuyMenu = false, bool hudDisableOthers = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;
             public float Duration { get; set; } = duration;
+            public bool HudDisableOnScoreboard { get; set; } = hudDisableOnScoreboard;
+            public bool HudDisableInBuyMenu { get; set; } = hudDisableInBuyMenu;
+            public bool HudDisableOthers { get; set; } = hudDisableOthers;
         }
     }
 }

@@ -106,32 +106,20 @@ namespace src.player.skills
             if (playerPawn == null || !playerPawn.IsValid) return;
             if (playerPawn.AbsOrigin == null || playerPawn.AbsRotation == null) return;
 
-            var replica = EntityManager.CreateTrackedPropOverride(player.Key());
-            if (replica == null || !replica.IsValid) return;
+            string standAnimation = "run_new_knife_n";
+            string duckAnimation = "crouch_new_knife_n";
+            string name = $"Illusionist_{SkillUtils.Tick}_{(player.Team == CsTeam.CounterTerrorist ? "CT" : "TT")}";
+
+            var (replica, clone) = EntityManager.CreatePlayerReplica(name, player, 40f, standAnimation, duckAnimation);
+            if (replica == null || !replica.IsValid || clone == null || !clone.IsValid) return;
 
             consumedReplicas.TryRemove(replica.Index, out _);
 
-            replica.Collision.SolidType = SolidType_t.SOLID_VPHYSICS;
-            replica.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags = (uint)(replica.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags & ~(1 << 2));
-
-            replica.SetModel(playerPawn!.CBodyComponent!.SceneNode!.GetSkeletonInstance().ModelState.ModelName);
-            replica.Entity!.Name = $"Illusionist_{SkillUtils.Tick}_{(player.Team == CsTeam.CounterTerrorist ? "CT" : "TT")}";
-
-            replica.UseAnimGraph = false;
-            replica.DispatchSpawn();
-
-            float distance = 40;
-            Vector startPos = playerPawn.AbsOrigin + SkillUtils.GetForwardVector(playerPawn.AbsRotation) * distance;
-            QAngle angle = new(0, playerPawn.EyeAngles.Y, 0);
-            replica.Teleport(startPos, angle, new Vector(0, 0, -100));
-
             bool ducking = ((PlayerFlags)playerPawn.Flags).HasFlag(PlayerFlags.FL_DUCKING);
-
-            string animName = ducking ? "crouch_new_knife_n" : "run_new_knife_n";
-            replica.AcceptInput("SetAnimation", value: animName);
-            replica.AcceptInput("SetPlaybackRate", value: "1.0");
+            string animName = ducking ? duckAnimation : standAnimation;
 
             float speed = ducking ? 1.25f : 3.5f;
+            QAngle angle = new(0, playerPawn.EyeAngles.Y, 0);
             Vector forwardVec = SkillUtils.GetForwardVector(angle);
             int replicaIndex = (int)replica.Index;
 
@@ -158,8 +146,10 @@ namespace src.player.skills
                         currentPos.Z
                     );
                     replica.Teleport(nexPos, null, null);
+
                 }, TimerFlags.REPEAT | TimerFlags.STOP_ON_MAPCHANGE);
                 ActiveTimers.TryAdd(replicaIndex, moveTimer);
+
             }, TimerFlags.STOP_ON_MAPCHANGE);
 
             float duration = SkillsInfo.GetValue<float>(skillName, ducking ? "durationCrouch" : "durationRun");
@@ -169,8 +159,9 @@ namespace src.player.skills
                 {
                     EntityManager.DestroyEntity(replica.Index);
                     if (ActiveTimers.TryRemove(replicaIndex, out var timer)) SafeTimer.Kill(timer);
+                    if (clone != null && clone.IsValid) EntityManager.DestroyEntity(clone.Index);
                 }
-            }, CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
+            }, TimerFlags.STOP_ON_MAPCHANGE);
         }
 
         public static void OnTakeDamage(CBaseEntity damagedEntity, CTakeDamageInfo damageInfo)
@@ -193,6 +184,7 @@ namespace src.player.skills
 
             var owner = GetReplicaOwner(replica.Index);
             EntityManager.DestroyEntity(replica.Index);
+            EntityManager.DestroyEntityByType($"Clone_{replica.Entity?.Name}");
 
             CCSPlayerPawn attackerPawn = new(damageInfo.Attacker.Value.Handle);
             if (attackerPawn.DesignerName != "player") return;

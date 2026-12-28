@@ -4,6 +4,7 @@ using CounterStrikeSharp.API.Modules.Utils;
 using src.utils;
 using System.Collections.Concurrent;
 using System.Drawing;
+using System.Xml.Linq;
 
 namespace src.player.skills
 {
@@ -158,32 +159,28 @@ namespace src.player.skills
             try { color = ColorTranslator.FromHtml(SkillsInfo.GetValue<string>(skillName, "color")); }
             catch (Exception ex)
             {
-                src.player.Debug.WriteToDebug($"Rewind: invalid marker color, using white ({ex.Message})", DebugCategory.Skill);
+                Debug.WriteToDebug($"Rewind: invalid marker color, using white ({ex.Message})", DebugCategory.Skill);
             }
 
-            Vector bottom = new(skillInfo.Mark.X, skillInfo.Mark.Y, skillInfo.Mark.Z + 2);
-            Vector top = new(skillInfo.Mark.X, skillInfo.Mark.Y, skillInfo.Mark.Z + 68);
+            string idleAnim = "idle_for_turns_stand_knife";
+            var (replica, clone) = EntityManager.CreatePlayerReplica($"Rewind_Marker_{SkillUtils.Tick}", player, 0f, idleAnim, idleAnim);
+            if (replica == null || !replica.IsValid || clone == null || !clone.IsValid) return;
+            
+            clone.Render = Color.FromArgb(150, color.R, color.G, color.B);
+            SkillUtils.NetworkChanged(clone, "CBaseModelEntity", "m_clrRender");
 
-            var beam = EntityManager.CreateTrackedBeam(player.Key(), bottom, top, color);
-            if (beam == null || !beam.IsValid) return;
-
-            beam.Width = .6f;
-            beam.EndWidth = .6f;
-
-            SkillUtils.NetworkChanged(beam, "CBeam", "m_fWidth");
-            SkillUtils.NetworkChanged(beam, "CBeam", "m_fEndWidth");
-
-            skillInfo.MarkerIndex = beam.Index;
+            skillInfo.MarkerIndex = (replica.Index, clone.Index);
         }
 
         private static void DestroyMarker(PlayerSkillInfo skillInfo)
         {
             if (skillInfo.MarkerIndex == null) return;
 
-            uint markerIndex = skillInfo.MarkerIndex.Value;
+            var (replicaIndex, cloneIndex) = skillInfo.MarkerIndex.Value;
             skillInfo.MarkerIndex = null;
 
-            EntityManager.DestroyBeam(markerIndex);
+            EntityManager.DestroyEntity(replicaIndex);
+            EntityManager.DestroyEntity(cloneIndex);
         }
 
         private static void UpdateHUD(CCSPlayerController player, PlayerSkillInfo skillInfo)
@@ -214,7 +211,7 @@ namespace src.player.skills
             public DateTime Cooldown { get; set; }
             public Vector? Mark { get; set; }
             public QAngle? MarkAngle { get; set; }
-            public uint? MarkerIndex { get; set; }
+            public (uint, uint)? MarkerIndex { get; set; }
             public int ReturnTick { get; set; }
             public int MarkTick { get; set; }
         }
