@@ -104,6 +104,7 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Fire Rain         | Throw a decoy to call down a rain of Molotovs                                                      | -                          |
 | Flash             | Random player speed at the beginning of the round                                                  | (1.2 - 3.0)x               |
 | Flashlight        | Click [css_useSkill] to turn the flashlight on or off. Its light can blind enemies                 | 2 s                        |
+| Focus             | No recoil while shooting                                                                           | -                          |
 | Fortnite          | Click [css_useSkill] to create a destructible barricade                                            | 2 s                        |
 | Fragile Bomb      | Shooting the bomb damages it                                                                       | -                          |
 | Free Planter      | You can plant the bomb anywhere, with a detonation time of 60 seconds                              | -                          |
@@ -144,6 +145,7 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Killer Flash      | Anyone fully blinded by your flashbang dies (including you)                                        | -                          |
 | Knockback         | Firing while airborne pushes you backwards                                                         | -                          |
 | Last Gasp         | After you die, you deal damage to the enemy who killed you                                         | 30 HP                      |
+| Last Stand        | When you become the last survivor of your team, you instantly heal 50 HP and get 100 armor         | +50 HP, 100 armor          |
 | Legless           | Choose a player who cannot jump                                                                    | -                          |
 | Life Swap         | Choose a player to swap health with                                                                | -                          |
 | Long Knife        | A primary knife attack deals damage regardless of distance                                         | -                          |
@@ -155,7 +157,6 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Nemesis           | The player you mark takes extra damage                                                             | +0.25x                     |
 | Nightmare         | Force a chosen enemy to experience a terrifying vision                                             | -                          |
 | Ninja             | Standing still increases your invisibility by 33%, crouching by 33%, and holding a knife by 33%    | -                          |
-| No Rifles         | Choose a player who cannot use rifles                                                              | -                          |
 | No Rifles         | Choose a player who cannot use rifles                                                              | -                          |
 | No-Nades          | Grenades deal no damage to you                                                                     | -                          |
 | NoClip            | Click [css_useSkill] to enable noclip for a short time                                             | 30 s                       |
@@ -189,7 +190,9 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Robin Hood        | Dealing damage to an enemy steals their money                                                      | -                          |
 | Rubber Bullets    | Your bullets significantly slow down players                                                       | -                          |
 | Sapper            | You can plant and defuse bombs faster                                                              | -                          |
+| Scavenger         | Every kill restores 25 HP and gives you 300$                                                       | +25 HP, +300$              |
 | Second Chance     | After death, you respawn with the same amount of health                                            | -                          |
+| Second Wind       | Once per round, a hit that would leave you at 30 HP or less heals you for 40 HP and cuts the damage you take by 50% for 3 s | +40 HP, -50% DMG           |
 | Shade             | You teleport behind the back of a hit enemy                                                        | -                          |
 | Short Fuse        | The bomb explodes much faster                                                                      | -                          |
 | Silent            | Your footsteps and jumps are silent to other players                                               | -                          |
@@ -466,7 +469,7 @@ This plugin uses content from the following projects:
 
 <table>
   <tr><td align="center"><a href="https://github.com/Juzlus"><img src="https://avatars.githubusercontent.com/u/41649887?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Juzlus"/><br/><sub><b>Juzlus</b></sub></a></td><td align="center"><a href="https://github.com/ByDexterTR"><img src="https://avatars.githubusercontent.com/u/46813962?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="ByDexterTR"/><br/><sub><b>ByDexterTR</b></sub></a></td><td align="center"><a href="https://github.com/apps/github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="github-actions[bot]"/><br/><sub><b>github-actions[bot]</b></sub></a></td><td align="center"><a href="https://github.com/vinicius-trev"><img src="https://avatars.githubusercontent.com/u/36710856?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vinicius-trev"/><br/><sub><b>vinicius-trev</b></sub></a></td><td align="center"><a href="https://github.com/jakubbartosik"><img src="https://avatars.githubusercontent.com/u/87545618?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="jakubbartosik"/><br/><sub><b>jakubbartosik</b></sub></a></td><td align="center"><a href="https://github.com/Ericzzrbb"><img src="https://avatars.githubusercontent.com/u/108861549?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Ericzzrbb"/><br/><sub><b>Ericzzrbb</b></sub></a></td></tr>
-  <tr><td align="center"><a href="https://github.com/brkvlr"><img src="https://avatars.githubusercontent.com/u/50466021?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="brkvlr"/><br/><sub><b>brkvlr</b></sub></a></td><td align="center"><a href="https://github.com/vladimir214sd"><img src="https://avatars.githubusercontent.com/u/159032035?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vladimir214sd"/><br/><sub><b>vladimir214sd</b></sub></a></td><td align="center"><a href="https://github.com/felyjyn"><img src="https://avatars.githubusercontent.com/u/25257673?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="felyjyn"/><br/><sub><b>felyjyn</b></sub></a></td><td align="center"><a href="https://github.com/Enrory"><img src="https://avatars.githubusercontent.com/u/29148418?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Enrory"/><br/><sub><b>Enrory</b></sub></a></td><td align="center"><a href="https://github.com/213sdfsdgf"><img src="https://avatars.githubusercontent.com/u/144595146?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="213sdfsdgf"/><br/><sub><b>213sdfsdgf</b></sub></a></td></tr>
+  <tr><td align="center"><a href="https://github.com/brkvlr"><img src="https://avatars.githubusercontent.com/u/50466021?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="brkvlr"/><br/><sub><b>brkvlr</b></sub></a></td><td align="center"><a href="https://github.com/vladimir214sd"><img src="https://avatars.githubusercontent.com/u/159032035?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vladimir214sd"/><br/><sub><b>vladimir214sd</b></sub></a></td><td align="center"><a href="https://github.com/p0p3j"><img src="https://avatars.githubusercontent.com/u/58376065?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="p0p3j"/><br/><sub><b>p0p3j</b></sub></a></td></tr>
 </table>
 
 <sub>If you are a <a href="https://github.com/Juzlus/jRandomSkills/graphs/contributors">contributor</a> and want your profile removed from this list, please contact me.</sub>
@@ -476,7 +479,7 @@ This plugin uses content from the following projects:
 <div align="center">
 
 <table>
-  <tr><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_7ee4547c02f2.png" width="75" height="75" style="border-radius:50%" alt="Ryuu Jin"/><br/><sub><b>Ryuu Jin</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_f7017ab921b5.png" width="75" height="75" style="border-radius:50%" alt="cj☭"/><br/><sub><b>cj☭</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_20f902436962.png" width="75" height="75" style="border-radius:50%" alt="k4chen"/><br/><sub><b>k4chen</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_a3b321b84dc6.png" width="75" height="75" style="border-radius:50%" alt="luno"/><br/><sub><b>luno</b></sub></td></tr>
+  <tr><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_7ee4547c02f2.png" width="75" height="75" style="border-radius:50%" alt="Ryuu Jin"/><br/><sub><b>Ryuu Jin</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_f7017ab921b5.png" width="75" height="75" style="border-radius:50%" alt="cj☭"/><br/><sub><b>cj☭</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_20f902436962.png" width="75" height="75" style="border-radius:50%" alt="k4chen"/><br/><sub><b>k4chen</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_a3b321b84dc6.png" width="75" height="75" style="border-radius:50%" alt="луно"/><br/><sub><b>луно</b></sub></td></tr>
 </table>
 
 <sub>If you are on this list and want your profile removed, please contact me.</sub>
@@ -484,6 +487,67 @@ This plugin uses content from the following projects:
 </div>
 
 ## 📋 Changelog
+
+<details>
+<summary><b>v1.2.4.b9 & v1.2.5.b1</b></summary>
+
+- #### General
+    - **Balance**: Changed rarity tiers and default values of many skills. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Entities**: A delayed removal no longer deletes a new entity that reused the same index. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Late join**: Late players now get their skill the same way as everyone else. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Reload / Unload**: `css_reload` rebuilds team skill lists without adding handlers twice. Unloading removes skill effects and entities. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Languages**: A broken language file no longer stops the plugin. Country codes are matched exactly and missing keys were added. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Translations**: Fixed wrong translations, including the decoy grenade name. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Freeze time**: The team intro length now comes from `mp_team_intro_time`. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Logs**: Only the newest 20 debug and performance logs are kept. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Cleanup**: `skillsInfo.json` is now sorted A-Z and unused code (Mute, Explosive Chicken) was removed. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Build**: Added a GitHub workflow that builds the plugin. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Decoy rings**: Ring segments are now spread over several frames. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **setskill / setstaticskill**: Now share the same code. Some skills wait for freeze time to end. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+- #### New Features
+    - **Skill wheel**: Spins during freeze time and lands on your skill. Can be turned off. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Kill feed**: Skill kills show the skill icon. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Workshop effects**: New particles and models for many skills. Standard game effects are used without the addon. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Panorama HUD**: Rebuilt with skill icons, a curse list and a round-end damage report. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **HUD editor**: Use `!hud` to move, resize and hide HUD panels. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Skill screens**: Added a CCTV screen for Cypher and a hologram screen with a timer for Iana. (by [@ByDexterTR](https://github.com/Juzlus))
+    - **HUD auto-hide**: The Panorama HUD can be hidden on the scoreboard and in the buy menu (configurable). (by [@ByDexterTR](https://github.com/Juzlus))
+    - **Animated copies**: Player copies can now play animations (needs the addon). (by [@ByDexterTR](https://github.com/Juzlus))
+
+- #### New Skills (3)
+    - **Second Wind**: Once per round, a hit that would leave you at 30 HP or less heals 40 HP and cuts damage taken by 50% for 3 seconds. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Scavenger**: Every kill restores 25 HP and gives you $300. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Last Stand**: When you are the last survivor of your team, you get 50 HP and 100 armor. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+- #### Skill Fixes
+    - **Rewind**: Press the skill button again to cancel the return. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Rewind**: The return point is now marked by a copy of you instead of a beam. (by [@ByDexterTR](https://github.com/Juzlus))
+    - **Iana**: The hologram now uses an animated copy of you. You can't plant or defuse while using it. (by [@ByDexterTR](https://github.com/Juzlus))
+    - **Illusionist, Replicator**: Copies now use running, crouching or idle animations. (by [@ByDexterTR](https://github.com/Juzlus))
+    - **Soul Thrower**: The soul is now an animated copy of the victim. (by [@ByDexterTR](https://github.com/Juzlus))
+    - **Falcon Eye, Spectator**: Added a vignette in camera view and improved camera cleanup. (by [@ByDexterTR](https://github.com/Juzlus))
+    - **Ninja**: You now become fully invisible after a short delay, without flickering. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Fortnite**: No cooldown if the barricade could not be placed. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Long Knife**: Now works when several players have it in the same round. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+    - **Fire Rain**: Molotovs now drop one per frame to prevent a short server freeze. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Silent, Flash**: Fixed the `Schema target points to null` error. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Breach Zone**: Added the missing entry in `skillsInfo.json`. (by [@ByDexterTR](https://github.com/ByDexterTR))
+
+- #### Commands
+    - **Console command**: Players can use it only if a permission is set in the config. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Votes**: Map names and scores are checked before running. Vote settings are now read from the config. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+- #### Performance
+    - **Transmit**: Runs only when needed and reads data faster. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Caching**: Less repeated work for the player list, HUD, language, skill calls and No Recoil. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Hooks and checks**: Faster weapon pickup, tick counter, entity checks and skill button handling. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Ninja**: The hidden prop moves only when its position or angle changes. (by [@ByDexterTR](https://github.com/ByDexterTR))
+    - **Memory**: Fewer allocations when skills are called. (by [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+**Update by [@ByDexterTR](https://github.com/ByDexterTR) in pull request [#74](https://github.com/Juzlus/jRandomSkills/pull/74), including changes by [@ByDexterTR](https://github.com/dgziom1-ctrl) from pull request [#72](https://github.com/Juzlus/jRandomSkills/pull/72). Thanks to both!**
+
+<details>
 
 <details>
 <summary><b>v1.2.4.b8</b></summary>
@@ -516,7 +580,7 @@ This plugin uses content from the following projects:
     - **Position Offset**: Added configurable HUD positioning. `yOffset` controls the bottom margin for alive players (0–50%), `ySpecOffset` controls it for spectators (0–50%), and `xOffset` adjusts the horizontal position (-100–100%).
 
 - #### Commands
-     **!next_skill**: With no target it did nothing. It now targets yourself, starts from the first skill, and `-1` goes back correctly.
+    - **!next_skill**: With no target it did nothing. It now targets yourself, starts from the first skill, and `-1` goes back correctly.
 
 - #### Performance
     - **AimLock**: The nearest-enemy search no longer allocates every tick.

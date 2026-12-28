@@ -77,6 +77,7 @@ Kupujesz serwer na pukawce? Skorzystaj z mojego [kodu polecającego](https://puk
 | Drakula              | Po trafieniu ofiary odzyskujesz zdrowie równe pewnemu procentowi zadanych obrażeń                                 | -               |
 | Droga Amunicja       | Wybrany przeciwnik musi płacić za każdy oddany strzał                                                             | -               |
 | Druga Szansa         | Po śmierci odradzasz się z taką samą ilością zdrowia                                                              | -               |
+| Drugi Oddech         | Raz na rundę trafienie, po którym zostałoby ci 30 HP lub mniej, leczy cię o 40 HP i zmniejsza otrzymywane obrażenia o 50% na 3 s | +40 HP, -50% obrażeń |
 | Duplikator           | Wybierasz gracza, od którego chcesz skopiować supermoc                                                            | -               |
 | Duszek               | Jesteś całkowicie niewidzialny                                                                                    | -               |
 | Dzikie Rzuty         | Wybierz gracza, który będzie miał trudności z rzucaniem granatami                                                 | -               |
@@ -145,8 +146,10 @@ Kupujesz serwer na pukawce? Skorzystaj z mojego [kodu polecającego](https://puk
 | Oko Demona           | Zadajesz obrażenia każdemu przeciwnikowi, na którego patrzysz                                                     | 2 s             |
 | Oko Sokoła           | Kliknij [css_useSkill], aby aktywować kamerę z lotu ptaka                                                         | -               |
 | Olbrzym              | Powiększ wybranego przeciwnika                                                                                    | (110 - 140)%    |
+| Ostatni Bastion      | Gdy zostajesz ostatnim żywym w drużynie, natychmiast leczysz 50 HP i otrzymujesz 100 pancerza                     | +50 HP, 100 pancerza |
 | Ostatnie Tchnienie   | Po śmierci zadajesz obrażenia przeciwnikowi, który Cię zabił                                                      | 30 HP           |
 | Ostrożne Pociski     | Wybierz gracza, który otrzymuje obrażenia za każdy niecelny strzał                                                | -               |
+| Padlinożerca         | Za każde zabójstwo odzyskujesz 25 HP i dostajesz 300$                                                             | +25 HP, +300$   |
 | Pajacyk              | Skakanie przywraca zdrowie                                                                                        | -               |
 | Pancernik            | Granaty nie zadają Ci obrażeń                                                                                     | -               |
 | Pancerz Reaktywny    | Pancerz pochłania pierwsze otrzymane obrażenia                                                                    | 15 s            |
@@ -442,7 +445,7 @@ Plugin korzysta z zawartości następujących projektów:
 
 <table>
   <tr><td align="center"><a href="https://github.com/Juzlus"><img src="https://avatars.githubusercontent.com/u/41649887?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Juzlus"/><br/><sub><b>Juzlus</b></sub></a></td><td align="center"><a href="https://github.com/ByDexterTR"><img src="https://avatars.githubusercontent.com/u/46813962?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="ByDexterTR"/><br/><sub><b>ByDexterTR</b></sub></a></td><td align="center"><a href="https://github.com/apps/github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="github-actions[bot]"/><br/><sub><b>github-actions[bot]</b></sub></a></td><td align="center"><a href="https://github.com/vinicius-trev"><img src="https://avatars.githubusercontent.com/u/36710856?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vinicius-trev"/><br/><sub><b>vinicius-trev</b></sub></a></td><td align="center"><a href="https://github.com/jakubbartosik"><img src="https://avatars.githubusercontent.com/u/87545618?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="jakubbartosik"/><br/><sub><b>jakubbartosik</b></sub></a></td><td align="center"><a href="https://github.com/Ericzzrbb"><img src="https://avatars.githubusercontent.com/u/108861549?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Ericzzrbb"/><br/><sub><b>Ericzzrbb</b></sub></a></td></tr>
-  <tr><td align="center"><a href="https://github.com/brkvlr"><img src="https://avatars.githubusercontent.com/u/50466021?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="brkvlr"/><br/><sub><b>brkvlr</b></sub></a></td><td align="center"><a href="https://github.com/vladimir214sd"><img src="https://avatars.githubusercontent.com/u/159032035?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vladimir214sd"/><br/><sub><b>vladimir214sd</b></sub></a></td><td align="center"><a href="https://github.com/felyjyn"><img src="https://avatars.githubusercontent.com/u/25257673?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="felyjyn"/><br/><sub><b>felyjyn</b></sub></a></td><td align="center"><a href="https://github.com/Enrory"><img src="https://avatars.githubusercontent.com/u/29148418?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Enrory"/><br/><sub><b>Enrory</b></sub></a></td><td align="center"><a href="https://github.com/213sdfsdgf"><img src="https://avatars.githubusercontent.com/u/144595146?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="213sdfsdgf"/><br/><sub><b>213sdfsdgf</b></sub></a></td></tr>
+  <tr><td align="center"><a href="https://github.com/brkvlr"><img src="https://avatars.githubusercontent.com/u/50466021?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="brkvlr"/><br/><sub><b>brkvlr</b></sub></a></td><td align="center"><a href="https://github.com/vladimir214sd"><img src="https://avatars.githubusercontent.com/u/159032035?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vladimir214sd"/><br/><sub><b>vladimir214sd</b></sub></a></td><td align="center"><a href="https://github.com/p0p3j"><img src="https://avatars.githubusercontent.com/u/58376065?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="p0p3j"/><br/><sub><b>p0p3j</b></sub></a></td></tr>
 </table>
 
 <sub>Jeśli jesteś <a href="https://github.com/Juzlus/jRandomSkills/graphs/contributors">współtwórcą</a> i chcesz, aby Twój profil został usunięty z tej listy, skontaktuj się ze mną.</sub>
@@ -452,7 +455,7 @@ Plugin korzysta z zawartości następujących projektów:
 <div align="center">
 
 <table>
-  <tr><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_7ee4547c02f2.png" width="75" height="75" style="border-radius:50%" alt="Ryuu Jin"/><br/><sub><b>Ryuu Jin</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_f7017ab921b5.png" width="75" height="75" style="border-radius:50%" alt="cj☭"/><br/><sub><b>cj☭</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_20f902436962.png" width="75" height="75" style="border-radius:50%" alt="k4chen"/><br/><sub><b>k4chen</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_a3b321b84dc6.png" width="75" height="75" style="border-radius:50%" alt="luno"/><br/><sub><b>luno</b></sub></td></tr>
+  <tr><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_7ee4547c02f2.png" width="75" height="75" style="border-radius:50%" alt="Ryuu Jin"/><br/><sub><b>Ryuu Jin</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_f7017ab921b5.png" width="75" height="75" style="border-radius:50%" alt="cj☭"/><br/><sub><b>cj☭</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_20f902436962.png" width="75" height="75" style="border-radius:50%" alt="k4chen"/><br/><sub><b>k4chen</b></sub></td><td align="center"><img src="https://raw.githubusercontent.com/Juzlus/jRandomSkills/main/.github/avatars/discord_a3b321b84dc6.png" width="75" height="75" style="border-radius:50%" alt="луно"/><br/><sub><b>луно</b></sub></td></tr>
 </table>
 
 <sub>Jeśli jesteś na tej liście i chcesz usunąć swój profil, skontaktuj się ze mną.</sub>
@@ -460,6 +463,175 @@ Plugin korzysta z zawartości następujących projektów:
 </div>
 
 ## 📋 Lista Zmian
+
+<details>
+<summary><b>v1.2.4.b9 & v1.2.5.b1</b></summary>
+
+- #### Ogólne
+  - **Balans**: Zmieniono poziomy rzadkości i domyślne wartości wielu umiejętności. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Encje**: Opóźnione usunięcie nie kasuje już nowej encji, która ponownie wykorzystała ten sam indeks. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Dołączanie w trakcie gry**: Gracze dołączający w trakcie rundy otrzymują teraz swoją umiejętność w taki sam sposób jak pozostali. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Przeładowanie / Wyładowanie**: `css_reload` odbudowuje listy umiejętności drużyn bez wielokrotnego dodawania tych samych handlerów. Wyładowanie pluginu usuwa efekty umiejętności i powiązane encje. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Języki**: Uszkodzony plik językowy nie powoduje już zatrzymania pluginu. Kody krajów są teraz dopasowywane dokładnie, a brakujące klucze zostały dodane. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Tłumaczenia**: Naprawiono nieprawidłowe tłumaczenia, w tym nazwę granatu wabika. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Czas zamrożenia**: Długość prezentacji drużyn jest teraz pobierana z `mp_team_intro_time`. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Logi**: Zachowywanych jest tylko 20 najnowszych logów debugowania i wydajności. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Porządki**: Plik `skillsInfo.json` jest teraz sortowany alfabetycznie (A-Z), a nieużywany kod (Mute, Explosive Chicken) został usunięty. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Kompilacja**: Dodano workflow GitHub, który automatycznie kompiluje plugin. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Pierścienie wabika**: Segmenty pierścieni są teraz rozkładane na kilka klatek. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **setskill / setstaticskill**: Obie komendy korzystają teraz z tego samego kodu. Niektóre umiejętności oczekują na koniec czasu zamrożenia przed aktywacją. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+- #### Nowe funkcje
+  - **Koło umiejętności**: Obraca się podczas czasu zamrożenia i zatrzymuje na Twojej umiejętności. Można je wyłączyć. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Lista zabójstw**: Zabójstwa wykonane za pomocą umiejętności wyświetlają teraz ikonę danej umiejętności. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Efekty Workshop**: Dodano nowe cząsteczki i modele dla wielu umiejętności. Bez dodatku wykorzystywane są standardowe efekty gry. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **HUD Panorama**: Przebudowano HUD, dodając ikony umiejętności, listę klątw oraz raport obrażeń wyświetlany po zakończeniu rundy. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Edytor HUD**: Użyj `!hud`, aby przesuwać, zmieniać rozmiar i ukrywać panele HUD. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Ekrany umiejętności**: Dodano ekran monitoringu CCTV dla Kamery oraz ekran hologramu z timerem dla Iany. (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Automatyczne ukrywanie HUD**: HUD Panorama może być automatycznie ukrywany podczas wyświetlania tabeli wyników i menu kupowania broni (funkcja konfigurowalna). (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Animowane kopie**: Kopie graczy mogą teraz odtwarzać animacje (wymagany dodatek). (autor: [@ByDexterTR](https://github.com/Juzlus))
+
+- #### Nowe umiejętności (3)
+  - **Drugi Oddech**: Raz na rundę trafienie, po którym zostałoby Ci 30 HP lub mniej, przywraca 40 HP i zmniejsza otrzymywane obrażenia o 50% na 3 sekundy. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Padlinożerca**: Każde zabójstwo przywraca 25 HP i daje Ci 300$. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Ostatni Bastion**: Gdy zostajesz ostatnim żywym graczem w swojej drużynie, otrzymujesz 50 HP i 100 pancerza. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+- #### Poprawki umiejętności
+  - **Rewind**: Ponowne naciśnięcie przycisku umiejętności anuluje powrót. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Rewind**: Miejsce powrotu jest teraz oznaczane kopią Twojej postaci zamiast wiązki światła. (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Iana**: Hologram wykorzystuje teraz animowaną kopię Twojej postaci. Podczas korzystania z hologramu nie można podkładać ani rozbrajać bomby. (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Iluzjonista, Replikator**: Kopie wykorzystują teraz animacje biegania, kucania lub stania w miejscu. (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Soul Thrower**: Dusza jest teraz animowaną kopią zabitej postaci. (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Oko Sokoła, Obserwator**: Dodano efekt winiety podczas korzystania z kamery i poprawiono usuwanie jej elementów. (autor: [@ByDexterTR](https://github.com/Juzlus))
+  - **Ninja**: Po krótkim opóźnieniu stajesz się teraz całkowicie niewidzialny, bez migotania modelu. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Fortnite**: Nie jest już naliczany czas odnowienia, jeśli nie udało się postawić barykady. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Długi Nóż**: Działa teraz poprawnie, nawet gdy kilku graczy posiada tę umiejętność w tej samej rundzie. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+  - **Deszcz Ognia**: Koktajle Mołotowa spadają teraz pojedynczo, po jednym na klatkę, aby zapobiec krótkim zawieszeniom serwera. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Cichociemny, Flash**: Naprawiono błąd `Schema target points to null`. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Breach Zone**: Dodano brakujący wpis w pliku `skillsInfo.json`. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+
+- #### Komendy
+  - **Komenda konsolowa**: Gracze mogą jej używać tylko wtedy, gdy odpowiednie uprawnienie zostało ustawione w konfiguracji. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Głosowania**: Nazwy map i wyniki są teraz sprawdzane przed wykonaniem głosowania. Ustawienia głosowania są odczytywane z konfiguracji. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+- #### Wydajność
+  - **Transmit**: Wykonuje się tylko wtedy, gdy jest to potrzebne, i szybciej odczytuje dane. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Buforowanie**: Ograniczono powtarzające się operacje związane z listą graczy, HUD-em, językami, wywoływaniem umiejętności i brakiem odrzutu.
+  - **Hooki i sprawdzanie warunków**: Przyspieszono podnoszenie broni, licznik ticków, sprawdzanie encji i obsługę przycisku umiejętności. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Ninja**: Ukryty obiekt porusza się teraz tylko wtedy, gdy zmieni się jego pozycja lub kąt. (autor: [@ByDexterTR](https://github.com/ByDexterTR))
+  - **Pamięć**: Ograniczono liczbę alokacji pamięci podczas wywoływania umiejętności. (autor: [@ByDexterTR](https://github.com/dgziom1-ctrl))
+
+**Aktualizacja przygotowana przez [@ByDexterTR](https://github.com/ByDexterTR) w ramach pull requesta [#74](https://github.com/Juzlus/jRandomSkills/pull/74), zawierającego również zmiany autorstwa [@ByDexterTR](https://github.com/dgziom1-ctrl) z pull requesta [#72](https://github.com/Juzlus/jRandomSkills/pull/72). Podziękowania dla obu autorów!**
+
+</details>
+
+<details>
+<summary><b>v1.2.4.b8</b></summary>
+
+- #### Ogólne
+  - Zaktualizowano kompatybilność z **CounterStrikeSharp v1.0.380**.
+  - **Pierścienie wabika**: Naprawiono błąd, przez który wygasły timer starego pierścienia mógł usunąć nowszy pierścień o tym samym ID.
+
+- #### Nowe umiejętności (6)
+  - **Airstrike**: Naciśnij [css_useSkill], aby wezwać nalot rakietowy w wybrane miejsce.
+  - **Chain Damage**: X% obrażeń zadanych pociskiem przenosi się na wrogów znajdujących się w odległości do X jednostek od trafionego celu.
+  - **Hunter**: Wrogowie posiadający X% zdrowia lub mniej są widoczni na Twoim radarze.
+  - **Turtle Shell**: Otrzymujesz X% mniej obrażeń podczas kucania.
+  - **Wanderer**: Odzyskujesz X HP za każde przebyte X jednostek.
+  - **Breach Zone**: Twój wabik tworzy strefę, która zwiększa zadawane obrażenia i odporność na obrażenia graczy znajdujących się w jej obrębie (pomysł autorstwa Ftamdy).
+
+- #### Poprawki umiejętności
+  - **Kurczak**: Teraz wykorzystuje model jedwabistego kurczaka, czerwony dla T i turkusowy dla CT. Model gracza jest odpowiednio skalowany, dzięki czemu strzały w kurczaka trafiają w rzeczywisty hitbox.
+  - **Lecząca Kura**: Kurczak używa teraz białego materiału, dzięki czemu jest całkowicie zielony.
+  - **Niszczyciel Stref**: Zamknięta strefa mogła otrzymać niewłaściwą literę. HUD pokazuje teraz, która strefa została zamknięta.
+  - **Glaz**: Granaty dymne były zapisywane według indeksu encji, przez co ponowne wykorzystanie indeksu mogło spowodować potraktowanie innej encji jako dymu.
+  - **Kamera, Iana**: Przy wyłączonym ogniu sojuszniczym członek drużyny nadal mógł zadawać obrażenia kamerze Cyphera lub klonowi Iany. Teraz sprawdzany jest ogień sojuszniczy, a ustawienie `mp_teammates_are_enemies` jest respektowane.
+  - **Jackal, Wallhack, Nóż do Rzucania**: Ukryte encje poświaty i śladów pozostawały uśpione po stronie klienta, co mogło powodować wyświetlanie na ekranie etykiety z nazwą przeciwnika. Teraz są całkowicie ukrywane.
+
+- #### HUD
+  - **Wartości**: Liczby w opisach umiejętności i wierszach HUD są teraz kolorowane. Mnożniki są wyświetlane w formacie `x0.85`, a liczby dziesiętne zawsze używają kropki.
+  - **Nowe informacje HUD**: Niszczyciel Stref, Lecząca Kura, Pustelnik, Oko Demona, Skrytobójca i Wyluzowany wyświetlają teraz swoje aktualne wartości.
+  - **Krótsze teksty**: Skrócono teksty HUD dla Toksycznego Dymu, Leczącego Dymu, Prawdziwego Pancerza, Cierni, Re-Zombie, Trutki, Ostatniego Tchnienia, Pajacyka i Gorącej Bomby.
+  - **HUD Panorama**: W długich opisach kolorowa wartość mogła przenosić następujący po niej tekst do nowej linii. Teraz długie wiersze są rysowane jako jedna całość, a symbole takie jak `x`, `%` i `+` pozostają połączone ze swoimi liczbami.
+  - **Przesunięcie pozycji**: Dodano możliwość konfiguracji pozycji HUD. `yOffset` kontroluje dolny margines dla żywych graczy (0–50%), `ySpecOffset` kontroluje go dla obserwatorów (0–50%), a `xOffset` reguluje położenie w poziomie (-100–100%).
+
+- #### Komendy
+  - **!next_skill**: Bez wskazania celu komenda nic nie robiła. Teraz domyślnie wybiera siebie, rozpoczyna od pierwszej umiejętności, a wartość `-1` poprawnie cofa wybór.
+
+- #### Wydajność
+  - **Aim Lock**: Wyszukiwanie najbliższego przeciwnika nie powoduje już alokacji pamięci przy każdym ticku.
+  - **Jackal, Glaz**: Wyszukiwanie obserwatora i właściciela pawna wykorzystuje teraz jedną współdzieloną tabelę na tick i porównuje bezpośrednio uchwyty.
+
+**Pełną aktualizację przygotował [@ByDexterTR](https://github.com/ByDexterTR) w ramach pull requesta [#70](https://github.com/Juzlus/jRandomSkills/pull/70). Podziękowania dla ByDexterTR!**
+
+</details>
+
+<details>
+<summary><b>v1.2.4.b7</b></summary>
+
+- #### Ogólne
+  - Zaktualizowano **gamedata** dla `SmokeGrenadeProjectile_CreateFunc` (Windows/Linux) oraz `DecoyProjectile_CreateFunc` (Windows).
+  - Projekt został zbudowany z wykorzystaniem **CounterStrikeSharp 1.0.379**, używając nowego API `ConVar<T>` bez ostrzeżeń dotyczących przestarzałych elementów.
+
+- #### HUD
+  - **HUD Panorama**: Dodano opcjonalny, prosty panel HUD za pomocą `custom_hud_layout`.
+  - **!skills**: Lista wszystkich umiejętności wraz z ich opisami po dokonaniu wyboru.
+  - **!lang**: Menu wyboru języka, w którym aktualnie używany język wyświetlany jest jako pierwszy.
+
+- #### Umiejętności
+  - **Naprowadzane Granaty, Magneto, Bomberman, Nieważkość**: Naprawiono problem ponownego wykorzystywania indeksów encji granatów.
+  - **Umiejętności granatów**: Naprawiono resetowanie licznika granatów po ich podniesieniu.
+  - **Umiejętności kamer** (Kamera, Oko Sokoła, Obserwator, Trzecie Oko): Przeniesiono obsługę do jednej wspólnej funkcji pomocniczej kamery gracza.
+  - **Olbrzym, Titan**: Naprawiono nakładanie się zmian rozmiaru postaci.
+  - **Dźwiękowiec**: Poprawiono sprawdzanie odbiorców dźwięku dla obserwatorów.
+
+- #### Niezawodność
+  - **Timery**: Naprawiono potencjalne problemy z dostępem do pamięci podczas usuwania timerów wewnątrz callbacków. Wszystkie timery umiejętności korzystają teraz z bezpiecznego wrappera.
+  - **Aktualizacje sieciowe**: Ulepszono wywołania zmiany stanu poprzez wykorzystanie buforowanych offsetów.
+  - **WASDMenuAPI**: Dodano hook Renderer i naprawiono pętle menu, które zatrzymywały się wszystkim graczom, gdy jeden z nich wstrzymał działanie menu.
+  - **Log wydajności**: Naprawiono błąd związany z czasem próbkowania ticków i dodano wpis PROCESS co 30 sekund, zawierający informacje o użyciu CPU, alokacjach pamięci i pauzach GC.
+
+**Pełną aktualizację przygotował [@ByDexterTR](https://github.com/ByDexterTR) w ramach pull requesta [#68](https://github.com/Juzlus/jRandomSkills/pull/68). Podziękowania dla ByDexterTR!**
+
+</details>
+
+<details>
+<summary><b>v1.2.4.b6</b></summary>
+
+- #### Nowe umiejętności (10)
+  - **Adrenaline**: Trafianie wrogów odbiera im część szybkości.
+  - **Bowlegs** (klątwa): Odwraca działanie klawiszy ruchu wybranego przeciwnika.
+  - **Coins**: Zabici wrogowie upuszczają monety o wartości nagrody za ich zabicie.
+  - **Echo**: Granaty są ponownie wyrzucane, gdy uderzą o ziemię.
+  - **Glass Cannon**: Zaczynasz z mniejszą ilością zdrowia, ale zadajesz większe obrażenia.
+  - **Partner**: Pozostań blisko wybranego sojusznika, aby regenerować zdrowie obu graczy.
+  - **Pickpocket**: Pociski mogą sprawić, że wrogowie upuszczą swoje aktywne granaty.
+  - **Soul Thrower**: Dusze zabitych wrogów lecą do przodu i wybuchają przy uderzeniu.
+  - **Thunder God**: Twój wabik uderza piorunem pobliskich wrogów.
+  - **Titan**: Stajesz się większy, zyskujesz więcej zdrowia i zadajesz większe obrażenia.
+
+- #### Poprawki umiejętności
+  - **Umiejętności granatów**: Naprawiono blokowanie dodatkowych granatów przez silnik gry oraz problem, przez który HUD zawsze wyświetlał wartość 1.
+  - **Nieskończone Ammo**: Naprawiono wyświetlanie wartości „100x” przy granatach po ich rzuceniu. Teraz nieskończona amunicja dotyczy wyłącznie broni strzelających pociskami.
+  - **Odrzutowy Kop, Odrzut, Droga Amunicja**: Strzały oddane z pustym magazynkiem nie aktywują już tych umiejętności. Liczą się wyłącznie rzeczywiste strzały.
+  - **Kurczak**: Zdrowie i maksymalne zdrowie są teraz zgodne z wartością `health` w konfiguracji (domyślnie 50).
+  - **Second Life**: Maksymalne zdrowie jest teraz zgodne z wartością `startHealth`. Zdrowie nie jest już ustawiane martwym graczom po usunięciu umiejętności.
+  - **Niszczyciel Stref**: Naprawiono problem z pozostawaniem zablokowanych bombsite'ów po śmierci właściciela umiejętności.
+  - **Mrok, Koszmar, Glitch**: Obserwatorzy oglądający graczy objętych efektami z perspektywy pierwszej osoby widzą teraz te efekty.
+  - **Zakłócacz**: Naprawiono nieprawidłowe ukrywanie celownika.
+  - **Voodoo**: Naprawiono brakujące wiadomości i opisy we wszystkich językach.
+  - **Dźwiękowiec**: Ulepszono obsługę dźwięku poprzez zastosowanie filtra odbiorców.
+  - **HUD**: Informacje o umiejętnościach wyświetlane na żywo zawierają teraz również ich opisy.
+
+- #### Niezawodność
+  - **Tworzenie modeli**: Naprawiono błędy serwera powodowane ustawianiem modeli przed utworzeniem encji.
+  - **Hot Reload**: Naprawiono problem, przez który gracze nie byli przetwarzani po przeładowaniu pluginu na gorąco aż do następnej mapy.
+  - **Aktualizacje sieciowe**: Ograniczono niepotrzebne ostrzeżenia sieciowe podczas zmiany pól, które nie są synchronizowane przez sieć.
+  - **Gamedata**: Dodano `DecoyProjectile_CreateFunc` dla Windows i Linux.
+
+**Pełną aktualizację przygotował [@ByDexterTR](https://github.com/ByDexterTR) w ramach pull requesta [#67](https://github.com/Juzlus/jRandomSkills/pull/67). Podziękowania dla ByDexterTR!**
+
+</details>
 
 <details>
 <summary><b>v1.2.4.b5</b></summary>
