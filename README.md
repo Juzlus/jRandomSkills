@@ -465,17 +465,7 @@ This plugin uses content from the following projects:
 - [CS2Plugins](https://github.com/ByDexterTR/CS2Plugins) by [ByDexterTR](https://github.com/ByDexterTR)
 
 ## ❤️ Special thanks
-<div align="center">
-
-<table>
-  <tr><td align="center"><a href="https://github.com/Juzlus"><img src="https://avatars.githubusercontent.com/u/41649887?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Juzlus"/><br/><sub><b>Juzlus</b></sub></a></td><td align="center"><a href="https://github.com/ByDexterTR"><img src="https://avatars.githubusercontent.com/u/46813962?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="ByDexterTR"/><br/><sub><b>ByDexterTR</b></sub></a></td><td align="center"><a href="https://github.com/apps/github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="github-actions[bot]"/><br/><sub><b>github-actions[bot]</b></sub></a></td><td align="center"><a href="https://github.com/vinicius-trev"><img src="https://avatars.githubusercontent.com/u/36710856?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vinicius-trev"/><br/><sub><b>vinicius-trev</b></sub></a></td><td align="center"><a href="https://github.com/jakubbartosik"><img src="https://avatars.githubusercontent.com/u/87545618?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="jakubbartosik"/><br/><sub><b>jakubbartosik</b></sub></a></td><td align="center"><a href="https://github.com/Ericzzrbb"><img src="https://avatars.githubusercontent.com/u/108861549?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Ericzzrbb"/><br/><sub><b>Ericzzrbb</b></sub></a></td></tr>
-  <tr><td align="center"><a href="https://github.com/brkvlr"><img src="https://avatars.githubusercontent.com/u/50466021?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="brkvlr"/><br/><sub><b>brkvlr</b></sub></a></td><td align="center"><a href="https://github.com/vladimir214sd"><img src="https://avatars.githubusercontent.com/u/159032035?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="vladimir214sd"/><br/><sub><b>vladimir214sd</b></sub></a></td><td align="center"><a href="https://github.com/dgziom1-ctrl"><img src="https://avatars.githubusercontent.com/u/246457107?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="dgziom1-ctrl"/><br/><sub><b>dgziom1-ctrl</b></sub></a></td><td align="center"><a href="https://github.com/felyjyn"><img src="https://avatars.githubusercontent.com/u/25257673?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="felyjyn"/><br/><sub><b>felyjyn</b></sub></a></td><td align="center"><a href="https://github.com/Enrory"><img src="https://avatars.githubusercontent.com/u/29148418?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="Enrory"/><br/><sub><b>Enrory</b></sub></a></td><td align="center"><a href="https://github.com/213sdfsdgf"><img src="https://avatars.githubusercontent.com/u/144595146?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="213sdfsdgf"/><br/><sub><b>213sdfsdgf</b></sub></a></td></tr>
-  <tr><td align="center"><a href="https://github.com/p0p3j"><img src="https://avatars.githubusercontent.com/u/58376065?v=4&s=75" width="75" height="75" style="border-radius:50%" alt="p0p3j"/><br/><sub><b>p0p3j</b></sub></a></td></tr>
-</table>
-
-<sub>If you are a <a href="https://github.com/Juzlus/jRandomSkills/graphs/contributors">contributor</a> and want your profile removed from this list, please contact me.</sub>
-
-</div>
+[CONTRIBUTORS]
 ㅤ
 <div align="center">
 
@@ -548,7 +538,7 @@ This plugin uses content from the following projects:
 
 **Update by [@ByDexterTR](https://github.com/ByDexterTR) in pull request [#74](https://github.com/Juzlus/jRandomSkills/pull/74), including changes by [@ByDexterTR](https://github.com/dgziom1-ctrl) from pull request [#72](https://github.com/Juzlus/jRandomSkills/pull/72). Thanks to both!**
 
-<details>
+</details>
 
 <details>
 <summary><b>v1.2.4.b8</b></summary>
