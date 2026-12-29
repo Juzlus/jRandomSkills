@@ -4,6 +4,7 @@
 
   "adrenaline": "Adrenalina",
   "adrenaline_desc": "Seus acertos roubam a velocidade dos inimigos",
+  "adrenaline_enemy_info": "Você perdeu {0}% de velocidade",
   "adrenaline_hud": "Velocidade: +{0}%",
 
   "aimbot": "Aimbot",
@@ -29,9 +30,6 @@
   "areareaper_desc": "Você pode escolher um bombsite para desativar",
   "areareaper_hud": "Bomb {0} fechado",
   "areareaper_incorrect_site": "Nenhum bombsite encontrado.",
-  "areareaper_no_site": "Nenhum bombsite encontrado.",
-  "areareaper_select_info": "Escolha o bomb p/ desativar:",
-  "areareaper_site_disabled": "Bombsite {0} foi desativado - nenhuma bomba pode ser plantada lá!",
   "areareaper_used_info": "Seu poder já foi usado.",
   "areareaper_teammates_info": "A área {0} foi bloqueada para plantar a bomba.",
   "areareaper_bombsite_disabled": "Este local de bomba foi desativado!",
@@ -53,7 +51,6 @@
   "bankrupt_desc": "Escolha o jogador que perderá todo o dinheiro",
   "bankrupt_enemy_info": "Você ficou pobre",
   "bankrupt_player_info": "O jogador '{0}' ficou pobre.",
-  "bankrupt_select_info": "Escolha jogador p/ ficar pobre:",
 
   "baseball": "Decoy Aleluia",
   "baseball_desc": "Sua granada de distração ricocheteia nas paredes e mata instantaneamente um inimigo ao acertá-lo",
@@ -74,14 +71,12 @@
 
   "bounty": "Recompensa",
   "bounty_desc": "Coloque um preço na cabeça de um inimigo; quem o matar leva o dinheiro",
-  "bounty_select_info": "Escolha um jogador:",
   "bounty_player_info": "Você colocou {1}$ de recompensa em '{0}'.",
   "bounty_enemy_info": "Puseram {0}$ de recompensa na sua cabeça.",
   "bounty_claimed_info": "Você matou '{0}' e levou {1}$.",
 
   "bowlegs": "Pernas Tortas",
   "bowlegs_desc": "Inverte os controles de movimento de um inimigo escolhido",
-  "bowlegs_select_info": "Escolha um jogador:",
   "bowlegs_player_info": "'{0}' agora anda ao contrário.",
   "bowlegs_enemy_info": "Seus controles estão invertidos e você tropeça.",
   "bowlegs_disable_info": "Suas pernas voltaram ao normal.",
@@ -104,7 +99,6 @@
   "carefulbullets_enemy_info": "A partir de agora, seu erro vai literalmente doer.",
   "carefulbullets_disable_info": "Errar tiros não causará mais dano.",
   "carefulbullets_player_info": "'{0}' agora precisa ter mais cuidado.",
-  "carefulbullets_select_info": "O erro prejudica o jogador:",
 
   "catapult": "Catapulta",
   "catapult_desc": "Você tem uma chance aleatória de lançar um inimigo para cima",
@@ -127,13 +121,19 @@
 
   "coins": "Chuva de Moedas",
   "coins_desc": "Inimigos mortos soltam moedas no valor da recompensa",
+  "colorless": "Sem Cor",
+  "colorless_desc": "Um inimigo escolhido vê o jogo em preto e branco",
+  "colorless_disable_info": "As cores voltaram.",
+  "colorless_enemy_info": "Você não vê mais as cores.",
+  "colorless_player_info": "Você tirou as cores do jogador '{0}'.",
 
   "cutter": "Corte Rápido",
   "cutter_desc": "Você mata instantaneamente com a faca",
 
   "cypher": "CFTV",
-  "cypher_desc": "Clique em [css_useSkill] para criar/mudar para uma câmera",
+  "cypher_desc": "Clique em [css_useSkill] para criar/mudar para uma câmera. Inimigos que ela vê aparecem no seu radar",
   "cypher_nospace": "A câmera deve ser posicionada em ângulo reto com a parede",
+  "cypher_break_info": "Atirar quebra a câmera",
   "cypher_hud_date": "DATA: {0}",
   "cypher_hud_encryption": "CRIPTOGRAFIA: ATIVADA",
   "cypher_hud_rec": "REC",
@@ -150,20 +150,17 @@
   "darkness_enemy_info": "Que as luzes se apaguem.",
   "darkness_disable_info": "As luzes voltaram.",
   "darkness_player_info": "A escuridão tomou conta do jogador '{0}'.",
-  "darkness_select_info": "Escolha jogador: escuridão:",
 
   "deactivator": "Desativador",
   "deactivator_desc": "Escolha um jogador para desativar a habilidade",
   "deactivator_enemy_info": "Sua habilidade foi desativada.",
   "deactivator_player_info": "A habilidade do jogador '{0}' foi desativada.",
-  "deactivator_select_info": "Desativar skill do jogador:",
 
   "deaf": "Surdo",
   "deaf_desc": "Escolha um jogador para desativar todos os sons",
   "deaf_enemy_info": "Seus fones de ouvido saíram do jogo.",
   "deaf_disable_info": "Você pode ouvir novamente.",
   "deaf_player_info": "O som foi desativado para o jogador '{0}'.",
-  "deaf_select_info": "Silenciar jogador:",
 
   "deathbomb": "Bomba mortal",
   "deathbomb_desc": "Você explode ao morrer, matando os jogadores próximos",
@@ -176,6 +173,7 @@
   "disarmament": "Desarmamento",
   "disarmament_desc": "Você tem uma chance aleatória de fazer um inimigo dropar a arma ao acertá-lo",
   "disarmament_desc2": "Sua chance de desarmar um inimigo é: {0}%",
+  "disarmament_enemy_info": "Você largou sua arma",
 
   "distancer": "Medidor de Distância",
   "distancer_desc": "Você pode ver a distância até o inimigo mais próximo",
@@ -190,7 +188,6 @@
   "duplicator": "ctrl+c ctrl+v",
   "duplicator_desc": "Escolha um jogador para copiar a habilidade",
   "duplicator_player_info": "A habilidade do jogador '{0}' foi copiada.",
-  "duplicator_select_info": "Copiar skill do jogador:",
 
   "dwarf": "Anão",
   "dwarf_desc": "Sua altura agora é aleatória",
@@ -212,7 +209,6 @@
   "expensiveammo_disable_info": "Suas balas voltaram a ser gratuitas.",
   "expensiveammo_enemy_info": "Agora cada tiro que você dispara custa {0}$.",
   "expensiveammo_player_info": "O jogador '{0}' agora precisa pagar por cada bala.",
-  "expensiveammo_select_info": "Selecione um jogador cuja munição ficará cara:",
 
   "explodingbarrel": "Barril Explosivo",
   "explodingbarrel_desc": "Clique em [css_useSkill] para colocar um barril que explode quando atingido",
@@ -249,10 +245,10 @@
 
   "frozendecoy": "Distração Congelante",
   "frozendecoy_desc": "Sua granada de distração deixa lentos os jogadores próximos",
+  "frozendecoy_enemy_info": "Você está congelado",
 
   "gambler": "Tigrinho",
   "gambler_desc": "Selecione uma habilidade da lista.",
-  "gambler_select_info": "Escolha sua habilidade:",
   "gambler_more": "#00FF00|Atualizar por ${0}",
   "gambler_no_money": "Yetersiz bakiye.",
 
@@ -265,7 +261,6 @@
   "giant_disable_info": "Você voltou ao seu tamanho normal.",
   "giant_enemy_info": "Você foi aumentado para {0}x o tamanho normal.",
   "giant_player_info": "Você aumentou o jogador '{0}' para {1}x o tamanho normal.",
-  "giant_select_info": "Selecione um jogador para aumentar:",
 
   "glasscannon": "Canhão de Vidro",
   "glasscannon_desc": "Você começa com menos vida, mas causa mais dano",
@@ -279,7 +274,6 @@
   "glitch_enemy_info": "Seu radar foi desativado.",
   "glitch_disable_info": "Seu radar voltou ao normal.",
   "glitch_player_info": "O radar do jogador '{0}' foi desativado.",
-  "glitch_select_info": "Desativar radar do jogador:",
 
   "glue": "Semtex",
   "glue_desc": "Suas granadas grudam nas paredes",
@@ -327,6 +321,7 @@
   "hotbomb_hint": "Cuidado, a bomba está quente!",
   "hotbomb_disable_info": "A bomba não está mais queimando.",
   "hotbomb_hud": "Portador da C4: {1} de dano/{0}s",
+  "hotbomb_enemy_info": "A C4 está queimando você: -{0} HP",
 
   "hunter": "Caçador",
   "hunter_desc": "Inimigos com {0}% de vida ou menos aparecem no seu radar",
@@ -347,11 +342,10 @@
   "impostor_desc": "Você começa a rodada vestido do time inimigo",
 
   "infiniteammo": "Munição Infinita",
-  "infiniteammo_desc": "Você recebe munição infinita para todas as suas armas",
+  "infiniteammo_desc": "Sua munição e suas granadas nunca acabam",
 
   "inheritance": "Herança",
   "inheritance_desc": "Quando um companheiro de equipe morre, você pode assumir a habilidade dele",
-  "inheritance_select_info": "Escolha a habilidade que você herda:",
   "inheritance_player_info": "Você herdou a habilidade de '{0}'.",
 
   "jackal": "Lesma",
@@ -362,7 +356,6 @@
   "jammer_enemy_info": "Sua mira foi desativada.",
   "jammer_disable_info": "Sua mira voltou ao normal.",
   "jammer_player_info": "A mira do jogador '{0}' foi desativada.",
-  "jammer_select_info": "Desativar mira do jogador:",
 
   "jester": "Palhaço",
   "jester_desc": "No modo bobo você não pode causar nem receber dano. Esse modo muda a cada poucos segundos.",
@@ -372,7 +365,6 @@
 
   "jetkick": "Chute a Jato",
   "jetkick_desc": "Selecione um jogador para aplicar um chute a jato",
-  "jetkick_select_info": "Selecione um jogador para o chute a jato:",
   "jetkick_player_info": "O jogador '{0}' recebeu um chute a jato.",
   "jetkick_enemy_info": "Cada tiro empurra você para trás",
   "jetkick_disable_info": "Seu recuo voltou ao normal.",
@@ -382,14 +374,12 @@
   "jumpban_enemy_info": "Cortaram as suas pernas.",
   "jumpban_disable_info": "Você recuperou o uso das pernas.",
   "jumpban_player_info": "O jogador '{0}' não pode mais pular.",
-  "jumpban_select_info": "Banir pulo do jogador:",
 
   "jumpcurse": "Maldição do Salto",
   "jumpcurse_desc": "Um inimigo escolhido pula sempre que um de seus companheiros pula",
   "jumpcurse_disable_info": "Você pode controlar seus saltos novamente.",
   "jumpcurse_enemy_info": "Agora você pula sempre que um de seus companheiros pula.",
   "jumpcurse_player_info": "O jogador '{0}' agora pula sempre que seus companheiros pulam.",
-  "jumpcurse_select_info": "Selecione um jogador para amaldiçoar:",
 
   "jumpingjack": "Pula-Pula",
   "jumpingjack_desc": "Pular restaura vida",
@@ -410,7 +400,6 @@
   "lifeswap_desc": "Escolha um jogador para trocar de vida",
   "lifeswap_enemy_info": "Alguém pegou sua vida emprestada.",
   "lifeswap_player_info": "Você trocou vida com o jogador '{0}'.",
-  "lifeswap_select_info": "Trocar de vida com jogador:",
 
   "longknife": "Espada",
   "longknife_desc": "Um ataque com faca causa danos independentemente da distância",
@@ -429,7 +418,6 @@
   "magnifier_enemy_info": "Seu campo de visão foi distorcido!",
   "magnifier_disable_info": "Sua visão voltou ao normal.",
   "magnifier_player_info": "O jogador ‘{0}’ foi forçado a entrar no modo zoom.",
-  "magnifier_select_info": "Ampliar tela do jogador:",
 
   "medic": "Médico",
   "medic_desc": "Clique em [css_useSkill] para usar uma injeção que restaura 50 de vida",
@@ -441,11 +429,9 @@
   "moneyswap_desc": "Escolha um jogador para trocar de dinheiro com ele",
   "moneyswap_enemy_info": "Você provavelmente virou classe B",
   "moneyswap_player_info": "Você trocou dinheiro com o jogador '{0}'.",
-  "moneyswap_select_info": "Trocar dinheiro c/ jogador:",
 
   "nemesis": "Nêmesis",
   "nemesis_desc": "O jogador que você marcar recebe dano extra",
-  "nemesis_select_info": "Escolha um jogador:",
   "nemesis_player_info": "Você marcou '{0}'.",
   "nemesis_enemy_info": "Você foi marcado como nêmesis, agora recebe dano extra de todos.",
 
@@ -454,7 +440,6 @@
   "nightmare_disable_info": "O pesadelo desapareceu.",
   "nightmare_enemy_info": "Um pesadelo está obscurecendo sua visão.",
   "nightmare_player_info": "Você lançou um pesadelo sobre o jogador '{0}'.",
-  "nightmare_select_info": "Selecione um jogador para o pesadelo:",
 
   "ninja": "Ninja",
   "ninja_desc": "Ficar parado aumenta sua invisibilidade em 33%, agachar em 33%, e segurar uma faca em 33%",
@@ -462,11 +447,10 @@
 
   "partner": "Parceiro",
   "partner_desc": "Fique perto de um aliado escolhido para regenerar a vida dos dois",
-  "partner_select_info": "Escolha um aliado:",
   "partner_player_info": "'{0}' agora é seu parceiro.",
   "partner_teammate_info": "'{0}' escolheu você como parceiro.",
   "partner_no_teammates": "Nenhum aliado para escolher.",
-  "partner_dead_info": "Seu parceiro morreu",
+  "partner_dead_info": "Seu parceiro morreu, você poderá escolher outro em {0}s",
 
   "nonades": "Imune a Granadas",
   "nonades_desc": "Granadas não causam dano a você",
@@ -514,7 +498,6 @@
   "poison_enemy_info": "Você foi envenenado.",
   "poison_disable_info": "Você agora está imune ao veneno.",
   "poison_player_info": "O jogador '{0}' foi envenenado.",
-  "poison_select_info": "Envenenar jogador:",
   "poison_hud": "Veneno {1} de dano/{0}s (até {2} de vida)",
 
   "primaryban": "Sem Rifle",
@@ -522,13 +505,12 @@
   "primaryban_enemy_info": "Você não pode mais usar rifles.",
   "primaryban_disable_info": "Você pode usar rifles novamente.",
   "primaryban_player_info": "O jogador '{0}' não pode mais usar rifles.",
-  "primaryban_select_info": "Banir rifles do jogador:",
 
   "prosthesis": "Prótese",
   "prosthesis_desc": "Braços e pernas são à prova de balas",
 
   "punisher": "Punidor",
-  "punisher_desc": "Você guarda parte do dano recebido e soma no seu próximo tiro",
+  "punisher_desc": "Você guarda parte do dano recebido, soma no seu próximo tiro e recupera a mesma quantidade de vida",
   "punisher_released_info": "Você causou {0} de dano extra e recuperou a mesma vida.",
   "punisher_hud": "Fúria acumulada: {0}",
 
@@ -586,10 +568,12 @@
 
   "robinhood": "Robin Hood",
   "robinhood_desc": "Atirar em um inimigo rouba seu dinheiro",
+  "robinhood_hud": "Roubado: ${1} ({0} acertos)",
 
   "rubber": "Balas de Borracha",
   "rubber_desc": "Seus tiros deixam os jogadores lentos ao serem atingidos",
   "rubber_hud": "Desacelera {1}% por {0}s",
+  "rubber_enemy_info": "Você está lento",
 
   "saper": "Especialista",
   "saper_desc": "Você pode plantar e desarmar bombas mais rápido",
@@ -607,6 +591,10 @@
 
   "silent": "Shhhiu!",
   "silent_desc": "Seus passos e pulos são silenciosos para OUTROS jogadores",
+  "sizethief": "Ladrão de Tamanho",
+  "sizethief_desc": "Acertar inimigos passa seu tamanho para eles: eles crescem, você encolhe",
+  "sizethief_hud": "Tamanho: {0}%",
+  "sizethief_enemy_info": "Você cresceu {0}%",
 
   "smoker": "Fumante",
   "smoker_desc": "Suas granadas de fumaça nunca acabam",
@@ -650,7 +638,6 @@
   "thief_desc": "Você pode roubar uma habilidade de um jogador escolhido",
   "thief_enemy_info": "Sua habilidade foi roubada.",
   "thief_player_info": "A habilidade do jogador '{0}' foi roubada.",
-  "thief_select_info": "Roubar skill do jogador:",
   "thief_incorrect_skill": "Esta habilidade não pode ser selecionada!",
 
   "thirdeye": "Terceiro Olho",
@@ -668,13 +655,15 @@
 
   "titan": "Titã",
   "titan_desc": "Você cresce, ganha muita vida e causa mais dano",
+  "titan_hud": "Tamanho: {0}% · HP: {1} · Dano: +{2}%",
 
   "toxicsmoke": "Fumaça Tóxica",
   "toxicsmoke_desc": "Suas granadas de fumaça causam dano",
   "toxicsmoke_hud": "Dano: {0}/s",
+  "toxicsmoke_enemy_info": "Você está na fumaça tóxica: -{0} HP",
 
   "tripwire": "Fio de Armadilha",
-  "tripwire_desc": "Clique em [css_useSkill] para estender um fio entre duas paredes. Inimigos que tocarem nele aparecerão no seu radar",
+  "tripwire_desc": "Clique em [css_useSkill] para estender um fio entre duas paredes. Inimigos que tocarem nele ficam lentos e aparecem no seu radar",
   "tripwire_no_wall_info": "Não há paredes próximas o suficiente dos dois lados.",
   "tripwire_placed_info": "Fio de armadilha colocado.",
   "tripwire_triggered_info": "'{0}' acionou seu fio.",
@@ -691,9 +680,10 @@
 
   "voodoo": "Vodu",
   "voodoo_desc": "O inimigo que você marcar também recebe parte do dano que você leva",
-  "voodoo_select_info": "Escolha um jogador:",
   "voodoo_player_info": "Você ligou '{0}' ao seu vodu.",
   "voodoo_enemy_info": "Um inimigo fez de você o boneco de vodu dele: quando ele leva dano, você também leva.",
+  "voodoo_hud": "Dano repassado: {0} ({1}%)",
+  "voodoo_hit": "Você sofreu {0} de dano",
 
   "wallhack": "Wallhack",
   "wallhack_desc": "Você pode ver inimigos através das paredes",
@@ -718,14 +708,12 @@
   "wildthrow_player_info": "O jogador '{0}' esqueceu todos os seus lineups",
   "wildthrow_enemy_info": "Você fica muito nervoso ao lançar granadas.",
   "wildthrow_disable_info": "Sua memória sobre como lançar granadas voltou ao normal.",
-  "wildthrow_select_info": "Selecione um jogador:",
 
   "zeus": "Zeus",
   "zeus_desc": "Zeus x27 recarrega instantaneamente",
 
   "your_skill": "Sua habilidade atual",
   "enemy_skill": "Habilidade do inimigo",
-  "observer_skill": "Habilidade do jogador",
   "welcome_message": "Bem-vindo {PLAYER} ao {SERVER_NAME}!\nVersão atual do jRandomSkills: {VERSION} ({SKILLS_COUNT} habilidades).\n\nCriado originalmente por:\n{AUTHOR1}\nModificado e aprimorado por:\n{AUTHOR2}\nDiscord oficial: https://discord.gg/9H8EZYBpPF",
   "drawing_skill": "Sorteando uma habilidade",
   "disabled_weapon": "Você não pode usar esta arma",
@@ -735,12 +723,15 @@
   "active_hud_info": "Ativo por mais {0} milissegundos",
 
   "skills_menu": "Lista de Habilidades",
+  "skills_menu_all": "Todas",
+  "skills_search": "Buscar habilidade",
+  "skills_search_type": "Digite no chat…",
+  "skills_search_none": "Nenhum resultado",
   "language_name": "Português (BR)",
   "language_menu": "Idioma",
   "language_changed": "Idioma alterado: {0}",
   "no_player": "Nenhum jogador correspondente encontrado.",
   "duplicate_player": "Mais de um jogador encontrado com o mesmo nome.",
-  "selectplayerskill_command": "Digite /t",
   "selectplayerskill_incorrect_enemy_index": "Não foram encontrados jogadores para selecionar.",
   "curse_limit_info": "O limite de maldições para {0} foi atingido",
 
@@ -790,14 +781,13 @@
   "rarity_legendary": "Lendária",
   "hud_edit_title": "Editor de HUD",
   "hud_edit_hint": "Clique em um quadrado para mover o elemento selecionado",
-  "hud_edit_elements": "Elementos",
   "hud_edit_size": "Tamanho",
-  "hud_edit_background": "Fundo",
+  "hud_edit_background": "Opacidade (%)",
   "hud_edit_position": "Posição",
   "hud_edit_default": "Padrão",
   "hud_edit_center": "Centro",
   "hud_edit_all": "Todos",
-  "hud_edit_apply": "Aplicar tamanho e fundo",
+  "hud_edit_apply": "Aplicar estas opções",
   "hud_edit_reset": "Redefinir",
   "hud_edit_side": "Mover a janela para o outro lado",
   "hud_edit_el_skill": "Habilidade",
@@ -811,7 +801,7 @@
   "bot_placed": "O bot foi posicionado na sua posição.",
   "selectplayerskill_used_info": "Sua habilidade já foi usada.",
   "secondwind": "Segundo Fôlego",
-  "secondwind_desc": "Uma vez por rodada, um golpe que deixaria você com {0} de vida ou menos cura instantaneamente {1} de vida e reduz o dano recebido em {2}% por {3} s",
+  "secondwind_desc": "Uma vez por rodada: ao cair para {0} de vida, você ganha {1} de vida e recebe {2}% menos dano por {3} s",
   "secondwind_triggered": "Segundo Fôlego ativado!",
   "scavenger": "Catador",
   "scavenger_desc": "Cada abate restaura {0} de vida e dá a você {1}$",

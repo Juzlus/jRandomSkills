@@ -93,7 +93,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);

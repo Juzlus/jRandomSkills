@@ -59,25 +59,26 @@ namespace src.player.skills
             float decoyRadius = SkillsInfo.GetValue<float>(skillName, "triggerRadius");
             int slownessMultiplier = SkillsInfo.GetValue<int>(skillName, "slownessMultiplier");
 
-            List<CCSPlayerPawn> pawns = [];
+            bool showCards = SkillUtils.Tick % 16 == 0;
+            List<(CCSPlayerPawn Pawn, uint Key)> pawns = [];
             foreach (var player in PlayerManager.GetTickPlayers())
             {
                 if (player == null || !player.IsValid) continue;
                 if (player.Team is not (CsTeam.CounterTerrorist or CsTeam.Terrorist)) continue;
 
                 var eventPlayer = PlayerManager.GetPlayerEvent(player);
-                if (eventPlayer == null || !eventPlayer.IsValid) continue;
+                if (eventPlayer == null || !eventPlayer.IsValid || Heavyweight.Resists(eventPlayer)) continue;
 
                 var pawn = eventPlayer.PlayerPawn.Value;
                 if (pawn == null || !pawn.IsValid || pawn.AbsOrigin == null) continue;
 
-                pawns.Add(pawn);
+                pawns.Add((pawn, eventPlayer.Key()));
             }
 
             if (pawns.Count == 0) return;
 
             foreach (Vector decoyPos in decoyPositions)
-                foreach (var pawn in pawns)
+                foreach (var (pawn, key) in pawns)
                 {
                     var origin = pawn.AbsOrigin;
                     if (origin == null) continue;
@@ -87,6 +88,7 @@ namespace src.player.skills
 
                     double modifier = Math.Clamp(distance / decoyRadius, 0f, 1f);
                     pawn.VelocityModifier = (float)Math.Pow(modifier, slownessMultiplier);
+                    if (showCards) StatusCards.Show(key, skillName, null, .5f);
                 }
         }
 

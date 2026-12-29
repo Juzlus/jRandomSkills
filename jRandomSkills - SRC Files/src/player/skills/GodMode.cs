@@ -15,7 +15,7 @@ namespace src.player.skills
         private static readonly object setLock = new();
         private const string aura = "aura_godmode";
 
-        public static bool HaveHodMode(uint playerIndex) => SkillPlayerInfo.TryGetValue(playerIndex, out var skillInfo) && skillInfo.CanUse == false;
+        public static bool HaveHodMode(uint playerIndex) => SkillPlayerInfo.TryGetValue(playerIndex, out var skillInfo) && skillInfo.HaveGodMode;
 
         public static void LoadSkill()
         {
@@ -40,7 +40,6 @@ namespace src.player.skills
 
             if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
             {
-                skillInfo.HaveGodMode = true;
                 skillInfo.ReadyHudShown = false;
             }
         }
@@ -99,7 +98,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);
@@ -127,7 +129,7 @@ namespace src.player.skills
 
             if (SkillPlayerInfo.TryGetValue(playerIndex, out var skillInfo))
             {
-                if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE || player.PlayerPawn.Value == null || !player.PlayerPawn.Value.IsValid) return;
+                if (!player.IsValid || !player.IsAlive() || player.PlayerPawn.Value == null || !player.PlayerPawn.Value.IsValid) return;
                 if (skillInfo.CanUse)
                 {
                     skillInfo.CanUse = false;

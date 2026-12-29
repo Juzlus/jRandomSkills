@@ -63,7 +63,7 @@ namespace src.player.skills
                 });
 
             foreach (var p in PlayerManager.GetTickPlayers().Where(p => p.IsValid))
-                p.PrintToCenterAlert(p.GetTranslation("bombplanted", SkillsInfo.GetValue<int>(skillName, "extraC4BlowTime")));
+                StatusCards.Alert(p, skillName, "bombplanted", 5f, SkillsInfo.GetValue<int>(skillName, "extraC4BlowTime"));
         }
 
         public static void NewRound()

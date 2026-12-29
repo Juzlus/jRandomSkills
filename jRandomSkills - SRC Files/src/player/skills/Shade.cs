@@ -134,7 +134,7 @@ namespace src.player.skills
 
                 if (CheckTeleport(attacker, victim, traceStart, targetPos, targetAngle))
                 {
-                    WorkshopEffects.Blink(attackerPawn.AbsOrigin, targetPos);
+                    WorkshopEffects.Blink(attackerPawn.AbsOrigin, targetPos, null);
                     attackerPawn.Teleport(targetPos, targetAngle, Vector.Zero);
                     teleported = true;
                     break;

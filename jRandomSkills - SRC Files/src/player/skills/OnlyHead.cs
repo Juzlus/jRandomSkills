@@ -27,6 +27,7 @@ namespace src.player.skills
             if (!worldDamage && (HitGroup_t)@event.Hitgroup == HitGroup_t.HITGROUP_HEAD) return false;
 
             SkillUtils.RestoreHealth(victim);
+            if (!worldDamage) SkillSounds.Blocked(victim);
             return true;
         }
 

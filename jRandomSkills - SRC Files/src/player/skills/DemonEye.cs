@@ -51,7 +51,6 @@ namespace src.player.skills
             if (player == null || !player.IsValid || player.PlayerPawn?.Value == null) return;
             
             int playerSlot = player.Slot;
-            int playerBit = playerSlot % 32;
 
             if (playerSlot < 0)
                 return;
@@ -64,17 +63,7 @@ namespace src.player.skills
                 var enemyPawn = enemyEvent.PlayerPawn?.Value;
                 if (enemyPawn == null || !enemyPawn.IsValid || enemyPawn.Health <= 0) continue;
 
-                int enemySlot = enemy.Slot;
-                if (enemySlot < 0)
-                    return;
-
-                int enemyBit = enemySlot % 32;
-                uint playerMask = 1u << playerBit;
-                uint enemyMask = 1u << enemyBit;
-
-                bool playerSeesEnemy = (enemyPawn.EntitySpottedState.SpottedByMask[0] & playerMask) != 0;
-
-                if (playerSeesEnemy)
+                if (SkillUtils.IsSpottedBy(enemyPawn, playerSlot))
                 {
                     SkillUtils.TakeHealth(enemyPawn, damage, player, KillfeedIcons.Fist, skillName);
                     SkillUtils.EmitSoundToPlayer(enemyEvent, "Player.DamageBody.Victim", SkillsInfo.GetValue<float>(skillName, "soundVolume"));

@@ -52,8 +52,10 @@ namespace src.player.skills
             if (victimPawn == null || !victimPawn.IsValid) return;
 
             var rubberTime = SkillsInfo.GetValue<float>(skillName, "slownessTime");
-            if (attackerInfo?.Skill == skillName)
-                playersToSlow.AddOrUpdate(victim.Key(), SkillUtils.Tick + (64 * rubberTime), (k, v) => SkillUtils.Tick + (64 * rubberTime));
+            if (attackerInfo?.Skill != skillName) return;
+
+            playersToSlow[victim.Key()] = SkillUtils.Tick + (64 * rubberTime);
+            StatusCards.Show(victim.Key(), skillName, null, rubberTime);
         }
 
         public static void OnTick()

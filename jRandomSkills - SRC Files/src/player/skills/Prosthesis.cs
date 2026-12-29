@@ -27,6 +27,7 @@ namespace src.player.skills
             if (PlayerManager.GetPlayer(victim)?.Skill != skillName) return false;
 
             SkillUtils.RestoreHealth(victim);
+            SkillSounds.Blocked(victim);
             return true;
         }
 

@@ -3,6 +3,7 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
+using CounterStrikeSharp.API.Modules.Utils;
 using src.player.skills;
 using src.utils;
 using static CounterStrikeSharp.API.Core.Listeners;
@@ -109,6 +110,7 @@ namespace src.player
                     Instance.SkillAction("Fortnite", "OnTakeDamage", args);
 
                 SkillUtils.ApplyNativeKill(entity, info);
+                SkillUtils.FillShockDirection(entity, info);
                 return HookResult.Continue;
             }
         }
@@ -250,6 +252,25 @@ namespace src.player
                 }
 
                 return block ? HookResult.Handled : HookResult.Continue;
+            }
+        }
+
+        private static HookResult OnWeaponCanAcquirePost(DynamicHook hook)
+        {
+            if (!SkillUtils.AnySkillGrenade || hook.GetReturn<AcquireResult>() != AcquireResult.ReachedGrenadeTotalLimit) return HookResult.Continue;
+
+            lock (setLock)
+            {
+                var pawn = hook.GetParam<CCSPlayer_ItemServices>(0)?.Pawn.Value;
+                if (pawn == null || !pawn.IsValid) return HookResult.Continue;
+
+                var player = pawn.Controller.Value?.As<CCSPlayerController>();
+                if (player == null || !player.IsValid) return HookResult.Continue;
+
+                if (!SkillUtils.SkillGrenadeFitsOnTop(player, hook.GetParam<CEconItemView>(1)?.ItemDefinitionIndex ?? 0)) return HookResult.Continue;
+
+                hook.SetReturn(AcquireResult.Allowed);
+                return HookResult.Changed;
             }
         }
 

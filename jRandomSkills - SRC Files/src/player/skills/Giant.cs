@@ -90,7 +90,7 @@ namespace src.player.skills
 
         public static void TypeSkill(CCSPlayerController player, string[] commands)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
@@ -198,9 +198,15 @@ namespace src.player.skills
                 targetEvent.PrintToChat($" {ChatColors.Green}" + targetEvent.GetTranslation("giant_disable_info"));
         }
 
+        public static void ApplyScale(CCSPlayerController? target)
+        {
+            if (target == null || !target.IsValid || PlayerManager.GetPlayer(target)?.Skill == Skills.Chicken) return;
+            SkillUtils.ChangePlayerScale(target, TargetScale(target));
+        }
+
         public static float ExtraScale(uint targetKey)
         {
-            float extra = 0f;
+            float extra = SizeThief.Shift(targetKey);
             foreach (var kvp in enlargedEnemies)
             {
                 if (kvp.Value != targetKey) continue;

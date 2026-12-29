@@ -56,8 +56,8 @@ namespace src.player.skills
             QAngle victimAngles = new(victimPawn.V_angle.X, victimPawn.V_angle.Y, 0);
             Vector victimVelocity = new(victimPawn.AbsVelocity.X, victimPawn.AbsVelocity.Y, victimPawn.AbsVelocity.Z);
 
-            WorkshopEffects.Burst("blink_in", attackerPosition);
-            WorkshopEffects.Burst("blink_in", victimPosition);
+            WorkshopEffects.Burst("blink_in", attackerPosition, "blink");
+            WorkshopEffects.Burst("blink_in", victimPosition, "blink");
             victimPawn.Teleport(attackerPosition, null, attackerVelocity);
             attackerPawn.Teleport(victimPosition, null, victimVelocity);
 

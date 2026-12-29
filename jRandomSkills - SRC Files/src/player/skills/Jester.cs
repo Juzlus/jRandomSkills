@@ -48,7 +48,7 @@ namespace src.player.skills
                         SkillUtils.ResetPrintHTML(player);
 
                         var pawn = player.PlayerPawn.Value;
-                        if (pawn == null || !pawn.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) continue;
+                        if (pawn == null || !pawn.IsValid || !player.IsAlive()) continue;
 
                         var color = Color.FromArgb(255, 255, 255, 255);
                         pawn.Render = color;
@@ -182,7 +182,7 @@ namespace src.player.skills
             if (!jesters.TryGetValue(playerIndex, out var jester)) return;
 
             var player = PlayerManager.GetController(playerIndex);
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE)
+            if (player == null || !player.IsValid || !player.IsAlive())
             {
                 jesters.TryRemove(playerIndex, out _);
                 return;
@@ -197,7 +197,7 @@ namespace src.player.skills
 
                 var playerEvent = PlayerManager.GetPlayerFromEvent(player);
                 if (playerEvent != null && playerEvent.IsValid)
-                    SkillUtils.EmitSoundToPlayer(playerEvent, toggleSound, SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                    SkillUtils.EmitSoundToPlayer(playerEvent, WorkshopEffects.SoundOr(jester.Active ? "jester_on" : "jester_off", toggleSound), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
             }
 
             var minTime = SkillsInfo.GetValue<float>(skillName, "minTime");

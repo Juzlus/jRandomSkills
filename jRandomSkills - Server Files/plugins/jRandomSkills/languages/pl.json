@@ -4,6 +4,7 @@
 
   "adrenaline": "Adrenalina",
   "adrenaline_desc": "Trafienia kradną wrogom prędkość",
+  "adrenaline_enemy_info": "Tracisz {0}% prędkości",
   "adrenaline_hud": "Prędkość: +{0}%",
 
   "aimbot": "Aimbot",
@@ -29,9 +30,6 @@
   "areareaper_desc": "Możesz wybrać strefę detonacji, którą chcesz dezaktywować",
   "areareaper_hud": "Strefa {0} zamknięta",
   "areareaper_incorrect_site": "Nie znaleziono takiej strefy detonacji.",
-  "areareaper_no_site": "Nie znaleziono żadnej strefy detonacji.",
-  "areareaper_select_info": "Wybierz strefę do dezaktyw.:",
-  "areareaper_site_disabled": "Strefa detonacji {0} została dezaktywowana - nie można na niej podłożyć bomby!",
   "areareaper_used_info": "Twoja moc została już wykorzystana.",
   "areareaper_teammates_info": "Strefa {0} została zablokowana do podłożenia bomby.",
   "areareaper_bombsite_disabled": "Ten bombsite został wyłączony!",
@@ -53,7 +51,6 @@
   "bankrupt_desc": "Wybierz gracza, który straci wszystkie swoje pieniądze",
   "bankrupt_enemy_info": "Stałeś się bankrutem.",
   "bankrupt_player_info": "Gracz '{0}' zbankrutował.",
-  "bankrupt_select_info": "Wybierz gracza do bankrucji:",
 
   "baseball": "Bejsbolista",
   "baseball_desc": "Twój wabik odbija się od ścian i natychmiastowo zabija wroga po trafieniu",
@@ -74,14 +71,12 @@
 
   "bounty": "Zlecenie Śmierci",
   "bounty_desc": "Wyznacz nagrodę za głowę wroga; kto go zabije, dostaje pieniądze",
-  "bounty_select_info": "Wybierz gracza:",
   "bounty_player_info": "Wyznaczyłeś nagrodę {1}$ za '{0}'.",
   "bounty_enemy_info": "Za twoją głowę wyznaczono {0}$.",
   "bounty_claimed_info": "Zabiłeś '{0}' i zgarnąłeś {1}$.",
 
   "bowlegs": "Krzywe Nogi",
   "bowlegs_desc": "Odwracasz sterowanie wybranemu przeciwnikowi",
-  "bowlegs_select_info": "Wybierz gracza:",
   "bowlegs_player_info": "'{0}' porusza się teraz odwrotnie.",
   "bowlegs_enemy_info": "Twoje sterowanie jest odwrócone i się chwiejesz.",
   "bowlegs_disable_info": "Twoje nogi wróciły do normy.",
@@ -104,7 +99,6 @@
   "carefulbullets_enemy_info": "Od teraz niecelność będzie dosłownie bolała.",
   "carefulbullets_disable_info": "Pudłowanie nie zadaje już obrażeń.",
   "carefulbullets_player_info": "'{0}' musi teraz być bardziej ostrożny.",
-  "carefulbullets_select_info": "Niedokładność szkodzi graczowi:",
 
   "catapult": "Katapulta",
   "catapult_desc": "Masz losową szanse na podrzucenie wroga",
@@ -127,13 +121,19 @@
 
   "coins": "Deszcz Monet",
   "coins_desc": "Zabici wrogowie upuszczają monety warte nagrody za zabójstwo",
+  "colorless": "Bez barw",
+  "colorless_desc": "Wybrany przeciwnik widzi grę w czerni i bieli",
+  "colorless_disable_info": "Kolory wróciły.",
+  "colorless_enemy_info": "Nie widzisz kolorów.",
+  "colorless_player_info": "Odebrałeś kolory graczowi '{0}'.",
 
   "cutter": "Scyzoryk",
   "cutter_desc": "Natychmiastowe zabójstwo nożem",
 
   "cypher": "Kamera",
-  "cypher_desc": "Kliknij [css_useSkill], aby utworzyć/przełączyć się na kamerę",
+  "cypher_desc": "Kliknij [css_useSkill], aby utworzyć/przełączyć się na kamerę. Wrogowie, których widzi, pojawiają się na Twoim radarze",
   "cypher_nospace": "Kamera musi być ustawiona pod kątem prostym do ściany",
+  "cypher_break_info": "Strzał zniszczy kamerę",
   "cypher_hud_date": "DATA: {0}",
   "cypher_hud_encryption": "SZYFROWANIE: WŁĄCZONE",
   "cypher_hud_rec": "REC",
@@ -150,20 +150,17 @@
   "darkness_enemy_info": "Niech zgasną światła.",
   "darkness_disable_info": "Światła wróciły.",
   "darkness_player_info": "Ciemność opanowała gracza '{0}'.",
-  "darkness_select_info": "Nałóż efekt ciemności:",
 
   "deactivator": "Deaktywator",
   "deactivator_desc": "Wybierasz gracza, którego supermoc chcesz wyłączyć",
   "deactivator_enemy_info": "Twoja supermoc została wyłączona.",
   "deactivator_player_info": "Moc gracza '{0}' została wyłączona.",
-  "deactivator_select_info": "Wyłącz moc gracza:",
 
   "deaf": "Głuchy",
   "deaf_desc": "Wybierasz gracza, dla którego chcesz wyłączyć wszystkie dźwięki",
   "deaf_enemy_info": "Słuchawki opuściły grę.",
   "deaf_disable_info": "Znowu słyszysz.",
   "deaf_player_info": "Dźwięk został wyłączony dla gracza '{0}'.",
-  "deaf_select_info": "Wycisz dźwięki gracza:",
 
   "deathbomb": "Ludzka Bomba",
   "deathbomb_desc": "Po śmierci eksplodujesz i zabijasz graczy znajdujących się w zasięgu",
@@ -176,6 +173,7 @@
   "disarmament": "Rozbrojenie",
   "disarmament_desc": "Masz losową szanse na wyrzucenie broni wroga po trafieniu",
   "disarmament_desc2": "Twoje szanse na wyrzucenie broni wroga to: {0}%",
+  "disarmament_enemy_info": "Wypadła ci broń",
 
   "distancer": "Odległościomierz",
   "distancer_desc": "Możesz zobaczyć odległość do najbliższego przeciwnika",
@@ -190,7 +188,6 @@
   "duplicator": "Duplikator",
   "duplicator_desc": "Wybierasz gracza, od którego chcesz skopiować supermoc",
   "duplicator_player_info": "Moc gracza '{0}' została skopiowana.",
-  "duplicator_select_info": "Skopiuj moc gracza:",
 
   "dwarf": "Mini Majk",
   "dwarf_desc": "Losowa wielkość postaci na początku rundy",
@@ -212,7 +209,6 @@
   "expensiveammo_disable_info": "Twoje pociski znów są darmowe.",
   "expensiveammo_enemy_info": "Każdy Twój strzał kosztuje teraz {0}$.",
   "expensiveammo_player_info": "Gracz '{0}' musi teraz płacić za każdy pocisk.",
-  "expensiveammo_select_info": "Wybierz gracza, którego amunicja stanie się droga:",
 
   "explodingbarrel": "Wybuchowa Beczka",
   "explodingbarrel_desc": "Kliknij [css_useSkill], aby postawić beczkę, która wybucha po trafieniu",
@@ -249,10 +245,10 @@
 
   "frozendecoy": "Zamrażający Wabik",
   "frozendecoy_desc": "Twój wabik spowalnia wszystkich graczy w pobliżu",
+  "frozendecoy_enemy_info": "Jesteś zamrożony",
 
   "gambler": "Hazardzista",
   "gambler_desc": "Wybierz umiejętność z podanej listy.",
-  "gambler_select_info": "Wybierz umiejętność:",
   "gambler_more": "#00FF00|Odśwież za ${0}",
   "gambler_no_money": "Niewystarczająca ilość pieniędzy.",
 
@@ -265,7 +261,6 @@
   "giant_disable_info": "Wróciłeś do normalnego rozmiaru.",
   "giant_enemy_info": "Zostałeś powiększony do {0}x normalnego rozmiaru.",
   "giant_player_info": "Powiększyłeś gracza '{0}' do {1}x normalnego rozmiaru.",
-  "giant_select_info": "Wybierz gracza do powiększenia:",
 
   "glasscannon": "Szklane Działo",
   "glasscannon_desc": "Zaczynasz z mniejszym zdrowiem, ale zadajesz więcej obrażeń",
@@ -279,7 +274,6 @@
   "glitch_enemy_info": "Twój radar został wyłączony.",
   "glitch_disable_info": "Twój radar wrócił do normy.",
   "glitch_player_info": "Radar gracza '{0}' został wyłączony.",
-  "glitch_select_info": "Wyłącz radar dla gracza:",
 
   "glue": "Klej",
   "glue_desc": "Twoje granaty przyklejają się do ścian",
@@ -327,6 +321,7 @@
   "hotbomb_hint": "Ostrożnie, bomba parzy!",
   "hotbomb_disable_info": "Bomba już nie parzy.",
   "hotbomb_hud": "Nosiciel C4: {1} obr./{0} s",
+  "hotbomb_enemy_info": "C4 cię parzy: -{0} HP",
 
   "hunter": "Łowca",
   "hunter_desc": "Wrogowie z {0}% zdrowia lub mniej pojawiają się na twoim radarze",
@@ -347,11 +342,10 @@
   "impostor_desc": "Na początku rundy otrzymujesz model postaci przeciwnika",
 
   "infiniteammo": "Nieskończone Ammo",
-  "infiniteammo_desc": "Otrzymujesz nieskończoną ilość amunicji do wszystkich broni",
+  "infiniteammo_desc": "Twoja amunicja i granaty nigdy się nie kończą",
 
   "inheritance": "Spadek Rodzinny",
   "inheritance_desc": "Gdy członek drużyny ginie, możesz przejąć jego umiejętność",
-  "inheritance_select_info": "Wybierz dziedziczoną umiejętność:",
   "inheritance_player_info": "Odziedziczyłeś umiejętność gracza '{0}'.",
 
   "jackal": "Stópkarz",
@@ -362,7 +356,6 @@
   "jammer_enemy_info": "Twój celownik został wyłączony.",
   "jammer_disable_info": "Twój celownik wrócił do normy.",
   "jammer_player_info": "Celownik gracza '{0}' została wyłączona.",
-  "jammer_select_info": "Wyłącz celownik dla gracza:",
 
   "jester": "Błazen",
   "jester_desc": "W trybie błazna nie możesz zadawać ani otrzymywać obrażeń. Tryb zmienia się co kilka sekund.",
@@ -372,7 +365,6 @@
 
   "jetkick": "Odrzutowy Kop",
   "jetkick_desc": "Wybierz gracza, aby użyć na nim odrzutowego kopa",
-  "jetkick_select_info": "Wybierz gracza do odrzutowego kopa:",
   "jetkick_player_info": "Gracz '{0}' został odrzucony kopem.",
   "jetkick_enemy_info": "Każdy strzał mocno odrzuca Cię do tyłu",
   "jetkick_disable_info": "Twój odrzut wrócił do normy.",
@@ -382,14 +374,12 @@
   "jumpban_enemy_info": "Ktoś odciął ci nogi.",
   "jumpban_disable_info": "Możesz znowu używać nóg.",
   "jumpban_player_info": "Gracz '{0}' nie może teraz skakać.",
-  "jumpban_select_info": "Zablokuj skok dla gracza:",
 
   "jumpcurse": "Klątwa Skakania",
   "jumpcurse_desc": "Wybrany przeciwnik skacze za każdym razem, gdy skacze jeden z jego sojuszników",
   "jumpcurse_disable_info": "Znów możesz kontrolować swoje skoki.",
   "jumpcurse_enemy_info": "Teraz skaczesz za każdym razem, gdy skacze jeden z Twoich sojuszników.",
   "jumpcurse_player_info": "Gracz '{0}' skacze teraz za każdym razem, gdy robią to jego sojusznicy.",
-  "jumpcurse_select_info": "Wybierz gracza do przeklęcia:",
 
   "jumpingjack": "Pajacyk",
   "jumpingjack_desc": "Skakanie przywraca zdrowie",
@@ -410,7 +400,6 @@
   "lifeswap_desc": "Wybierasz gracza, z którym chcesz wymienić się zdrowiem",
   "lifeswap_enemy_info": "Ktoś pożyczył sobie twoje zdrowie.",
   "lifeswap_player_info": "Wymieniłeś się zdrowiem z graczem '{0}'.",
-  "lifeswap_select_info": "Zamień się zdrowiem z graczem:",
 
   "longknife": "Długi Nóż",
   "longknife_desc": "Atak nożem zadaje obrażenia niezależnie od odległości",
@@ -429,7 +418,6 @@
   "magnifier_enemy_info": "Twoje pole widzenia zostało zniekształcone!",
   "magnifier_disable_info": "Twój wzrok wrócił do normy.",
   "magnifier_player_info": "Gracz '{0}' został zmuszony do przejścia w tryb powiększenia.",
-  "magnifier_select_info": "Powiększ ekran gracza:",
 
   "medic": "Medyk",
   "medic_desc": "Kliknij [css_useSkill], aby użyć ładunku leczniczego, który przywraca 50 punktów zdrowia",
@@ -441,11 +429,9 @@
   "moneyswap_desc": "Wybierasz gracza, z którym chcesz zamienić się pieniędzmi",
   "moneyswap_enemy_info": "Urząd skarbowy cię dopadł.",
   "moneyswap_player_info": "Wymieniłeś swoje pieniądze z graczem '{0}'.",
-  "moneyswap_select_info": "Zamień się kasą z graczem:",
 
   "nemesis": "Nemezis",
   "nemesis_desc": "Oznaczony gracz otrzymuje dodatkowe obrażenia",
-  "nemesis_select_info": "Wybierz gracza:",
   "nemesis_player_info": "Oznaczyłeś '{0}'.",
   "nemesis_enemy_info": "Zostałeś oznaczony jako nemezis, teraz otrzymujesz dodatkowe obrażenia od wszystkich.",
 
@@ -454,7 +440,6 @@
   "nightmare_disable_info": "Koszmar minął.",
   "nightmare_enemy_info": "Koszmar przesłania Ci wzrok.",
   "nightmare_player_info": "Rzuciłeś koszmar na gracza '{0}'.",
-  "nightmare_select_info": "Wybierz gracza do nałożenia koszmaru:",
 
   "ninja": "Ninja",
   "ninja_desc": "Stojąc nieruchomo zwiększasz swoją niewidzialność o 33%, kucając o 33%, a trzymając nóż o 33%",
@@ -462,11 +447,10 @@
 
   "partner": "Partner",
   "partner_desc": "Bądź blisko wybranego sojusznika, by odnawiać zdrowie wam obu",
-  "partner_select_info": "Wybierz sojusznika:",
   "partner_player_info": "'{0}' jest teraz twoim partnerem.",
   "partner_teammate_info": "'{0}' wybrał cię na swojego partnera.",
   "partner_no_teammates": "Brak sojuszników do wyboru.",
-  "partner_dead_info": "Twój partner nie żyje",
+  "partner_dead_info": "Twój partner nie żyje, nowego wybierzesz za {0} s",
 
   "nonades": "Pancernik",
   "nonades_desc": "Granaty nie zadają Ci obrażeń",
@@ -514,7 +498,6 @@
   "poison_enemy_info": "Zostałeś otruty.",
   "poison_disable_info": "Jesteś teraz odporny na truciznę.",
   "poison_player_info": "Gracz '{0}' został otruty.",
-  "poison_select_info": "Zatruj gracza:",
   "poison_hud": "Trucizna {1} obr./{0} s (do {2} HP)",
 
   "primaryban": "Brak Karabinów",
@@ -522,13 +505,12 @@
   "primaryban_enemy_info": "Nie możesz już używać karabinów.",
   "primaryban_disable_info": "Możesz znowu używać karabinów.",
   "primaryban_player_info": "Gracz '{0}' nie może już używać karabinów.",
-  "primaryban_select_info": "Zablokuj karabiny dla gracza:",
 
   "prosthesis": "Proteza",
   "prosthesis_desc": "Ramiona i nogi są kuloodporne",
 
   "punisher": "Karający",
-  "punisher_desc": "Gromadzisz część otrzymanych obrażeń i uwalniasz je przy następnym strzale",
+  "punisher_desc": "Gromadzisz część otrzymanych obrażeń, dodajesz je do następnego trafienia i leczysz się o tyle samo",
   "punisher_released_info": "Zadałeś {0} dodatkowych obrażeń i odzyskałeś tyle samo życia.",
   "punisher_hud": "Zgromadzony gniew: {0}",
 
@@ -586,10 +568,12 @@
 
   "robinhood": "Robin Hood",
   "robinhood_desc": "Zadanie obrażeń przeciwnikowi powoduje kradzież jego pieniędzy",
+  "robinhood_hud": "Skradzione: {1}$ (trafienia: {0})",
 
   "rubber": "Gumowe Kule",
   "rubber_desc": "Twoje pociski znacznie spowalniają graczy",
   "rubber_hud": "Spowalnia o {1}% na {0} s",
+  "rubber_enemy_info": "Jesteś spowolniony",
 
   "saper": "Saper",
   "saper_desc": "Możesz szybciej podłożyć bombę i ją rozbroić",
@@ -607,6 +591,10 @@
 
   "silent": "Cichociemny",
   "silent_desc": "Twoje kroki i skoki są niesłyszalne dla INNYCH graczy",
+  "sizethief": "Złodziej wzrostu",
+  "sizethief_desc": "Trafienia oddają wrogom twój wzrost: oni rosną, ty malejesz",
+  "sizethief_hud": "Wzrost: {0}%",
+  "sizethief_enemy_info": "Urosłeś o {0}%",
 
   "smoker": "Zadymiarz",
   "smoker_desc": "Twoje granaty dymne nigdy się nie kończą",
@@ -650,7 +638,6 @@
   "thief_desc": "Możesz ukraść supermoc wybranemu graczowi",
   "thief_enemy_info": "Twoja supermoc została skradziona.",
   "thief_player_info": "Moc gracza '{0}' została skradziona.",
-  "thief_select_info": "Ukradnij moc gracza:",
   "thief_incorrect_skill": "Tej umiejętności nie można wybrać!",
 
   "thirdeye": "Trzecie Oko",
@@ -668,13 +655,15 @@
 
   "titan": "Tytan",
   "titan_desc": "Rośniesz i zyskujesz więcej zdrowia i obrażeń",
+  "titan_hud": "Wzrost: {0}% · HP: {1} · Obrażenia: +{2}%",
 
   "toxicsmoke": "Toksyczny Dym",
   "toxicsmoke_desc": "Twoje granaty dymne zadają obrażenia",
   "toxicsmoke_hud": "Obrażenia: {0}/s",
+  "toxicsmoke_enemy_info": "Jesteś w toksycznym dymie: -{0} HP",
 
   "tripwire": "Linka z Drutu",
-  "tripwire_desc": "Kliknij [css_useSkill], aby rozciągnąć drut między dwiema ścianami. Wrogowie, którzy go dotkną, pojawią się na Twoim radarze",
+  "tripwire_desc": "Kliknij [css_useSkill], aby rozciągnąć drut między dwiema ścianami. Wrogowie, którzy go dotkną, zwolnią i pojawią się na Twoim radarze",
   "tripwire_no_wall_info": "Po obu stronach nie ma wystarczająco blisko położonych ścian.",
   "tripwire_placed_info": "Linka została rozstawiona.",
   "tripwire_triggered_info": "'{0}' uruchomił Twoją linkę.",
@@ -691,9 +680,10 @@
 
   "voodoo": "Voodoo",
   "voodoo_desc": "Oznaczony wróg również otrzymuje część obrażeń, które ty dostajesz",
-  "voodoo_select_info": "Wybierz gracza:",
   "voodoo_player_info": "Związałeś '{0}' swoim voodoo.",
   "voodoo_enemy_info": "Wróg zrobił z ciebie laleczkę voodoo: gdy on otrzymuje obrażenia, ty też je otrzymujesz.",
+  "voodoo_hud": "Przekazane obrażenia: {0} ({1}%)",
+  "voodoo_hit": "Otrzymujesz {0} obrażeń",
 
   "wallhack": "Wallhack",
   "wallhack_desc": "Widzisz wrogów przez ściany",
@@ -718,14 +708,12 @@
   "wildthrow_player_info": "Gracz '{0}' zapomniał wszystkie lineup'y",
   "wildthrow_enemy_info": "Za bardzo denerwujesz się podczas rzucania granatami.",
   "wildthrow_disable_info": "Twoja pamięć odnośnie granatów wróciła do normy.",
-  "wildthrow_select_info": "Wybierz gracza:",
 
   "zeus": "Zeus",
   "zeus_desc": "Zeus x27 natychmiastowo się odnawia",
 
   "your_skill": "Twoja aktualna moc",
   "enemy_skill": "Supermoc przeciwnika",
-  "observer_skill": "Moc gracza",
   "welcome_message": "Witaj {PLAYER} na serwerze {SERVER_NAME}!\nAktualna wersja jRandomSkills: {VERSION} ({SKILLS_COUNT} supermocy).\n\nPierwotnie plugin stworzona przez:\n{AUTHOR1}\nZmodyfikowany i ulepszony przez:\n{AUTHOR2}\nOficjalny discord: https://discord.gg/9H8EZYBpPF",
   "drawing_skill": "Losowanie mocy",
   "disabled_weapon": "Nie możesz używać tej broni",
@@ -735,12 +723,15 @@
   "active_hud_info": "Działa jeszcze przez {0} milisekund",
 
   "skills_menu": "Lista Super Mocy",
+  "skills_menu_all": "Wszystkie",
+  "skills_search": "Szukaj mocy",
+  "skills_search_type": "Wpisz na czacie…",
+  "skills_search_none": "Brak wyników",
   "language_name": "Polski",
   "language_menu": "Język",
   "language_changed": "Zmieniono język: {0}",
   "no_player": "Nie znaleziono pasującego gracza.",
   "duplicate_player": "Znaleziono więcej niż jednego gracza o tej samej nazwie.",
-  "selectplayerskill_command": "Wpisz /t",
   "selectplayerskill_incorrect_enemy_index": "Nie znaleziono graczy do wyboru.",
   "curse_limit_info": "Osiągnięto limit klątw dla {0}",
 
@@ -790,14 +781,13 @@
   "rarity_legendary": "Legendarna",
   "hud_edit_title": "Edytor HUD",
   "hud_edit_hint": "Kliknij pole na ekranie, aby przenieść tam wybrany element",
-  "hud_edit_elements": "Elementy",
   "hud_edit_size": "Rozmiar",
-  "hud_edit_background": "Tło",
+  "hud_edit_background": "Krycie (%)",
   "hud_edit_position": "Pozycja",
   "hud_edit_default": "Domyślna",
   "hud_edit_center": "Środek",
   "hud_edit_all": "Wszystkie",
-  "hud_edit_apply": "Zastosuj rozmiar i tło",
+  "hud_edit_apply": "Zastosuj te ustawienia",
   "hud_edit_reset": "Resetuj",
   "hud_edit_side": "Przenieś okno na drugą stronę",
   "hud_edit_el_skill": "Panel mocy",
@@ -811,7 +801,7 @@
   "bot_placed": "Bot został ustawiony na twojej pozycji.",
   "selectplayerskill_used_info": "Twoja umiejętność została już użyta.",
   "secondwind": "Drugi oddech",
-  "secondwind_desc": "Raz na rundę trafienie, po którym zostałoby ci {0} HP lub mniej, natychmiast leczy cię o {1} HP i zmniejsza otrzymywane obrażenia o {2}% na {3} s",
+  "secondwind_desc": "Raz na rundę: gdy spadniesz do {0} HP, zyskujesz {1} HP i przez {3} s otrzymujesz o {2}% mniej obrażeń",
   "secondwind_triggered": "Drugi oddech zadziałał!",
   "scavenger": "Padlinożerca",
   "scavenger_desc": "Za każde zabójstwo odzyskujesz {0} HP i dostajesz {1}$",

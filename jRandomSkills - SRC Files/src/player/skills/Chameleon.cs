@@ -110,7 +110,7 @@ namespace src.player.skills
                 targetInfo.SpecialSkill = skillName;
                 targetInfo.SkillChance = null;
 
-                if (target.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+                if (!target.IsAlive()) return;
 
                 if (SkillsInfo.GetValue<bool>(victimSkill, "disableOnFreezeTime") && SkillUtils.IsFreezeTime())
                     Instance.AddTimer(Math.Max((float)(Event.GetFreezeTimeEnd() - DateTime.Now).TotalSeconds, 0), () =>

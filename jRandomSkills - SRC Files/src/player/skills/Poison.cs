@@ -11,6 +11,7 @@ namespace src.player.skills
     {
         private const Skills skillName = Skills.Poison;
         private const string poisonSound = "Player.DamageBody.Victim";
+        private const string aura = "aura_poison";
         private static readonly ConcurrentDictionary<uint, byte> poisonedPlayers = [];
         private static readonly ConcurrentDictionary<uint, uint> playersToTarget = [];
         private static readonly ConcurrentDictionary<uint, uint> targetToPlayer = [];
@@ -64,9 +65,9 @@ namespace src.player.skills
                     var pawn = player.PlayerPawn.Value;
                     if (pawn == null || !pawn.IsValid) continue;
 
-                    if (Jester.IsActiveJester(playerIndex)) continue;
-
-                    if (pawn.Health <= SkillsInfo.GetValue<int>(skillName, "MinHealth")) continue;
+                    bool hurts = !Jester.IsActiveJester(playerIndex) && pawn.Health > SkillsInfo.GetValue<int>(skillName, "MinHealth");
+                    PlayerAura.Set(player, aura, hurts);
+                    if (!hurts) continue;
 
                     SkillUtils.TakeHealth(pawn, SkillsInfo.GetValue<int>(skillName, "Damage"), GetSkillOwner(playerIndex), KillfeedIcons.Spray, skillName);
 
@@ -93,7 +94,7 @@ namespace src.player.skills
 
         public static void TypeSkill(CCSPlayerController player, string[] commands)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
 
@@ -171,6 +172,7 @@ namespace src.player.skills
             {
                 poisonedPlayers.TryRemove(targetIndex, out _);
                 targetToPlayer.TryRemove(targetIndex, out _);
+                PlayerAura.Set(PlayerManager.GetController(targetIndex), aura, false);
 
                 var target = PlayerManager.GetPlayerFromEvent(PlayerManager.GetController(targetIndex));
                 if (target != null && target.IsValid && target.PawnIsAlive)

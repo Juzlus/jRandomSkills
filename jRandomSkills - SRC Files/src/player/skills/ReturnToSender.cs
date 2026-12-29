@@ -10,7 +10,7 @@ namespace src.player.skills
     public class ReturnToSender : ISkill
     {
         private const Skills skillName = Skills.ReturnToSender;
-        private static readonly ConcurrentDictionary<nint, byte> playersToSender = [];
+        private static readonly ConcurrentDictionary<(uint Attacker, uint Victim), byte> playersToSender = [];
 
         public static void LoadSkill()
         {
@@ -31,7 +31,7 @@ namespace src.player.skills
             var attackerInfo = PlayerManager.GetPlayer(attacker);
             if (attackerInfo == null || attackerInfo.Skill != skillName) return;
 
-            if (playersToSender.ContainsKey(victim!.Handle))
+            if (playersToSender.ContainsKey((attacker!.Key(), victim!.Key())))
                 return;
 
             var spawnpoint = SkillUtils.GetSpawnPointVector(victim);
@@ -39,12 +39,14 @@ namespace src.player.skills
 
             WorkshopEffects.Blink(victim!.PlayerPawn!.Value!.AbsOrigin, spawnpoint);
             victim.PlayerPawn.Value.Teleport(spawnpoint);
-            playersToSender.TryAdd(victim.Handle, 0);
+            playersToSender.TryAdd((attacker.Key(), victim.Key()), 0);
         }
 
         public static void DisableSkill(CCSPlayerController player)
         {
-            playersToSender.TryRemove(player.Handle, out _);
+            foreach (var pair in playersToSender.Keys)
+                if (pair.Attacker == player.Key())
+                    playersToSender.TryRemove(pair, out _);
         }
 
         public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)

@@ -1,0 +1,63 @@
+		<!-- ################################# -->
+		<!-- Hologram -->
+		<!-- ################################# -->
+		<Panel id="js-skill-hologram" class="hex_root js-a" hittest="false">
+			<Panel class="hex_pattern" hittest="false" />
+			<Panel class="hex_vignette" hittest="false" />
+			<Panel class="hex_border" hittest="false" />
+
+			<Panel class="hex_content" hittest="false">
+				<Label class="hex_text" id="hologram_hud_active" text="{s:hologram_hud_active}" />
+				<Label class="hex_timer" id="hologram_hud_timer" text="{s:hologram_hud_timer}" />
+			</Panel>
+		</Panel>
+
+		<!-- ################################# -->
+		<!-- Cypher -->
+		<!-- ################################# -->
+		<Panel id="js-skill-cypher" class="cctv_root js-a" hittest="false">
+			<Panel class="cctv_filter" hittest="false" />
+			<Panel class="cctv_scanlines" hittest="false" />
+
+			<Panel class="cctv_overlay" hittest="false">
+				<Panel class="cctv_corner top_left" />
+				<Panel class="cctv_corner top_right" />
+				<Panel class="cctv_corner bottom_left" />
+				<Panel class="cctv_corner bottom_right" />
+
+				<Panel class="cctv_top_left_container">
+					<Label class="cctv_text" id="cypher_hud_date" text="{s:cypher_hud_date}" />
+					<Label class="cctv_text small" id="cypher_hud_encryption" text="{s:cypher_hud_encryption}" />
+				</Panel>
+
+				<Panel class="cctv_top_right_container">
+					<Panel class="cctv_rec_wrapper">
+						<Panel class="cctv_rec_dot" />
+						<Label class="cctv_text text_red" id="cypher_hud_rec" text="{s:cypher_hud_rec}" />
+					</Panel>
+					<Label class="cctv_text time_text" id="cypher_hud_time" text="{s:cypher_hud_time}" />
+					<Label class="cctv_text small text_live" id="cypher_hud_live" text="{s:cypher_hud_live}" />
+				</Panel>
+
+				<Panel class="cctv_bottom_left_container">
+					<Label class="cctv_text" id="cypher_hud_camera_name" text="{s:cypher_hud_camera_name}" />
+					<Label class="cctv_text small" id="cypher_hud_system" text="{s:cypher_hud_system}" />
+					<Label class="cctv_text small" id="cypher_hud_signal" text="{s:cypher_hud_signal}" />
+				</Panel>
+
+				<Panel class="cctv_bottom_right_container">
+					<Label class="cctv_text small" id="cypher_hud_zoom" text="{s:cypher_hud_zoom}" />
+					<Label class="cctv_text small" id="cypher_hud_track" text="{s:cypher_hud_track}" />
+				</Panel>
+
+				<Panel class="cctv_crosshair">
+					<Panel class="crosshair_horizontal" />
+					<Panel class="crosshair_vertical" />
+					<Panel class="crosshair_center" />
+				</Panel>
+			</Panel>
+		</Panel>
+
+		<!-- ################################# -->
+		<!-- Main -->
+		<!-- ################################# -->

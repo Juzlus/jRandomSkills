@@ -45,6 +45,10 @@
     "Legendary": "#FFD900"
   },
   "CurseSkillPerPlayer": null,
+  "CurseSoundVolume": 0.6,
+  "TeleportSoundVolume": 0.6,
+  "SkillReadySoundVolume": 0.6,
+  "BlockedHitSoundVolume": 0.6,
   "ShowDecoyRing": true,
   "Weapons": {
     "Rifle": [
@@ -164,6 +168,8 @@
   },
   "PanoramaHud": {
     "Enabled": false,
+    "DisableOnScoreboard": false,
+    "DisableInBuyMenu": true,
     "Layout": "panorama/layout/custom_game/jrandomskills/skills.xml",
     "Font": "stratum",
     "FontSize": 100,

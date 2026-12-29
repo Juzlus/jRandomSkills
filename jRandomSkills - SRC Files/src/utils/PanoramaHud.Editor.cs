@@ -75,7 +75,6 @@ namespace src.utils
             return new HudEditorText
             {
                 Hint = T("hint"),
-                Elements = T("elements"),
                 Size = T("size"),
                 Bg = T("background"),
                 Move = T("position"),
@@ -85,7 +84,6 @@ namespace src.utils
                 AllButton = T("apply"),
                 Reset = T("reset"),
                 Side = T("side"),
-                None = "%90",
                 Names = [.. LayoutSpec.Keys.Select(key => T("el_" + key))]
             };
         }
@@ -116,6 +114,7 @@ namespace src.utils
             if (open)
             {
                 SkillUtils.CloseMenu(player);
+                CloseList(player, view);
                 StopWheel(player, view);
                 view.Prefs = PrefsOf(player, view).Copy();
                 view.Selected = SkillElement;
@@ -152,7 +151,10 @@ namespace src.utils
                 }
             }
             else
+            {
                 HudEditor.ApplyElements(surface, player, ScopeId, LayoutSpec, prefs, false, -1);
+                if (view.List != null) ShowList(player, view);
+            }
 
             view.LayoutDirty = false;
         }
@@ -167,18 +169,22 @@ namespace src.utils
             foreach (int element in new[] { ReportElement, WheelElement, MenuElement })
                 SetClass(player, view, ElementIds[element], OffClass, view.Selected != element);
 
+            view.SkillInputs = null;
             SetVar(player, view, SkillId, "name", Plain(player.GetSkillName(skill)));
             RenderSegments(player, view, DescIds, [(Plain(player.GetSkillDescription(skill)), "")]);
             RenderSegments(player, view, StatusIds, NoSegments);
             SetClass(player, view, SkillId, "no-info", true);
             SetClass(player, view, SkillId, "no-desc", false);
+            SetClass(player, view, SkillId, "is-long", false);
             SetClass(player, view, SkillId, "no-status", true);
             SwapClass(player, view, SkillId, "color", SkillColor(skill));
             SwapClass(player, view, IconId, "color", SkillColor(skill));
             SetIcon(player, view, IconId, skill);
             SetClass(player, view, SkillId, OffClass, view.Selected is MenuElement or WheelElement);
 
-            Array.Clear(view.CurseKeys);
+            ClearCurses(view);
+            SetClass(player, view, CurseIds[0], "is-new", false);
+            SetClass(player, view, CurseIds[0], "is-out", false);
             SetVar(player, view, CurseIds[0], "name", Plain(player.GetSkillName(curse)));
             SetVar(player, view, CurseIds[0], "info", Plain(player.GetTranslationWithoutIlliterate("primaryban_enemy_info")));
             SetClass(player, view, CurseIds[0], "no-info", false);
@@ -245,7 +251,13 @@ namespace src.utils
         public static void OnClicked(CCSPlayerController player, CCSCustomHudLayout clicked, string id)
         {
             if (player == null || !player.IsValid || layout is not { IsValid: true } || clicked.Handle != layout.Handle) return;
-            if (!views.TryGetValue(player.Slot, out var view) || view.Key != player.Key() || !view.Editing || view.Prefs == null) return;
+            if (!views.TryGetValue(player.Slot, out var view) || view.Key != player.Key()) return;
+            if (view.List != null)
+            {
+                ClickList(player, view, id);
+                return;
+            }
+            if (!view.Editing || view.Prefs == null) return;
 
             switch (HudEditor.Click(id, LayoutSpec, view.Prefs, ref view.Selected))
             {

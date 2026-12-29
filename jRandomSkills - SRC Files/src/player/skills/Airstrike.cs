@@ -181,7 +181,7 @@ namespace src.player.skills
 
         public static void UseSkill(CCSPlayerController player)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             var pawn = player.PlayerPawn.Value;
             if (pawn == null || !pawn.IsValid || pawn.AbsOrigin == null || pawn.CameraServices == null) return;
@@ -206,8 +206,7 @@ namespace src.player.skills
             var camera = PlayerCamera.Create(key, pawn, CustomCameraMode_t.CUSTOM_CAMERA_MODE_CONTROLLED, pos, new QAngle(90f, yaw, 0f));
             if (camera == null || !camera.IsValid) return;
 
-            pawn.CameraServices.ViewEntity.Raw = camera.EntityHandle.Raw;
-            NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
+            PlayerCamera.SetView(key, pawn, camera.EntityHandle.Raw, true);
             BlockWeapon(player, true);
 
             aims.Add(new Aim
@@ -260,7 +259,7 @@ namespace src.player.skills
         private static void TickAim(Aim aim, int tick)
         {
             var player = PlayerManager.GetController(aim.Key);
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE)
+            if (player == null || !player.IsValid || !player.IsAlive())
             {
                 ExitAim(aim, false);
                 return;
@@ -421,11 +420,7 @@ namespace src.player.skills
                 var pawn = player.PlayerPawn.Value;
                 if (pawn != null && pawn.IsValid)
                 {
-                    if (pawn.CameraServices != null)
-                    {
-                        pawn.CameraServices.ViewEntity.Raw = aim.OriginalView;
-                        NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
-                    }
+                    PlayerCamera.SetView(aim.Key, pawn, aim.OriginalView, false);
                     pawn.VelocityModifier = 1f;
                 }
 
@@ -479,10 +474,11 @@ namespace src.player.skills
                 {
                     pruneBuffer.Add(key);
                     SkillUtils.ResetPrintHTML(player);
+                    SkillSounds.Ready(player, skillName);
                     continue;
                 }
 
-                if (player.LifeState != (byte)LifeState_t.LIFE_ALIVE || FindAim(key) != null) continue;
+                if (!player.IsAlive() || FindAim(key) != null) continue;
 
                 SetHud(player, "hud_info", (int)MathF.Ceiling((cd.NextUse - tick) / 64f));
             }

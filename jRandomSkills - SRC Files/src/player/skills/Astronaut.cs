@@ -9,6 +9,9 @@ namespace src.player.skills
     public class Astronaut : ISkill
     {
         private const Skills skillName = Skills.Astronaut;
+        private const string helmet = "astronaut_helmet";
+        private const string maskHelmet = "astronaut_helmet_mask";
+        private const string maskAgent = "ctm_sas";
 
         public static void LoadSkill()
         {
@@ -18,6 +21,13 @@ namespace src.player.skills
         public static void EnableSkill(CCSPlayerController player)
         {
             ApplyGravityModifier(player);
+            PlayerAura.Set(player, WearsMask(player) ? maskHelmet : helmet, true);
+        }
+
+        private static bool WearsMask(CCSPlayerController player)
+        {
+            string? model = player.PlayerPawn.Value?.CBodyComponent?.SceneNode?.GetSkeletonInstance()?.ModelState?.ModelName;
+            return model?.Contains(maskAgent, StringComparison.OrdinalIgnoreCase) == true;
         }
 
         public static void NewRound()
@@ -32,6 +42,9 @@ namespace src.player.skills
         public static void DisableSkill(CCSPlayerController player)
         {
             if (player == null || !player.IsValid) return;
+            PlayerAura.Set(player, helmet, false);
+            PlayerAura.Set(player, maskHelmet, false);
+
             var pawn = player.PlayerPawn.Value;
             if (pawn == null || !pawn.IsValid) return;
 

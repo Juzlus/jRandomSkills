@@ -79,8 +79,8 @@ namespace src.player.skills
                 {
                     int chunks = (int)(acc / unitsPerHeal);
                     acc -= chunks * unitsPerHeal;
-                    if (healAmount > 0)
-                        SkillUtils.AddHealth(pawn, healAmount * chunks);
+                    if (healAmount > 0 && SkillUtils.AddHealth(pawn, healAmount * chunks))
+                        WorkshopEffects.Burst("heal_tick", pawn.AbsOrigin);
                 }
 
                 trackers[key] = (x, y, acc);

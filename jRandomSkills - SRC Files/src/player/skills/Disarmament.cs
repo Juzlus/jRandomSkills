@@ -9,6 +9,9 @@ namespace src.player.skills
     public class Disarmament : ISkill
     {
         private const Skills skillName = Skills.Disarmament;
+        private const string dropSound = "SolidMetal.BulletImpact";
+        private const float dropVolume = .6f;
+        private const float cardSeconds = 2f;
 
         public static void LoadSkill()
         {
@@ -32,7 +35,11 @@ namespace src.player.skills
 
                     var weaponName = weaponServices?.ActiveWeapon?.Value?.DesignerName;
                     if (weaponName != null && !weaponName.Contains("weapon_knife") && !weaponName.Contains("weapon_bayonet") && !weaponName.Contains("weapon_c4"))
+                    {
                         victim.DropActiveWeapon();
+                        SkillSounds.Emit(victim.PlayerPawn!.Value!, dropSound, dropVolume);
+                        StatusCards.Show(victim.Key(), skillName, null, cardSeconds);
+                    }
                 }
             }
         }

@@ -101,9 +101,7 @@ namespace src.player.skills
             if (attacker == null || !attacker.IsValid || victim == null || !victim.IsValid) return;
             if (attacker.Key() == victim.Key() || attacker.Team == victim.Team) return;
             if (PlayerManager.GetPlayer(attacker)?.Skill != skillName) return;
-
-            var victimPawn = victim.PlayerPawn?.Value;
-            if (victimPawn == null || !victimPawn.IsValid || victimPawn.Health <= 0) return;
+            if (Heavyweight.Resists(victim)) return;
 
             float steal = Math.Max(0f, SkillsInfo.GetValue<float>(skillName, "stealPerHit"));
             float maxDrain = Math.Clamp(SkillsInfo.GetValue<float>(skillName, "maxSpeedLoss"), 0f, .95f);
@@ -119,7 +117,11 @@ namespace src.player.skills
                 if (stolen <= 0f) return;
 
                 cooldowns[pair] = tick + (int)(Math.Max(0f, SkillsInfo.GetValue<float>(skillName, "cooldown")) * 64);
-                drained[victim.Key()] = lost + stolen;
+                if (@event.Health > 0)
+                {
+                    drained[victim.Key()] = lost + stolen;
+                    StatusCards.Show(victim.Key(), skillName, (int)MathF.Round((lost + stolen) * 100f), StatusCards.HitSeconds);
+                }
                 boosted.TryGetValue(attacker.Key(), out float gained);
                 boosted[attacker.Key()] = gained + stolen;
             }

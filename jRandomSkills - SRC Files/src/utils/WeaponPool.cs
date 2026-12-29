@@ -10,20 +10,10 @@ namespace src.utils
         private static HashSet<string> grenades = new(StringComparer.Ordinal);
         private static HashSet<string> all = new(StringComparer.Ordinal);
 
-        private static string[] rifleArray = [];
-        private static string[] pistolArray = [];
-        private static string[] grenadeArray = [];
-        private static string[] allArray = [];
-
         public static HashSet<string> Rifles { get { Build(); return rifles; } }
         public static HashSet<string> Pistols { get { Build(); return pistols; } }
         public static HashSet<string> Grenades { get { Build(); return grenades; } }
         public static HashSet<string> All { get { Build(); return all; } }
-
-        public static string[] RifleList { get { Build(); return rifleArray; } }
-        public static string[] PistolList { get { Build(); return pistolArray; } }
-        public static string[] GrenadeList { get { Build(); return grenadeArray; } }
-        public static string[] AllList { get { Build(); return allArray; } }
 
         public static bool IsGrenade(string? weapon) => weapon != null && Grenades.Contains(Normalize(weapon));
 
@@ -54,11 +44,6 @@ namespace src.utils
 
                 all = new HashSet<string>(rifles, StringComparer.Ordinal);
                 all.UnionWith(pistols);
-
-                rifleArray = [.. rifles];
-                pistolArray = [.. pistols];
-                grenadeArray = [.. grenades];
-                allArray = [.. all];
 
                 built = true;
             }

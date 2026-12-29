@@ -1,0 +1,240 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->
+{
+	jrs.base.own = 
+	{
+		type = "csgo_mega"
+		volume = 1.0
+		pitch = 1.0
+		mixgroup = "Foley"
+		preload_vsnds = true
+		position_relative_to_player = true
+		position_offset = [ 0.0, 0.0, 64.0 ]
+		use_distance_unfiltered_stereo_mapping_curve = true
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 300.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		occlusion_intensity = 0.0
+		distance_effect_mix = 0.0
+		restrict_source_reverb = true
+		disable_volume_culling = true
+	}
+	jrs.base.move = 
+	{
+		type = "csgo_mega"
+		volume = 1.0
+		pitch = 1.0
+		mixgroup = "Foley"
+		preload_vsnds = true
+		use_distance_volume_mapping_curve = true
+		distance_volume_mapping_curve = 
+		[
+			[ 60.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 300.0, 0.35, 0.0, 0.0, 2.0, 3.0 ],
+			[ 700.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		use_distance_unfiltered_stereo_mapping_curve = true
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 50.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 100.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		reverb_wet = 0.5
+		display_broadcast = true
+	}
+	jrs.base.hit = 
+	{
+		type = "csgo_mega"
+		volume = 1.0
+		pitch = 1.0
+		mixgroup = "Foley"
+		preload_vsnds = true
+		use_distance_volume_mapping_curve = true
+		distance_volume_mapping_curve = 
+		[
+			[ 60.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 300.0, 0.35, 0.0, 0.0, 2.0, 3.0 ],
+			[ 900.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		use_distance_unfiltered_stereo_mapping_curve = true
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 50.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 100.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		reverb_wet = 0.5
+		display_broadcast = true
+	}
+	jrs.base.storm = 
+	{
+		type = "csgo_mega"
+		volume = 1.0
+		pitch = 1.0
+		mixgroup = "Foley"
+		preload_vsnds = true
+		use_distance_volume_mapping_curve = true
+		distance_volume_mapping_curve = 
+		[
+			[ 300.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 1100.0, 0.35, 0.0, 0.0, 2.0, 3.0 ],
+			[ 2600.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		use_distance_unfiltered_stereo_mapping_curve = true
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 50.0, 1.0, 0.0, 0.0, 2.0, 3.0 ],
+			[ 100.0, 0.0, 0.0, 0.0, 2.0, 3.0 ],
+		]
+		reverb_wet = 0.5
+		display_broadcast = true
+	}
+	jrs.curse_cast = 
+	{
+		base = "jrs.base.own"
+		volume = 0.7
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/curse_cast_1.vsnd",
+			"sounds/custom_game/jrandomskills/curse_cast_2.vsnd",
+		]
+	}
+	jrs.curse_lift = 
+	{
+		base = "jrs.base.own"
+		volume = 0.5
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/curse_lift.vsnd",
+		]
+	}
+	jrs.dash = 
+	{
+		base = "jrs.base.move"
+		volume = 0.6
+		pitch_random_min = -0.04
+		pitch_random_max = 0.04
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/dash_1.vsnd",
+			"sounds/custom_game/jrandomskills/dash_2.vsnd",
+		]
+	}
+	jrs.air_jump = 
+	{
+		base = "jrs.base.move"
+		volume = 0.4
+		pitch_random_min = -0.05
+		pitch_random_max = 0.05
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/air_jump_1.vsnd",
+			"sounds/custom_game/jrandomskills/air_jump_2.vsnd",
+		]
+	}
+	jrs.hook = 
+	{
+		base = "jrs.base.hit"
+		volume = 0.5
+		pitch_random_min = -0.04
+		pitch_random_max = 0.04
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/hook_1.vsnd",
+			"sounds/custom_game/jrandomskills/hook_2.vsnd",
+		]
+	}
+	jrs.rewind_mark = 
+	{
+		base = "jrs.base.own"
+		volume = 0.5
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/rewind_mark.vsnd",
+		]
+	}
+	jrs.rewind_cancel = 
+	{
+		base = "jrs.base.own"
+		volume = 0.5
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/rewind_cancel.vsnd",
+		]
+	}
+	jrs.tripwire = 
+	{
+		base = "jrs.base.own"
+		volume = 0.5
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/tripwire.vsnd",
+		]
+	}
+	jrs.jester_on = 
+	{
+		base = "jrs.base.own"
+		volume = 0.5
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/jester_on.vsnd",
+		]
+	}
+	jrs.jester_off = 
+	{
+		base = "jrs.base.own"
+		volume = 0.5
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/jester_off.vsnd",
+		]
+	}
+	jrs.thunder = 
+	{
+		base = "jrs.base.storm"
+		volume = 0.5
+		pitch_random_min = -0.08
+		pitch_random_max = 0.08
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/thunder_1.vsnd",
+			"sounds/custom_game/jrandomskills/thunder_2.vsnd",
+		]
+		instance_limit = 3.0
+	}
+	jrs.blink = 
+	{
+		base = "jrs.base.hit"
+		volume = 0.5
+		pitch_random_min = -0.04
+		pitch_random_max = 0.04
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/blink_1.vsnd",
+			"sounds/custom_game/jrandomskills/blink_2.vsnd",
+		]
+	}
+	jrs.ready = 
+	{
+		base = "jrs.base.own"
+		volume = 0.7
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/ready.vsnd",
+		]
+	}
+	jrs.blocked = 
+	{
+		base = "jrs.base.hit"
+		volume = 0.7
+		pitch_random_min = -0.05
+		pitch_random_max = 0.05
+		vsnd_files_track_01 = 
+		[
+			"sounds/custom_game/jrandomskills/blocked.vsnd",
+		]
+	}
+}

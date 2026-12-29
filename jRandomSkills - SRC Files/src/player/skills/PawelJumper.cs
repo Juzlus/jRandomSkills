@@ -78,13 +78,16 @@ namespace src.player.skills
                 playerEventPawn.AbsVelocity.Z = 300;
 
                 if (J[player.Slot] > 1)
-                    playerEventPawn.EmitSound(jumpSound, volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                {
+                    WorkshopEffects.Burst("dash_ring", playerEventPawn.AbsOrigin);
+                    SkillSounds.Emit(playerEventPawn, WorkshopEffects.SoundOr("air_jump", jumpSound), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                }
             }
 
             LB[player.Slot] = buttons;
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int extraJumpsMin = 2, int extraJumpsMax = 5, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int extraJumpsMin = 2, int extraJumpsMax = 5, float soundVolume = .6f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public int ExtraJumpsMin { get; set; } = extraJumpsMin;

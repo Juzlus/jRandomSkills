@@ -33,6 +33,7 @@ namespace src.player.skills
                     if (victimPawn == null || !victimPawn.IsValid || victimPawn.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
 
                     victimPawn.AbsVelocity.Z = 300f;
+                    PlayerAura.Wind(victim);
                 }
         }
 

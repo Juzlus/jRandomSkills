@@ -154,7 +154,7 @@ namespace src.player.skills
                 if (activeWeapon == null || !activeWeapon.IsValid || activeWeapon.DesignerName != "weapon_c4") continue;
 
                 if (!pawn.InBombZone && pawn.InBombZoneTrigger)
-                    playerEvent.PrintToCenterAlert(playerEvent.GetTranslation("areareaper_bombsite_disabled"));
+                    StatusCards.Alert(playerEvent, skillName, "areareaper_bombsite_disabled", 1f);
             }
         }
 

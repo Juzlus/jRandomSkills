@@ -34,7 +34,9 @@ namespace src.player.skills
             var playerInfo = PlayerManager.GetPlayer(playerEvent);
             if (playerInfo?.Skill != skillName) return;
 
-            SkillUtils.AddHealth(playerEvent.PlayerPawn.Value, SkillsInfo.GetValue<int>(skillName, "healthToAdd"));
+            var pawn = playerEvent.PlayerPawn.Value;
+            if (SkillUtils.AddHealth(pawn, SkillsInfo.GetValue<int>(skillName, "healthToAdd")))
+                WorkshopEffects.Burst("heal_tick", pawn!.AbsOrigin);
         }
 
         public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int healthToAdd = 5) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)

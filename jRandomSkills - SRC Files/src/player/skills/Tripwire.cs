@@ -16,12 +16,14 @@ namespace src.player.skills
         private static readonly ConcurrentDictionary<uint, WireInfo> wires = [];
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
         private static readonly ConcurrentDictionary<(uint Owner, uint Target), (int Slot, int ExpiryTick)> revealed = [];
+        private static readonly ConcurrentDictionary<uint, int> slowed = [];
         private static readonly object setLock = new();
 
         private static readonly Color terroristWire = Color.FromArgb(255, 255, 64, 64);
         private static readonly Color counterTerroristWire = Color.FromArgb(255, 64, 128, 255);
 
         private const double attemptCooldown = .5;
+        private const float slowSpeed = .5f;
 
         public static void LoadSkill()
         {
@@ -38,6 +40,7 @@ namespace src.player.skills
                 wires.Clear();
                 SkillPlayerInfo.Clear();
                 revealed.Clear();
+                slowed.Clear();
             }
         }
 
@@ -60,6 +63,7 @@ namespace src.player.skills
                 if (key.Owner == playerIndex || key.Target == playerIndex)
                     revealed.TryRemove(key, out _);
 
+            slowed.TryRemove(playerIndex, out _);
             SkillPlayerInfo.TryRemove(playerIndex, out _);
         }
 
@@ -108,7 +112,7 @@ namespace src.player.skills
 
         public static void UseSkill(CCSPlayerController player)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             var playerEvent = PlayerManager.GetPlayerFromEvent(player);
             if (playerEvent == null || !playerEvent.IsValid) return;
@@ -136,7 +140,10 @@ namespace src.player.skills
             float cooldown = Math.Max(time, 0);
 
             if (cooldown == 0 && !skillInfo.CanUse)
+            {
                 skillInfo.CanUse = true;
+                SkillSounds.Ready(player, skillName);
+            }
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo == null) return;
@@ -208,9 +215,10 @@ namespace src.player.skills
                 }
             }
 
-            if (revealed.IsEmpty && wires.IsEmpty) return;
+            if (revealed.IsEmpty && wires.IsEmpty && slowed.IsEmpty) return;
 
             int tick = SkillUtils.Tick;
+            SlowDown(tick);
 
             foreach (var kvp in revealed)
             {
@@ -227,6 +235,7 @@ namespace src.player.skills
 
             float radius = SkillsInfo.GetValue<float>(skillName, "triggerRadius");
             int revealTicks = (int)(SkillsInfo.GetValue<float>(skillName, "radarDuration") * 64);
+            int slowTicks = (int)(SkillsInfo.GetValue<float>(skillName, "slowSeconds") * 64);
             float bodyHeight = SkillsInfo.GetValue<float>(skillName, "wireHeight");
 
             foreach (var wire in wires.Values)
@@ -251,11 +260,12 @@ namespace src.player.skills
                     if (DistanceToSegment(body, wire.Start, wire.End) > radius) continue;
 
                     revealed[key] = (owner.Slot, tick + revealTicks);
+                    if (!Heavyweight.Resists(enemyEvent)) slowed[enemyEvent.Key()] = tick + slowTicks;
 
                     var ownerEvent = PlayerManager.GetPlayerFromEvent(owner);
                     if (ownerEvent != null && ownerEvent.IsValid)
                     {
-                        SkillUtils.EmitSoundToPlayer(ownerEvent, triggerSound, SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                        SkillUtils.EmitSoundToPlayer(ownerEvent, WorkshopEffects.SoundOr("tripwire", triggerSound), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
                         ownerEvent.PrintToChat($" {ChatColors.Red}" + ownerEvent.GetTranslation("tripwire_triggered_info", enemyEvent.PlayerName));
                     }
                 }
@@ -270,7 +280,22 @@ namespace src.player.skills
             var targetPawn = target.PlayerPawn?.Value;
             if (targetPawn == null || !targetPawn.IsValid || targetPawn.Health <= 0) return;
 
-            targetPawn.EntitySpottedState.SpottedByMask[0] |= (1u << (ownerSlot % 32));
+            SkillUtils.ShowOnRadar(targetPawn, ownerSlot);
+        }
+
+        private static void SlowDown(int tick)
+        {
+            foreach (var (key, end) in slowed)
+            {
+                var pawn = PlayerManager.GetController(key)?.PlayerPawn?.Value;
+                if (tick >= end || pawn == null || !pawn.IsValid)
+                {
+                    slowed.TryRemove(key, out _);
+                    continue;
+                }
+
+                if (pawn.VelocityModifier > slowSpeed) pawn.VelocityModifier = slowSpeed;
+            }
         }
 
         private static float DistanceToSegment(Vector point, Vector start, Vector end)
@@ -302,10 +327,11 @@ namespace src.player.skills
             public DateTime LastAttempt { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float radarDuration = 5f, float triggerRadius = 24f, float wireHeight = 30f, float wireWidth = 0.7f, float maxWallDistance = 400f, float cooldown = 20f, float soundVolume = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float radarDuration = 5f, float slowSeconds = 1f, float triggerRadius = 24f, float wireHeight = 30f, float wireWidth = 0.7f, float maxWallDistance = 400f, float cooldown = 20f, float soundVolume = .5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float RadarDuration { get; set; } = radarDuration;
+            public float SlowSeconds { get; set; } = slowSeconds;
             public float TriggerRadius { get; set; } = triggerRadius;
             public float WireHeight { get; set; } = wireHeight;
             public float WireWidth { get; set; } = wireWidth;

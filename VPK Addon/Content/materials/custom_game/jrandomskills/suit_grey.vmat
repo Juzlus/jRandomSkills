@@ -1,0 +1,9 @@
+Layer0
+{
+	shader "csgo_complex.vfx"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"
+	TextureColor "[0.100000 0.105000 0.115000 0.000000]"
+	TextureRoughness "[0.420000 0.420000 0.420000 0.000000]"
+	g_flMetalness "0.6"
+}

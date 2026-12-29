@@ -81,7 +81,7 @@ namespace src.player.skills
 
         public static void TypeSkill(CCSPlayerController player, string[] commands)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
@@ -149,7 +149,7 @@ namespace src.player.skills
 
         private static void RefreshMenu(CCSPlayerController player)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
             if (PlayerManager.GetPlayer(player)?.Skill != skillName) return;
 
             ConcurrentBag<(string, string)> menuItems = [];

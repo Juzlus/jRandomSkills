@@ -88,7 +88,7 @@ namespace src.player.skills
             if (!SkillUtils.IsPistolRound() && savedWeapons.TryGetValue(player.Key(), out string? savedWeapon) && !string.IsNullOrWhiteSpace(savedWeapon))
                 Server.NextFrame(() =>
                 {
-                    if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+                    if (player == null || !player.IsValid || !player.IsAlive()) return;
 
                     var pawn = player.PlayerPawn.Value;
                     if (pawn == null || !pawn.IsValid) return;

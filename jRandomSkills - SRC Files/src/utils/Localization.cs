@@ -203,9 +203,10 @@ namespace src.utils
             if (hud && cacheable)
                 result = GlueHudValues(result);
 
-            if (cacheable)
-                cache[cacheKey] = result;
+            if (!cacheable)
+                return Illiterate.GetRandomText(result) ?? "";
 
+            cache[cacheKey] = result;
             return result;
         }
 
@@ -257,13 +258,13 @@ namespace src.utils
             var desc2Key = SkillDesc2Key(skill);
             var desc2Template = GetTranslation(desc2Key, langCode, null, false);
             if (desc2Template == desc2Key)
-                return player.GetTranslation(SkillDescKey(skill));
+                return player.GetTranslationWithoutIlliterate(SkillDescKey(skill));
 
             var value = Math.Round((double)(chance ?? 1), 2);
             string shown = desc2Template.Contains('%')
                 ? Math.Round(value * 100, 0).ToString(System.Globalization.CultureInfo.InvariantCulture)
                 : value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-            return GetTranslation(desc2Key, langCode, player, true, HudValue(shown, hud));
+            return GetTranslation(desc2Key, langCode, player, false, HudValue(shown, hud));
         }
 
         public static void PrintTranslationToChatAll(string message, string[]? key, bool useIlliterate = true, params object[][]? args)

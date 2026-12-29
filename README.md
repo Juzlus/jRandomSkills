@@ -47,7 +47,7 @@ Join the 3v3 test server and try out the jRandomSkills plugin:
 
 Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.html).
 
-## ✨ Current Skills (170)
+## ✨ Current Skills (172)
 <details>
 <summary>The table below lists all available skills in the game, along with their descriptions.</summary>
 
@@ -75,13 +75,14 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | C4 Camouflage     | You are invisible while holding the bomb                                                           | -                          |
 | Careful Bullets   | Select a player who takes damage for every missed shot                                             | -                          |
 | Catapult          | You have a random chance to launch an enemy upwards                                                | (20 - 40)%                 |
-| Chain Damage      | X% of your bullet damage jumps to enemies within X units of the target                             | 25%, 400 units             |
+| Chain Damage      | X% of your bullet damage jumps to enemies within X units of the target                             | 40%, 400 units             |
 | Chameleon         | The first player you kill gives you their skill                                                    | -                          |
-| Chicken           | You get a chicken model + 10% faster movement - 50 HP                                              | -                          |
+| Chicken           | You get a chicken model + 10% faster movement - 30 HP                                              | -                          |
 | Chillout          | Planting the bomb takes significantly longer                                                       | -                          |
 | Coins             | Killed enemies drop coins worth their kill reward                                                  | +100$ Per                  |
+| Colorless         | A chosen enemy sees the game in black and white                                                    | -                          |
 | Cutter            | Instant kill with a knife                                                                          | -                          |
-| Cypher            | Click [css_useSkill] to create/switch to a camera                                                  | 30 s                       |
+| Cypher            | Click [css_useSkill] to create/switch to a camera. Enemies it sees appear on your radar            | 15 s                       |
 | Darkness          | Applies a darkness effect to a chosen enemy                                                        | -                          |
 | Dash              | Perform a second jump to dash                                                                      | -                          |
 | Deactivator       | Choose a player whose skill you want to disable                                                    | -                          |
@@ -130,11 +131,11 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Holy Hand Grenade | Your HE grenades deal double damage and have double range                                          | -                          |
 | Homing Grenades   | Your grenades (except smokes) are attracted to enemies                                             | -                          |
 | Hot Bomb          | As long as you are alive, the bomb deals damage to its carrier                                     | -                          |
-| Hunter            | Enemies at or below X% health show on your radar                                                   | 30%                        |
+| Hunter            | Enemies at or below X% health show on your radar                                                   | 50%                        |
 | Illiterate        | As long as you are alive, your enemies cannot read                                                 | -                          |
 | Illusionist       | Click [css_useSkill] to deploy a replica that walks straight ahead                                 | 30 s                       |
 | Impostor          | You start the round with an enemy player model                                                     | -                          |
-| Infinite Ammo     | You receive infinite ammo for all your weapons                                                     | -                          |
+| Infinite Ammo     | Your ammo and grenades never run out                                                               | -                          |
 | Inheritance       | When a teammate dies you can take over their skill                                                 | -                          |
 | Iron Head         | You take no damage from headshots                                                                  | -                          |
 | Jammer            | Choose a player to disable their crosshair                                                         | -                          |
@@ -159,7 +160,7 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Ninja             | Standing still increases your invisibility by 33%, crouching by 33%, and holding a knife by 33%    | -                          |
 | No Rifles         | Choose a player who cannot use rifles                                                              | -                          |
 | No-Nades          | Grenades deal no damage to you                                                                     | -                          |
-| NoClip            | Click [css_useSkill] to enable noclip for a short time                                             | 30 s                       |
+| NoClip            | Click [css_useSkill] to enable noclip for a short time                                             | 25 s                       |
 | One-Shot          | Hitting an enemy instantly kills them                                                              | -                          |
 | Partner           | Stay near a chosen teammate to regenerate both players' health                                     | +1-5 HP                    |
 | Pawel Jumper      | You get an extra jump                                                                              | -                          |
@@ -167,10 +168,10 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Pickpocket        | Bullets can make enemies drop their live grenades                                                  | -                          |
 | Pilot             | Fly for a limited time. Hold [USE - E] to fly                                                      | -                          |
 | Poison            | Choose a player who will take damage every few seconds                                             | -                          |
-| Position Swap     | Click [css_useSkill] to swap places with a random enemy                                            | 30 s                       |
+| Position Swap     | Click [css_useSkill] to swap places with a random enemy                                            | 25 s                       |
 | Prosthesis        | Arms and legs are bulletproof                                                                      | -                          |
 | Psychic Defusing  | When you are near the bomb, you start defusing it                                                  | 10 s                       |
-| Punisher          | You bank part of the damage you take and add it to your next hit                                   | 0.5x                       |
+| Punisher          | You bank part of the damage you take, add it to your next hit and heal for the same amount         | 0.5x                       |
 | Pusher            | You have a random chance to push an enemy back when hitting them                                   | 100%                       |
 | Pyro              | Molotov restores health                                                                            | -                          |
 | Radar Hack        | Enemies are visible on the radar                                                                   | -                          |
@@ -196,6 +197,7 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Shade             | You teleport behind the back of a hit enemy                                                        | -                          |
 | Short Fuse        | The bomb explodes much faster                                                                      | -                          |
 | Silent            | Your footsteps and jumps are silent to other players                                               | -                          |
+| Size Thief        | Hitting enemies gives them your size: they grow, you shrink                                        | +5% Per Hit                |
 | Smoker            | Your smoke grenades never run out                                                                  | -                          |
 | Sniper Elite      | Click [css_useSkill] to swap your current weapon for an AWP                                        | 0 s                        |
 | Soldier           | You have a random damage multiplier                                                                | (1.15 - 1.35)x             |
@@ -210,11 +212,11 @@ Buying a server on pukawka? Use my [referral code](https://pukawka.pl/pp,juzlus.
 | Third Eye         | Click [css_useSkill] to activate third-person view                                                 | 0 s                        |
 | Thorns            | Your opponent will receive a portion of the damage that they inflicted on you                      | -                          |
 | Throwing Knife    | Click [css_useSkill] to throw a knife. But watch out for others                                    | -                          |
-| Thunder God       | Your decoy strikes nearby enemies with lightning                                                   | 25 DMG                     |
+| Thunder God       | Your decoy strikes nearby enemies with lightning                                                   | 35 DMG                     |
 | Titan             | Become bigger with more health and damage                                                          | 1.3x H, 1.3x DMG, 300 HP   |
 | Toxic Smoke       | Your smoke grenades deal damage                                                                    | -                          |
 | Tracker           | Choose a player who will leave a trail behind them                                                 | -                          |
-| Tripwire          | Click [css_useSkill] to string a wire between two walls. Enemies who touch it appear on your radar | 20 s                       |
+| Tripwire          | Click [css_useSkill] to string a wire between two walls. Enemies who touch it slow down and appear on your radar | 20 s                       |
 | True Armor        | Part of the damage you take is paid by your armor instead of your health                           | 0.33x                      |
 | Turtle Shell      | Take X% less damage while crouching                                                                | 40%                        |
 | Voodoo            | The enemy you mark also takes part of the damage you take                                          | 0.5x                       |
@@ -375,6 +377,10 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
             "Legendary": "#FFD900"
         },
         "CurseSkillPerPlayer": null,     // Maximum number of effects per player
+        "CurseSoundVolume": 0.6,         // Sound when a curse is cast or lifted during the round; 0 = off
+        "TeleportSoundVolume": 0.6,      // Sound of a teleporting player, heard by everyone nearby (workshop addon only); 0 = off
+        "SkillReadySoundVolume": 0.6,    // Sound for the owner when a cooldown of 5 s or longer ends; 0 = off
+        "BlockedHitSoundVolume": 0.6,    // Sound of a hit that does no damage because of a skill; 0 = off
         "ShowDecoyRing": true,           // Show the ring around decoys
         
         "LanguageSystem": {
@@ -398,10 +404,12 @@ All skills can be customized in the **`config.cfg`** / **`skillsInfo.json`** fil
 
         "PanoramaHud": {                 // Panorama HUD, needs the workshop addon on the clients
             "Enabled": false,
+            "DisableOnScoreboard": false, // Hide the HUD while the scoreboard is open
+            "DisableInBuyMenu": true,    // Hide the HUD while the buy menu is open
             "Layout": "panorama/layout/custom_game/jrandomskills/skills.xml",
             "MenuVisibleItems": 7,       // Number of visible menu rows in the Panorama HUD
             "KillIcons": true,           // Show the skill's own icon in the kill feed
-            "SkillEffects": true,        // Own particles and models from the addon; false = standard game effects
+            "SkillEffects": true,        // Own particles, models and sounds from the addon; false = standard game effects
             "yOffset": 11,               // Default position in percent; players can move it with !hud
             "ySpecOffset": 11,
             "xOffset": 0
@@ -1823,7 +1831,7 @@ This plugin uses content from the following projects:
     - ###### The `StartGameCommand` command now includes a changeable start parameter in config.
     - ###### Added `DisplayAlwaysDescription` option to the config to show the description all the time.
     - ###### Added `HtmlHudCustomisation` options to config for setting colours and font size.
-    - ###### Can be set to empty text: your_skill/drawing_skill/observer_skill/XXX_select_info.
+    - ###### Can be set to empty text: your_skill/drawing_skill/observer_skill.
     - ###### Option to set the obtained value in the name/description of the skill (`{0}`).
     - ###### Fixed skill cooldown time display (Rounding up).
     - ###### The `!reload` command now refreshes all parameters from the all configs.

@@ -89,7 +89,7 @@ namespace src.player.skills
 
         public static void UseSkill(CCSPlayerController player)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             if (!SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo)) return;
 
@@ -139,7 +139,7 @@ namespace src.player.skills
             SpawnHook(player, skillInfo, anchor, result.Value.NormalX, result.Value.NormalY, result.Value.NormalZ);
 
             if (WorkshopEffects.Ready)
-                skillInfo.RopeEffect = WorkshopEffects.Rope(pawn, RopeEye(anchor, result.Value), player.Key());
+                skillInfo.RopeEffect = WorkshopEffects.Line("rope", pawn, RopeEye(anchor, result.Value), player.Key());
             else if (!EntityManager.OverBudget())
             {
                 Color ropeColor = player.Team == CsTeam.Terrorist ? terroristRope : counterTerroristRope;
@@ -179,13 +179,13 @@ namespace src.player.skills
 
             if (source != null && source.IsValid)
             {
-                source.EmitSound(hookSound, volume: volume);
+                SkillSounds.Emit(source, WorkshopEffects.SoundOr("hook", hookSound), volume);
                 return;
             }
 
             var pawn = player.PlayerPawn?.Value;
             if (pawn != null && pawn.IsValid)
-                pawn.EmitSound(hookSound, volume: volume);
+                SkillSounds.Emit(pawn, WorkshopEffects.SoundOr("hook", hookSound), volume);
         }
 
         private static void SpawnHook(CCSPlayerController player, PlayerSkillInfo skillInfo, Vector anchor, float normalX, float normalY, float normalZ)
@@ -368,7 +368,10 @@ namespace src.player.skills
             float cooldown = Math.Max(time, 0);
 
             if (cooldown == 0 && !skillInfo.CanUse)
+            {
                 skillInfo.CanUse = true;
+                SkillSounds.Ready(player, skillName);
+            }
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo == null) return;
@@ -393,7 +396,7 @@ namespace src.player.skills
             public int EndTick { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 10f, float maxDistance = 1500f, float minDistance = 150f, float stopDistance = 90f, float pullSpeed = 850f, float maxPullSeconds = 3f, float ropeWidth = 0.8f, float hookEmbed = 8f, float hookScale = .4f, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 10f, float maxDistance = 1500f, float minDistance = 150f, float stopDistance = 90f, float pullSpeed = 850f, float maxPullSeconds = 3f, float ropeWidth = 0.8f, float hookEmbed = 8f, float hookScale = .4f, float soundVolume = .6f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;

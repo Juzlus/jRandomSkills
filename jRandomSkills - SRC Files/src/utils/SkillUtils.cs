@@ -98,7 +98,7 @@ namespace src.utils
             var target = PlayerManager.GetPlayerFromEvent(listener);
             if (target == null || !target.IsValid) return;
 
-            target.EmitSound(soundEvent, new RecipientFilter(target), volume);
+            SkillSounds.Emit(target, soundEvent, volume, new RecipientFilter(target));
         }
 
         public static bool IsFreezeTime()
@@ -263,10 +263,52 @@ namespace src.utils
             var exists = player.PlayerPawn.Value.WeaponServices.MyWeapons
                 .FirstOrDefault(w => w != null && w.IsValid && w.Value != null && w.Value.IsValid && w.Value.DesignerName == itemString);
 
+            if (IsGrenade(itemString) && PlayerManager.GetPlayer(player)?.Skill is Skills skill)
+                skillGrenades[player.Key()] = (itemString, skill);
+
             if (exists == null || !existValidator)
                 for (int i = 0; i < count; i++)
                     player.GiveNamedItem(item);
         }
+
+        private static readonly Dictionary<uint, (string Item, Skills Skill)> skillGrenades = [];
+
+        public static bool AnySkillGrenade => skillGrenades.Count > 0;
+
+        public static void ClearSkillGrenades() => skillGrenades.Clear();
+
+        public static void ForgetSkillGrenade(uint playerKey) => skillGrenades.Remove(playerKey);
+
+        private static bool IsGrenade(string designerName) => designerName is "weapon_hegrenade" or "weapon_flashbang"
+            or "weapon_smokegrenade" or "weapon_molotov" or "weapon_incgrenade" or "weapon_decoy";
+
+        public static bool SkillGrenadeFitsOnTop(CCSPlayerController player, ushort definitionIndex)
+        {
+            if (!skillGrenades.TryGetValue(player.Key(), out var grenade)) return false;
+            if (PlayerManager.GetPlayer(player)?.Skill != grenade.Skill) return false;
+            if (grenadeDefinitions.TryGetValue(definitionIndex, out var acquired) && acquired == grenade.Item) return true;
+
+            var services = player.PlayerPawn.Value?.WeaponServices;
+            if (services == null) return false;
+
+            int held = 0;
+            foreach (var handle in services.MyWeapons)
+            {
+                var weapon = handle.Value;
+                if (weapon == null || !weapon.IsValid || !IsGrenade(weapon.DesignerName) || weapon.DesignerName == grenade.Item) continue;
+
+                int ammoType = weapon.GetVData<CBasePlayerWeaponVData>()?.PrimaryAmmoType ?? -1;
+                held += ammoType >= 0 && ammoType < services.Ammo.Length ? Math.Max((int)services.Ammo[ammoType], 1) : 1;
+            }
+
+            return held < CvarValue("ammo_grenade_limit_total", 4);
+        }
+
+        private static readonly Dictionary<ushort, string> grenadeDefinitions = new()
+        {
+            [43] = "weapon_flashbang", [44] = "weapon_hegrenade", [45] = "weapon_smokegrenade",
+            [46] = "weapon_molotov", [47] = "weapon_decoy", [48] = "weapon_incgrenade",
+        };
 
         public static double GetDistance(Vector vector1, Vector vector2)
         {
@@ -676,6 +718,28 @@ namespace src.utils
             info.BitsDamageType = kill.DamageType;
         }
 
+        public static void FillShockDirection(CBaseEntity victim, CTakeDamageInfo info)
+        {
+            if (info.BitsDamageType != DamageTypes_t.DMG_SHOCK) return;
+
+            var force = info.DamageForce;
+            if (force.X != 0f || force.Y != 0f || force.Z != 0f) return;
+
+            var target = victim.AbsOrigin;
+            if (target == null) return;
+
+            var source = info.Attacker.Value?.AbsOrigin;
+            float dx = target.X - (source?.X ?? target.X), dy = target.Y - (source?.Y ?? target.Y);
+            float length = MathF.Sqrt(dx * dx + dy * dy);
+
+            info.DamagePosition.X = target.X;
+            info.DamagePosition.Y = target.Y;
+            info.DamagePosition.Z = target.Z + 40f;
+            force.X = length < 1f ? 0f : dx / length * 100f;
+            force.Y = length < 1f ? 0f : dy / length * 100f;
+            force.Z = 10f;
+        }
+
         private static readonly HashSet<string> bulletWeapons = new(StringComparer.Ordinal)
         {
             "deagle", "revolver", "glock", "usp_silencer", "cz75a",
@@ -699,7 +763,7 @@ namespace src.utils
 
         private static readonly HashSet<Skills> curseSkills =
         [
-            Skills.Bankrupt, Skills.CarefulBullets, Skills.Darkness, Skills.Deactivator,
+            Skills.Bankrupt, Skills.CarefulBullets, Skills.Colorless, Skills.Darkness, Skills.Deactivator,
             Skills.Deaf, Skills.ExpensiveAmmo, Skills.Giant, Skills.Glitch,
             Skills.Jammer, Skills.JumpBan, Skills.JumpCurse, Skills.LifeSwap,
             Skills.Magnifier, Skills.MoneySwap, Skills.Nightmare, Skills.Poison,
@@ -865,7 +929,7 @@ namespace src.utils
             if (player == null || !player.IsValid) return;
             if (!TryUpdateOwner(player.Key(), HideHudFlags.Money, skill.ToString(), !active, out bool suppressed)) return;
 
-            player.ReplicateConVar("mp_maxmoney", !suppressed ? "1" : "0");
+            player.ReplicateConVar("mp_maxmoney", suppressed ? "0" : CvarValue("mp_maxmoney", 16000).ToString());
         }
 
         public static void ClearHudSuppression(uint playerIndex)
@@ -1044,13 +1108,20 @@ namespace src.utils
             if (player != null && player.IsValid)
             {
                 victim = player.As<CCSPlayerController>();
-                playerInfo = PlayerManager.GetPlayer(victim);
+                var holder = PlayerManager.GetPlayerEvent(victim) ?? victim;
+                playerInfo = PlayerManager.GetPlayer(holder);
                 if (playerInfo == null) return false;
 
-                if (playerInfo.Skill == Skills.Jester && Jester.GetJesterInfo(player.Index)?.Active == true)
+                if (playerInfo.Skill == Skills.Jester && Jester.IsActiveJester(playerInfo.PlayerKey))
                     return false;
 
-                if (playerInfo.Skill == Skills.GodMode && GodMode.HaveHodMode(player.Index))
+                if (playerInfo.Skill == Skills.GodMode && GodMode.HaveHodMode(playerInfo.PlayerKey))
+                    return false;
+
+                if (playerInfo.Skill == Skills.OnlyHead)
+                    return false;
+
+                if (playerInfo.Skill == Skills.ReactiveArmor && ReactiveArmor.TryAbsorb(holder))
                     return false;
 
                 if (playerInfo.Skill == Skills.Armored)
@@ -1183,6 +1254,12 @@ namespace src.utils
                     indexes.Add(weapon.Index);
                 }
 
+            foreach (var handle in pawn.MyWearables)
+            {
+                var wearable = handle.Value;
+                if (wearable != null && wearable.IsValid) indexes.Add(wearable.Index);
+            }
+
             return [.. indexes];
         }
 
@@ -1289,16 +1366,6 @@ namespace src.utils
             });
         }
 
-        public static void ForceFullUpdateToAllChunked(int clientsPerFrame = 2)
-        {
-            if (!Config.LoadedConfig.EnableFullForceUpdate) return;
-
-            var pending = Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsBot).Select(p => p.Key()).ToList();
-            if (pending.Count == 0) return;
-
-            ForceFullUpdateChunk(pending, 0, Math.Max(clientsPerFrame, 1));
-        }
-
         public static void ForceFullUpdateToEnemiesOf(CCSPlayerController player)
         {
             if (!Config.LoadedConfig.EnableFullForceUpdate || player == null || !player.IsValid) return;
@@ -1385,6 +1452,14 @@ namespace src.utils
             return true;
         }
 
+        public static void ShowOnRadar(CCSPlayerPawn pawn, int viewerSlot)
+        {
+            pawn.EntitySpottedState.SpottedByMask[viewerSlot / 32] |= 1u << (viewerSlot % 32);
+        }
+
+        public static bool IsSpottedBy(CCSPlayerPawn pawn, int viewerSlot) =>
+            (pawn.EntitySpottedState.SpottedByMask[viewerSlot / 32] & (1u << (viewerSlot % 32))) != 0;
+
         public static void RestoreHealth(CCSPlayerController? player)
         {
             if (player == null || !player.IsValid || player.PlayerPawn == null)
@@ -1432,12 +1507,58 @@ namespace src.utils
                 return;
 
             var playerPawn = player.PlayerPawn.Value;
-            if (playerPawn != null)
+            if (playerPawn == null || !playerPawn.IsValid) return;
+
+            byte alpha = (byte)Math.Max(255 - (int)(255 * percentInvisibility), 0);
+            SetAlpha(playerPawn, alpha);
+
+            if (alpha == 255) fadedPlayers.Remove(player.Key());
+            else fadedPlayers[player.Key()] = alpha;
+            SyncFadedItems();
+        }
+
+        private static readonly Dictionary<uint, byte> fadedPlayers = [];
+        private static readonly Dictionary<uint, byte> fadedItems = [];
+        private static readonly Dictionary<uint, byte> wantedItems = [];
+
+        public static void ForgetFaded()
+        {
+            fadedPlayers.Clear();
+            fadedItems.Clear();
+        }
+
+        public static void SyncFadedItems()
+        {
+            if (fadedPlayers.Count == 0 && fadedItems.Count == 0) return;
+
+            wantedItems.Clear();
+            foreach (var (key, alpha) in fadedPlayers)
             {
-                var color = Color.FromArgb(Math.Max(255 - (int)(255 * percentInvisibility), 0), 255, 255, 255);
-                playerPawn.Render = color;
-                NetworkChanged(playerPawn, "CBaseModelEntity", "m_clrRender");
+                var pawn = PlayerManager.GetController(key)?.PlayerPawn.Value;
+                if (pawn == null || !pawn.IsValid || pawn.LifeState != (byte)LifeState_t.LIFE_ALIVE) continue;
+
+                if (pawn.WeaponServices is { } services)
+                    foreach (var handle in services.MyWeapons)
+                        wantedItems[handle.Raw] = alpha;
+                foreach (var handle in pawn.MyWearables)
+                    wantedItems[handle.Raw] = alpha;
             }
+
+            foreach (uint raw in fadedItems.Keys)
+                if (!wantedItems.ContainsKey(raw)) SetAlpha(new CHandle<CBaseModelEntity>(raw).Value, 255);
+
+            foreach (var (raw, alpha) in wantedItems)
+                if (!fadedItems.TryGetValue(raw, out byte shown) || shown != alpha) SetAlpha(new CHandle<CBaseModelEntity>(raw).Value, alpha);
+
+            fadedItems.Clear();
+            foreach (var (raw, alpha) in wantedItems) fadedItems[raw] = alpha;
+        }
+
+        private static void SetAlpha(CBaseModelEntity? entity, byte alpha)
+        {
+            if (entity == null || !entity.IsValid) return;
+            entity.Render = Color.FromArgb(alpha, 255, 255, 255);
+            NetworkChanged(entity, "CBaseModelEntity", "m_clrRender");
         }
 
         public static string GetDesignerName(CBasePlayerWeapon? weapon)
@@ -1530,8 +1651,8 @@ namespace src.utils
 
                 list.TryAdd(uniqueKey, (p, option) =>
                 {
-                    jRandomSkills.Instance.SkillAction(playerInfo.Skill.ToString(), "TypeSkill", [p, new[] { item.Item2 }]);
-                    manager.CloseMenu(p);
+                    if (jRandomSkills.Instance.SkillAction(playerInfo.Skill.ToString(), "TypeSkill", [p, new[] { item.Item2 }]) is not false)
+                        manager.CloseMenu(p);
                 });
             }
 
@@ -1582,10 +1703,10 @@ namespace src.utils
                 ? $"<font class='fontWeight-Bold fontSize-{config.SkillLineSize}'>\u202A{Illiterate.GetRandomText(player.GetSkillName(skillData.Skill))}\u202C</font><br>"
                 : $"<font class='fontWeight-Bold fontSize-{config.SkillLineSize}' color='{skillData.Color}'>\u202A{player.GetSkillName(skillData.Skill)}\u202C</font><br>";
 
-            var skill_select_info = player.GetTranslation($"{playerInfo.Skill.ToString().ToLowerInvariant()}_select_info");
-            string remainingLine = string.IsNullOrWhiteSpace(skill_select_info) || string.IsNullOrEmpty(config.WSADMenuSelectInfoLineSize)
+            var description = player.GetSkillDescription(skillData.Skill, playerInfo.SkillChance);
+            string remainingLine = string.IsNullOrWhiteSpace(description) || string.IsNullOrEmpty(config.WSADMenuSelectInfoLineSize)
                 ? ""
-                : $"<font class='fontSize-{config.WSADMenuSelectInfoLineSize}' color='{config.WSADMenuSelectInfoLineColor}'>{skill_select_info}</font><br>";
+                : $"<font class='fontSize-{config.WSADMenuSelectInfoLineSize}' color='{config.WSADMenuSelectInfoLineColor}'>{description}</font><br>";
 
             var hudContent = infoLine + skillLine + remainingLine;
 
@@ -1602,8 +1723,8 @@ namespace src.utils
 
                 menu.Add(uniqueKey, (p, option) =>
                 {
-                    jRandomSkills.Instance.SkillAction(playerInfo.Skill.ToString(), "TypeSkill", [p, new[] { enemy.Item2 }]);
-                    manager.CloseMenu(p);
+                    if (jRandomSkills.Instance.SkillAction(playerInfo.Skill.ToString(), "TypeSkill", [p, new[] { enemy.Item2 }]) is not false)
+                        manager.CloseMenu(p);
                 });
             }
 
@@ -1697,6 +1818,8 @@ namespace src.utils
         public static void TerminateRound(CsTeam winnerTeam, CCSPlayerController? bonusPlayer = null)
         {
             if (jRandomSkills.Instance == null || jRandomSkills.Instance.GameRules == null) return;
+            if (jRandomSkills.Instance.GameRules.RoundWinStatus != 0) return;
+
             var teams = Utilities.FindAllEntitiesByDesignerName<CCSTeam>("cs_team_manager");
             var ctTeam = teams.FirstOrDefault(t => t.IsValid && (CsTeam)t.TeamNum == CsTeam.CounterTerrorist);
             var tTeams = teams.FirstOrDefault(t => t.IsValid && (CsTeam)t.TeamNum == CsTeam.Terrorist);

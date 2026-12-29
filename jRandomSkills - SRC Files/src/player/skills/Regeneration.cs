@@ -10,10 +10,16 @@ namespace src.player.skills
     {
         private const Skills skillName = Skills.Regeneration;
         private static readonly List<CCSPlayerController> holderBuffer = [];
+        private const string aura = "aura_regeneration";
 
         public static void LoadSkill()
         {
             SkillUtils.RegisterSkill(skillName, SkillsInfo.GetValue<string>(skillName, "color"));
+        }
+
+        public static void DisableSkill(CCSPlayerController player)
+        {
+            PlayerAura.Set(player, aura, false);
         }
 
         public static void OnTick()
@@ -27,7 +33,7 @@ namespace src.player.skills
             {
                 var pawn = player.PlayerPawn.Value;
                 if (pawn == null || !pawn.IsValid) continue;
-                SkillUtils.AddHealth(pawn, SkillsInfo.GetValue<int>(skillName, "healthToAdd"));
+                PlayerAura.Set(player, aura, SkillUtils.AddHealth(pawn, SkillsInfo.GetValue<int>(skillName, "healthToAdd")));
             }
         }
 

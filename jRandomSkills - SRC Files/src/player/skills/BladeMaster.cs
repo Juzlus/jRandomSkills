@@ -11,10 +11,14 @@ namespace src.player.skills
         private const Skills skillName = Skills.BladeMaster;
         private static readonly string[] noReflectionWeapon = ["inferno", "flashbang", "smokegrenade", "decoy", "hegrenade", "knife", "taser", "bayonet"];
         private static readonly List<CCSPlayerController> holderBuffer = [];
+        private const string sparkParticle = "particles/impact_fx/impact_helmet_headshot_spark.vpcf";
+        private const float sparkDistance = 18f;
+        private const float sparkHeight = 46f;
 
         public static void LoadSkill()
         {
             SkillUtils.RegisterSkill(skillName, SkillsInfo.GetValue<string>(skillName, "color"));
+            Instance.AddToManifest(sparkParticle);
         }
 
         public static void OnTick()
@@ -78,10 +82,20 @@ namespace src.player.skills
                 return false;
 
             SkillUtils.RestoreHealth(victim);
+            SkillSounds.Blocked(victim);
+            Sparks(victimPawn, victim.Key());
             return true;
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float torseReflectionChance = 0.85f, float legReflectionChance = 0.65f, float velocityModifier = .85f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        private static void Sparks(CCSPlayerPawn pawn, uint ownerKey)
+        {
+            if (pawn.AbsOrigin == null) return;
+
+            var ahead = SkillUtils.GetForwardVector(new QAngle(0, pawn.EyeAngles.Y, 0)) * sparkDistance;
+            EntityManager.CreateTrackedParticleSystem(ownerKey, sparkParticle, 1f, new Vector(pawn.AbsOrigin.X + ahead.X, pawn.AbsOrigin.Y + ahead.Y, pawn.AbsOrigin.Z + sparkHeight));
+        }
+
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float torseReflectionChance = 0.92f, float legReflectionChance = 0.75f, float velocityModifier = .85f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float TorseReflectionChance { get; set; } = torseReflectionChance;
             public float LegReflectionChance { get; set; } = legReflectionChance;

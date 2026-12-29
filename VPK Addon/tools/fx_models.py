@@ -74,10 +74,22 @@ class Mesh:
         for (r0, v0), (r1, v1) in zip(rings, rings[1:]):
             for k in range(sides):
                 n = (k + 1) % sides
-                self.face([r0[k], r0[n], r1[n], r1[k]], [(k / sides * wrap, v0), ((k + 1) / sides * wrap, v0), ((k + 1) / sides * wrap, v1), (k / sides * wrap, v1)], material, smooth)
+                self.face([r1[k], r1[n], r0[n], r0[k]], [(k / sides * wrap, v1), ((k + 1) / sides * wrap, v1), ((k + 1) / sides * wrap, v0), (k / sides * wrap, v0)], material, smooth)
         if close:
-            for ring, order in ((rings[0][0], -1), (rings[-1][0], 1)):
+            for ring, order in ((rings[0][0], 1), (rings[-1][0], -1)):
                 self.face(ring[::order], [(.5 + .1 * math.cos(k), .5 + .1 * math.sin(k)) for k in range(sides)], material)
+
+    def grid(self, rows, material=0, smooth=True, wrap=1.0):
+        for i, (r0, r1) in enumerate(zip(rows, rows[1:])):
+            v0, v1 = i / (len(rows) - 1), (i + 1) / (len(rows) - 1)
+            for k in range(len(r0) - 1):
+                u0, u1 = k / (len(r0) - 1) * wrap, (k + 1) / (len(r0) - 1) * wrap
+                keep = []
+                for p, uv in ((r0[k], (u0, v0)), (r0[k + 1], (u1, v0)), (r1[k + 1], (u1, v1)), (r1[k], (u0, v1))):
+                    if all((Vector(p) - Vector(q)).length > .002 for q, _ in keep):
+                        keep.append((p, uv))
+                if len(keep) > 2:
+                    self.face([p for p, _ in keep], [uv for _, uv in keep], material, smooth)
 
     def save(self, name):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=.0005)
@@ -110,11 +122,11 @@ def turn(deg, axis):
 def ice():
     random.seed(11)
     m = Mesh('ice')
-    spikes = [(0, 0, 7.5, 50, 4, 20)]
+    spikes = [(0, 0, 4.2, 17, 4, 20)]
     for i in range(6):
-        spikes.append((i * 60 + random.uniform(-14, 14), random.uniform(9, 13), random.uniform(3.6, 5.4), random.uniform(22, 36), random.uniform(18, 30), random.uniform(0, 60)))
+        spikes.append((i * 60 + random.uniform(-14, 14), random.uniform(6, 9), random.uniform(2.2, 3.4), random.uniform(9, 14), random.uniform(18, 30), random.uniform(0, 60)))
     for i in range(8):
-        spikes.append((i * 45 + random.uniform(-15, 15), random.uniform(18, 25), random.uniform(1.8, 3.0), random.uniform(9, 17), random.uniform(28, 46), random.uniform(0, 60)))
+        spikes.append((i * 45 + random.uniform(-15, 15), random.uniform(14, 20), random.uniform(1.4, 2.2), random.uniform(6, 9), random.uniform(28, 46), random.uniform(0, 60)))
     for angle, dist, r, h, lean, twist in spikes:
         place = turn(angle, 'Z') @ move(dist, 0, -3) @ turn(lean, 'Y') @ turn(twist, 'Z')
         top = random.uniform(.68, .8)
@@ -464,6 +476,102 @@ def jester_hat():
     m.save('jester_hat')
 
 
+# the shell follows the head hitbox of the agents, a capsule on the head bone, so shots that hit the helmet hit the head
+# the mask version is for the SAS agent, whose gas mask already sticks out of the hitbox
+HITBOX = (Vector((1.8, 0, -1.0)), Vector((.2, 0, 3.5)), 4.3)
+
+
+def astronaut_helmet(name='astronaut_helmet', shell=.5, bulge=.45):
+    m = Mesh('suit_white', 'visor', 'suit_grey', 'stripe')
+    low, high, radius = HITBOX
+    middle, axis, floor = (low + high) / 2, high - low, -4.3
+
+    def outside(p):
+        return (p - low - axis * min(1, max(0, (p - low).dot(axis) / axis.length_squared))).length - radius
+
+    def at(theta, phi, grow=shell):
+        way = Vector((math.cos(theta), math.sin(theta) * math.cos(phi), math.sin(theta) * math.sin(phi)))
+        near, far = 0.0, 12.0
+        for _ in range(24):
+            half = (near + far) / 2
+            near, far = (near, half) if outside(middle + way * half) > grow else (half, far)
+        p = middle + way * near
+        return HEAD @ Vector((p.x, p.y, max(p.z, floor)))
+
+    def opening(phi, grow=0.0):
+        wide, tall = math.radians(70 + grow), math.radians((40 if math.sin(phi) > 0 else 46) + grow)
+        return ((abs(math.cos(phi)) / wide) ** 2.7 + (abs(math.sin(phi)) / tall) ** 2.7) ** (-1 / 2.7)
+
+    around = [k / 48 * math.tau for k in range(49)]
+    m.grid([[at(opening(p) + (math.pi - opening(p)) * t / 18, p) for p in around] for t in range(18, -1, -1)], 0)
+    m.grid([[at(opening(p, 2) * t / 12, p, shell - .18 + (bulge - shell + .18) * (1 - (t / 12) ** 4)) for p in around] for t in range(12, -1, -1)], 1)
+    for grow, thick, out, material in ((2.2, .30, shell - .15, 0), (-1.6, .17, shell - .1, 2)):
+        ring = [at(opening(p, grow), p, out) for p in around]
+        m.tube(ring + ring[1:3], [thick] * (len(ring) + 2), sides=8, material=material, close=False)
+    m.grid([[at(math.radians(a), math.pi / 2 + side * .085 / math.sin(math.radians(a)), shell + .06) for side in (-1, -.5, 0, .5, 1)] for a in range(166, 44, -3)], 3)
+    m.lathe([(3.1, -5.1), (3.9, -5.1), (4.05, -4.9), (4.05, -4.4), (3.9, -4.1), (3.3, -3.6)], 32, material=2, place=HEAD @ move(1.5, 0, 0))
+    for side in (-1, 1):
+        cap = HEAD @ move(-.2, side * (3.9 + shell), .9) @ turn(-side * 90, 'X')
+        m.lathe([(1.7, -.8), (1.7, .5), (1.5, .68), (1.0, .68)], 24, place=cap)
+        m.lathe([(1.0, .68), (.9, .5), (.4, .5), (.3, .62), (0, .62)], 24, material=2, place=cap)
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=.0005)
+    bmesh.ops.recalc_face_normals(m.bm, faces=m.bm.faces)
+    m.save(name)
+
+
+def astronaut_helmet_mask():
+    astronaut_helmet('astronaut_helmet_mask', .9, 2.0)
+
+
+# the strap sits around the forehead at the average size of the agents, the pad behind the lamp closes the gap on small heads
+def headlamp():
+    m = Mesh('strap', 'lamp_orange', 'suit_grey', 'steel', 'lamp_lens')
+
+    def loft(place, rings, material):
+        around = [k / 32 * math.tau for k in range(33)]
+        curve = lambda v: math.copysign(abs(v) ** .5, v)
+        m.grid([[place @ Vector((out, wide * curve(math.cos(a)), tall * curve(math.sin(a)))) for a in around] for out, wide, tall in rings], material)
+
+    def band(angle, high, grow=0.0):
+        front, side = math.cos(angle), math.sin(angle)
+        size = grow - .22 * high
+        return HEAD @ Vector((.8 + (3.9 if front > 0 else 5.0) * front + size * front, (3.9 + size) * side, 4.45 + .6 * front + high))
+
+    around = [k / 40 * math.tau for k in range(41)]
+    for low, high, material in ((-.62, -.2, 0), (-.2, .2, 1), (.2, .62, 0)):
+        m.grid([[band(a, h, .14) for a in around] for h in (low, high)], material)
+    m.grid([[band(a, h, g) for a in around] for h, g in ((.62, .14), (.62, -.14), (-.62, -.14), (-.62, .14))], 0)
+
+    crown = [math.radians(a) for a in range(8, 173, 8)]
+
+    def over(angle, side, grow):
+        return HEAD @ Vector((.8 + ((3.9 if math.cos(angle) > 0 else 5.0) + grow) * math.cos(angle), side, 4.5 + (2.85 + grow) * math.sin(angle) ** .8))
+
+    m.grid([[over(a, side, grow) for a in crown] for side, grow in ((-.55, -.1), (-.55, .1), (.55, .1), (.55, -.1), (-.55, -.1))], 0)
+
+    lamp = HEAD @ move(4.65, 0, 5.1) @ turn(8, 'Y')
+    loft(lamp, [(-1.5, 0, 0), (-1.5, 1.2, .85), (0, 1.5, 1.05), (.1, 1.5, 1.05)], 0)
+    loft(lamp, [(.1, 1.7, 1.05), (.25, 1.95, 1.22), (1.15, 1.95, 1.22), (1.4, 1.75, 1.05), (1.4, 0, 0)], 2)
+    loft(lamp @ move(.7, 0, 1.2), [(-.32, .7, .12), (.32, .7, .12)], 1)
+    ahead = lamp @ move(1.4, 0, 0) @ turn(90, 'Y')
+    m.lathe([(1.02, -.1), (1.02, .3), (.95, .38), (.84, .38), (.78, .16)], 28, material=3, place=ahead)
+    m.lathe([(.78, .16), (.6, .26), (.32, .33), (0, .36)], 28, material=4, place=ahead)
+    for side in (-1, 1):
+        small = ahead @ move(0, side * 1.36, 0)
+        m.lathe([(.3, -.1), (.3, .1), (.22, .14)], 14, material=3, place=small)
+        m.lathe([(.22, .14), (.12, .19), (0, .21)], 14, material=4, place=small)
+
+    pack = HEAD @ move(-4.15, 0, 3.85) @ turn(180, 'Z')
+    loft(pack, [(-.1, 1.5, .85), (.1, 1.7, 1.0), (.95, 1.7, 1.0), (1.2, 1.5, .85), (1.2, 0, 0)], 2)
+    loft(pack @ move(1.2, 0, .1), [(0, 1.0, .16), (.06, 1.0, .16), (.06, 0, 0)], 1)
+    wire = [band(math.radians(a), .75, .12) for a in range(20, 165, 8)]
+    m.tube(wire, [.1] * len(wire), sides=6)
+
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=.0005)
+    bmesh.ops.recalc_face_normals(m.bm, faces=m.bm.faces)
+    m.save('headlamp')
+
+
 def wall():
     m = Mesh('breach_wall')
     r, h, n = 100, 24, 64
@@ -478,6 +586,61 @@ def wall():
 # the shell hangs on the c4 attachment of the upper spine bone: x is up, y is forward, z is left
 SPINE = (Matrix.Translation((-2.197727, -7.073534, 1.128739)) @ Quaternion((.714191, .698821, -.022778, -.032574)).to_matrix().to_4x4()).inverted()
 SCUTES = [(0, .70), (0, .35), (0, 0), (0, -.35), (0, -.70)] + [(side * x, y) for side in (-1, 1) for x, y in ((.45, .55), (.56, .18), (.55, -.20), (.42, -.57))]
+
+
+def money():
+    m = Mesh('money')
+    lx, ly, lz, cols = 5.5, 2.5, 3.6, 8
+    sag = lambda x: .22 * (x / lx) ** 2
+    xs = [-lx + 2 * lx * k / cols for k in range(cols + 1)]
+    u = lambda x: .5 + x / lx * .49
+    for a, b in zip(xs, xs[1:]):
+        top = lambda x, y: Vector((x, y, lz - sag(x)))
+        m.face([top(a, -ly), top(b, -ly), top(b, ly), top(a, ly)], [(u(a), .54), (u(b), .54), (u(b), .99), (u(a), .99)])
+        m.face([(a, ly, 0), (b, ly, 0), (b, -ly, 0), (a, -ly, 0)], [(u(a), .54), (u(b), .54), (u(b), .99), (u(a), .99)])
+        for y in (-ly, ly):
+            m.face([(a, y, 0), (b, y, 0), top(b, y), top(a, y)], [(u(a), .23), (u(b), .23), (u(b), .5), (u(a), .5)])
+    for x in (-lx, lx):
+        m.face([(x, -ly, 0), (x, ly, 0), (x, ly, lz - sag(x)), (x, -ly, lz - sag(x))], [(.1, .23), (.55, .23), (.55, .5), (.1, .5)])
+    w, g = 1.0, .09
+    ring = [(-ly - g, -g), (ly + g, -g), (ly + g, lz + g), (-ly - g, lz + g)]
+    for (y0, z0), (y1, z1) in zip(ring, ring[1:] + ring[:1]):
+        m.face([(-w, y0, z0), (w, y0, z0), (w, y1, z1), (-w, y1, z1)], [(.1, .03), (.3, .03), (.3, .17), (.1, .17)])
+    for x in (-w, w):
+        for (y0, z0), (y1, z1) in zip(ring, ring[1:] + ring[:1]):
+            inner = lambda y, z: (x, max(-ly, min(ly, y)), max(0, min(lz - sag(w), z)))
+            m.face([(x, y0, z0), (x, y1, z1), inner(y1, z1), inner(y0, z0)], [(.1, .03), (.3, .03), (.3, .05), (.1, .05)])
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=.0005)
+    m.bm.transform(Matrix.Scale(1.4, 4))
+    bmesh.ops.recalc_face_normals(m.bm, faces=m.bm.faces)
+    m.save('money')
+
+
+# a wall camera, x is forward, the wall is 8 units behind the origin
+def camera():
+    m = Mesh('suit_white', 'suit_grey', 'steel', 'lamp_lens', 'stripe')
+
+    def loft(place, rings, material, power=.35):
+        around = [k / 28 * math.tau for k in range(29)]
+        curve = lambda v: math.copysign(abs(v) ** power, v)
+        m.grid([[place @ Vector((out, wide * curve(math.cos(a)), tall * curve(math.sin(a)))) for a in around] for out, wide, tall in rings], material)
+
+    loft(Matrix(), [(-3.6, 0, 0), (-3.6, 1.5, 1.4), (-3.2, 1.8, 1.7), (4.2, 1.8, 1.7), (4.2, 1.6, 1.5)], 0)
+    loft(Matrix(), [(4.2, 1.6, 1.5), (3.9, 1.5, 1.4), (3.9, 0, 0)], 1)
+    loft(move(.9, 0, 1.75), [(-4.4, 0, 0), (-4.4, 2.0, .16), (5.0, 2.1, .16), (5.0, 0, 0)], 0)
+    loft(move(0, 0, 0), [(-2.7, 1.86, 1.76), (-2.2, 1.86, 1.76)], 1)
+    ahead = move(3.9, 0, -.1) @ turn(90, 'Y')
+    m.lathe([(1.15, 0), (1.15, .55), (1.0, .62), (.85, .2)], 28, material=2, place=ahead)
+    m.lathe([(.85, .2), (.6, .38), (.3, .48), (0, .5)], 28, material=3, place=ahead)
+    m.lathe([(.2, 0), (.2, .12), (0, .16)], 12, material=4, place=move(3.9, 1.2, 1.0) @ turn(90, 'Y'))
+    m.tube([(-1.6, 0, -1.6), (-1.6, 0, -2.6), (-2.6, 0, -3.2), (-7.4, 0, -3.2)], [.55, .55, .55, .55], sides=12, material=1)
+    m.lathe([(0, 0), (2.0, 0), (2.0, .5), (1.6, .7), (0, .7)], 24, material=1, place=move(-8, 0, -3.2) @ turn(90, 'Y'))
+    for a in range(45, 360, 90):
+        m.lathe([(.26, 0), (.26, .2), (0, .26)], 6, material=2, smooth=False, place=move(-7.3, 1.5 * math.cos(math.radians(a)), -3.2 + 1.5 * math.sin(math.radians(a))) @ turn(90, 'Y'))
+    m.tube([(-3.5, .6, -.3), (-5.2, .8, -.6), (-6.2, .6, -2.0), (-7.4, .4, -2.6)], [.16] * 4, sides=6, material=1)
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=.0005)
+    bmesh.ops.recalc_face_normals(m.bm, faces=m.bm.faces)
+    m.save('camera')
 
 
 def carapace(x, y):
@@ -560,7 +723,49 @@ def turtle():
     m.save('turtle_shell')
 
 
+# hangs on the c4 attachment like the shell, build_fx.py needs the printed nozzle ends (NOZZLES)
+def jetpack():
+    m = Mesh('suit_white', 'stripe', 'suit_grey', 'steel')
+    place = SPINE @ move(-4.5, -4.6, 0) @ turn(7, 'Z')
+
+    def at(back, side, up=0):
+        return place @ move(up, -back, side) @ turn(90, 'Y')
+
+    def block(back, side, up, deep, wide, tall, material, soft=.35):
+        spot = place @ move(up, -back, side)
+        rings = [(-tall, deep - soft, wide - soft), (-tall + soft, deep, wide), (tall - soft, deep, wide), (tall, deep - soft, wide - soft)]
+        corners = lambda d, w: [(-d, -w + soft), (-d, w - soft), (-d + soft, w), (d - soft, w), (d, w - soft), (d, -w + soft), (d - soft, -w), (-d + soft, -w), (-d, -w + soft)]
+        rows = [[spot @ Vector((h, d, w)) for d, w in corners(*size)] for h, *size in rings]
+        m.grid(rows, material, smooth=False)
+        for row in (rows[0], rows[-1]):
+            m.face(row[:-1], [(.5, .5)] * 8, material)
+
+    block(.5, 0, .3, .7, 4.6, 5.6, 2)
+    block(3.4, 0, -.4, 2.3, 1.5, 5.2, 2)
+    block(5.7, 0, 1.2, .35, 1.0, 2.6, 1, .15)
+    for side in (-1, 1):
+        tank = at(3.7, side * 3.9)
+        m.lathe([(0, -6.7), (1.5, -6.7), (2.5, -6.2), (3.0, -5.1), (3.0, 3.0)], 28, material=0, place=tank)
+        m.lathe([(3.0, 3.0), (3.05, 3.0), (3.05, 4.5), (3.0, 4.5)], 28, material=1, place=tank)
+        m.lathe([(3.0, 4.5), (3.0, 5.2), (2.75, 6.4), (2.1, 7.4), (1.1, 8.0), (0, 8.2)], 28, material=0, place=tank)
+        for low in (-4.2, 1.2):
+            m.lathe([(3.0, low), (3.14, low + .06), (3.14, low + .7), (3.0, low + .76)], 28, material=2, smooth=False, place=tank)
+        m.lathe([(.75, 7.9), (.75, 8.7), (.5, 9.0), (0, 9.0)], 12, material=3, place=tank)
+        m.lathe([(1.35, -6.6), (1.35, -7.1), (1.0, -7.6), (1.35, -8.6), (2.0, -10.0), (1.82, -10.0), (1.1, -8.6), (.6, -7.7), (0, -7.7)], 24, material=3, place=tank)
+        m.tube([(place @ Vector((up, -back, side * out))) for up, back, out in ((8.5, 3.7, 3.9), (8.9, 3.9, 3.0), (8.4, 4.0, 1.9), (6.6, 3.9, 1.0), (4.2, 3.8, .8))], [.38] * 5, sides=10, material=3)
+        fin = [(-1.0, 6.7), (-5.2, 9.6), (-7.6, 9.6), (-5.6, 6.5)]
+        for depth in (3.45, 3.95):
+            m.face([place @ Vector((up, -depth, side * out)) for up, out in fin], [(.5, .5)] * 4, 1)
+        for (u0, o0), (u1, o1) in zip(fin, fin[1:] + fin[:1]):
+            m.face([place @ Vector((u, -d, side * o)) for u, o, d in ((u0, o0, 3.45), (u1, o1, 3.45), (u1, o1, 3.95), (u0, o0, 3.95))], [(.5, .5)] * 4, 1)
+        print('nozzle', [round(v, 2) for v in tank @ Vector((0, 0, -9.6))], 'down', [round(v, 3) for v in tank.to_3x3() @ Vector((0, 0, -1))])
+
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=.0005)
+    bmesh.ops.recalc_face_normals(m.bm, faces=m.bm.faces)
+    m.save('jetpack')
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
-for build in (grenade, ice, barricade, wall, turtle, baseball, hook, barrel, bunny_ears, jester_hat):
+for build in (grenade, ice, barricade, wall, turtle, baseball, hook, barrel, bunny_ears, jester_hat, astronaut_helmet, astronaut_helmet_mask, headlamp, jetpack, money, camera):
     if len(ONLY) == 0 or build.__name__ in ONLY:
         build()

@@ -1,0 +1,12 @@
+Layer0
+{
+	shader "csgo_complex.vfx"
+	TextureNormal "materials/default/default_normal.tga"
+	TextureAmbientOcclusion "[1.000000 1.000000 1.000000 0.000000]"
+	F_SELF_ILLUM "1"
+	TextureColor "[1.000000 0.970000 0.880000 0.000000]"
+	TextureRoughness "[0.300000 0.300000 0.300000 0.000000]"
+	TextureSelfIllumMask "[1.000000 1.000000 1.000000 0.000000]"
+	g_flSelfIllumAlbedoFactor "1.0"
+	g_flSelfIllumScale "6.0"
+}

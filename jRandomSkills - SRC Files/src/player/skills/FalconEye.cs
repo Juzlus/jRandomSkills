@@ -65,7 +65,7 @@ namespace src.player.skills
 
         public static void OnTick()
         {
-            if (cameras.IsEmpty || SkillUtils.Tick % 8 != 0) return;
+            if (cameras.IsEmpty) return;
 
             foreach (var (playerKey, cameraInfo) in cameras)
             {
@@ -78,7 +78,14 @@ namespace src.player.skills
                 if (pawn == null || !pawn.IsValid) continue;
 
                 if (pawn.LifeState != (byte)LifeState_t.LIFE_ALIVE)
+                {
                     ChangeCamera(player, true);
+                    continue;
+                }
+
+                var camera = Utilities.GetEntityFromIndex<CCSCustomPlayerCamera>((int)cameraInfo.CameraEntityIndex);
+                if (camera != null && camera.IsValid)
+                    camera.Teleport(null, new QAngle(90, pawn.V_angle.Y, 0), null);
             }
         }
 
@@ -112,7 +119,7 @@ namespace src.player.skills
                 {
                     cameraInfo.IsViewing = false;
                     SetVolume(player, pawn, cameraInfo, false);
-                    SetView(pawn, cameraInfo.OriginalCameraRaw);
+                    PlayerCamera.SetView(player.Key(), pawn, cameraInfo.OriginalCameraRaw, false);
                 }
 
                 BlockWeapon(player, false);
@@ -134,14 +141,8 @@ namespace src.player.skills
 
             cameraInfo!.IsViewing = true;
             SetVolume(player, pawn, cameraInfo, true);
-            SetView(pawn, camera.EntityHandle.Raw);
+            PlayerCamera.SetView(player.Key(), pawn, camera.EntityHandle.Raw, true);
             BlockWeapon(player, true);
-        }
-
-        private static void SetView(CCSPlayerPawn pawn, uint viewRaw)
-        {
-            pawn.CameraServices!.ViewEntity.Raw = viewRaw;
-            NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
         }
 
         private static CameraInfo? CreateCamera(CCSPlayerController player)

@@ -1,4 +1,4 @@
-﻿using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CounterStrikeSharp.API.Modules.UserMessages;
@@ -91,6 +91,7 @@ public enum Skills
     Chicken,
     ChillOut,
     Coins,
+    Colorless,
     Cutter,
     Cypher,
     Darkness,
@@ -207,6 +208,7 @@ public enum Skills
     Shade,
     ShortBomb,
     Silent,
+    SizeThief,
     Smoker,
     SniperElite,
     Soldier,

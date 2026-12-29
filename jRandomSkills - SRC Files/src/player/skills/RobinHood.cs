@@ -9,10 +9,29 @@ namespace src.player.skills
     public class RobinHood : ISkill
     {
         private const Skills skillName = Skills.RobinHood;
+        private static readonly Dictionary<uint, (int Hits, int Money)> stolen = [];
 
         public static void LoadSkill()
         {
             SkillUtils.RegisterSkill(skillName, SkillsInfo.GetValue<string>(skillName, "color"));
+        }
+
+        public static void NewRound() => stolen.Clear();
+
+        public static void PlayerDisconnect(uint playerIndex) => stolen.Remove(playerIndex);
+
+        public static void EnableSkill(CCSPlayerController player) => UpdateHud(player);
+
+        public static void DisableSkill(CCSPlayerController player)
+        {
+            stolen.Remove(player.Key());
+            SkillUtils.ResetPrintHTML(player);
+        }
+
+        private static void UpdateHud(CCSPlayerController player)
+        {
+            var (hits, money) = stolen.GetValueOrDefault(player.Key());
+            SkillUtils.SetSkillHud(player, "robinhood_hud", hits, money);
         }
 
         private static int GetMaxMoney() => SkillUtils.CvarValue("mp_maxmoney", 16000);
@@ -28,14 +47,14 @@ namespace src.player.skills
 
             int damage = SkillUtils.CapToVictimHealth(victim, @event.DmgHealth);
             int moneyToSteal = damage * SkillsInfo.GetValue<int>(skillName, "moneyMultiplier");
-            StealMoney(victim!, attacker!, moneyToSteal);
+            StealMoney(victim, attacker, moneyToSteal);
         }
 
-        private static void StealMoney(CCSPlayerController victim, CCSPlayerController attacker, int money)
+        private static void StealMoney(CCSPlayerController? victim, CCSPlayerController? attacker, int money)
         {
             var victimMoneyServices = victim?.InGameMoneyServices;
             var attackerMoneyServices = attacker?.InGameMoneyServices;
-            if (victimMoneyServices == null || attackerMoneyServices == null) return;
+            if (attacker == null || victimMoneyServices == null || attackerMoneyServices == null) return;
 
             int maxMoney = GetMaxMoney();
             int headroom = Math.Max(maxMoney - attackerMoneyServices.Account, 0);
@@ -48,7 +67,11 @@ namespace src.player.skills
             NetStateFast.Changed(victim!, "CCSPlayerController", "m_pInGameMoneyServices");
 
             attackerMoneyServices.Account += transfer;
-            NetStateFast.Changed(attacker!, "CCSPlayerController", "m_pInGameMoneyServices");
+            NetStateFast.Changed(attacker, "CCSPlayerController", "m_pInGameMoneyServices");
+
+            var (hits, total) = stolen.GetValueOrDefault(attacker.Key());
+            stolen[attacker.Key()] = (hits + 1, total + transfer);
+            UpdateHud(attacker);
         }
 
         public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, int moneyMultiplier = 35) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)

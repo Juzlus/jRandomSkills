@@ -5,6 +5,12 @@
 	m_nMaxParticles = 1
 	m_BoundingBoxMin = [ -400.0, -400.0, -16.0 ]
 	m_BoundingBoxMax = [ 400.0, 400.0, 160.0 ]
+	m_Children = 
+	[
+		{
+			m_ChildRef = resource:"particles/custom_game/jrandomskills/dash_puff.vpcf"
+		},
+	]
 	m_Emitters = 
 	[
 		{

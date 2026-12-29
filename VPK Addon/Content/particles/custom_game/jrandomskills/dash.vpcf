@@ -22,9 +22,6 @@
 		{
 			m_ChildRef = resource:"particles/custom_game/jrandomskills/dash_ring.vpcf"
 		},
-		{
-			m_ChildRef = resource:"particles/custom_game/jrandomskills/dash_puff.vpcf"
-		},
 	]
 	m_Emitters = 
 	[

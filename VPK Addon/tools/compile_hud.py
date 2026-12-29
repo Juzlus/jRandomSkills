@@ -2,6 +2,7 @@
 # copies Content into every given workshop addon and compiles it there, so all addons ship the same files
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -10,7 +11,10 @@ import build_hud as hud
 
 DEFAULT = r'C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive'
 KINDS = {'layout': '.xml', 'styles': '.css', 'images': '.svg'}
-EFFECTS = {'materials': ('.vtex', '.vmat'), 'models': ('.vmdl',), 'particles': ('.vpcf',)}
+PACK = os.path.join('custom_game', 'jrandomskills')
+POST = os.path.join('lighting', 'postprocessing', 'effects', 'jrandomskills')
+SKILLS = os.path.join(hud.HERE, '..', '..', 'jRandomSkills - SRC Files', 'src', 'player', 'ISkill.cs')
+EFFECTS = {'materials': ('.vtex', '.vmat'), 'models': ('.vmdl',), 'particles': ('.vpcf',), 'sounds': ('.wav',), 'soundevents': ('.vsndevts',), POST: ('.vpost',)}
 
 
 def panorama(content, name, images):
@@ -32,18 +36,38 @@ def panorama(content, name, images):
             with open(path, 'w', encoding='utf-8', newline='\n') as w:
                 w.write(data)
             files.append(path)
+    return files + (kill_icons(content) if images else [])
+
+
+def kill_icons(content):
+    # the game shows the weapon name of a kill as text and loads icons/equipment/<weapon name>.svg, so the file is named like the skill
+    with open(SKILLS, encoding='utf-8-sig') as r:
+        names = re.findall(r'^\s+(\w+)', re.search(r'enum Skills\s*\{(.*?)\}', r.read(), re.S)[1], re.M)
+    target = os.path.join(content, 'panorama', 'images', 'icons', 'equipment')
+    os.makedirs(target, exist_ok=True)
+    files = []
+    for name in names:
+        source = os.path.join(hud.CONTENT, 'images', 'custom_game', hud.PACK, f'sk_{name.lower()}.svg')
+        if os.path.isfile(source):
+            files.append(os.path.join(target, re.sub('(?<=[a-z0-9])(?=[A-Z])', ' ', name).lower() + '.svg'))
+            shutil.copyfile(source, files[-1])
     return files
 
 
-def effects(content):
+def effects(content, game):
     files = []
     for kind, extensions in EFFECTS.items():
-        source = os.path.join(os.path.dirname(hud.CONTENT), kind, 'custom_game', 'jrandomskills')
-        target = os.path.join(content, kind, 'custom_game', 'jrandomskills')
+        folder = kind if kind in ('soundevents', POST) else os.path.join(kind, PACK)
+        source = os.path.join(os.path.dirname(hud.CONTENT), folder)
+        target = os.path.join(content, folder)
         if not os.path.isdir(source):
             continue
         os.makedirs(target, exist_ok=True)
         for f in sorted(os.listdir(source)):
+            if f.endswith('_c'):
+                os.makedirs(os.path.join(game, folder), exist_ok=True)
+                shutil.copyfile(os.path.join(source, f), os.path.join(game, folder, f))
+                continue
             shutil.copyfile(os.path.join(source, f), os.path.join(target, f))
             if f.endswith(extensions):
                 files.append(os.path.join(target, f))
@@ -68,7 +92,7 @@ def main():
         content = os.path.join(a.game, 'content', 'csgo_addons', addon)
         game = os.path.join(a.game, 'game', 'csgo_addons', addon)
         files = [] if a.only == 'effects' else panorama(content, a.name, not a.no_images)
-        files += [] if a.only == 'panorama' else effects(content)
+        files += [] if a.only == 'panorama' else effects(content, game)
         lst = os.path.join(content, 'jrandomskills_files.txt')
         with open(lst, 'w', encoding='utf-8') as w:
             w.write('\n'.join(files))
@@ -80,7 +104,7 @@ def main():
         for f in files:
             rel = os.path.relpath(f, content)
             base, ext = os.path.splitext(rel)
-            out = os.path.join(game, base + '.v' + ext[1:].removeprefix('v') + '_c')
+            out = os.path.join(game, base + ('.vsnd' if ext == '.wav' else '.v' + ext[1:].removeprefix('v')) + '_c')
             if not os.path.isfile(out):
                 failed += 1
                 print('  missing', rel)
@@ -90,8 +114,8 @@ def main():
                 loose = os.path.join(a.game, 'game', 'csgo', os.path.relpath(out, game))
                 os.makedirs(os.path.dirname(loose), exist_ok=True)
                 shutil.copyfile(out, loose)
-        for kind in EFFECTS if a.loose and a.only != 'panorama' else ():
-            shutil.copytree(os.path.join(game, kind, 'custom_game', 'jrandomskills'), os.path.join(a.game, 'game', 'csgo', kind, 'custom_game', 'jrandomskills'), dirs_exist_ok=True)
+        for kind in ('materials', 'models', 'particles', 'sounds') if a.loose and a.only != 'panorama' else ():
+            shutil.copytree(os.path.join(game, kind, PACK), os.path.join(a.game, 'game', 'csgo', kind, PACK), dirs_exist_ok=True)
         print(f'  {built}/{len(files)} files')
     sys.exit(1 if failed else 0)
 

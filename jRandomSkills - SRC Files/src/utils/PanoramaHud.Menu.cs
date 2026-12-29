@@ -54,9 +54,7 @@ namespace src.utils
             else if (PlayerManager.GetPlayer(player) is { } info)
             {
                 title = Plain(player.GetSkillName(info.Skill));
-                string key = $"{info.Skill.ToString().ToLowerInvariant()}_select_info";
-                string text = player.GetTranslation(key);
-                select = text == key ? "" : Plain(text);
+                select = Plain(player.GetSkillDescription(info.Skill, info.SkillChance));
                 color = SkillColor(info.Skill);
                 if (!Illiterate.CheckIlliterateSkill(player)) icon = info.Skill;
             }

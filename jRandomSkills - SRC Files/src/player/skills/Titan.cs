@@ -25,6 +25,7 @@ namespace src.player.skills
             SkillUtils.ChangePlayerScale(player, Scale + Giant.ExtraScale(player.Key()));
 
             int health = Math.Max(1, SkillsInfo.GetValue<int>(skillName, "health"));
+            SkillUtils.SetSkillHud(player, "titan_hud", (int)MathF.Round(Scale * 100f), health, (int)MathF.Round(SkillsInfo.GetValue<float>(skillName, "extraDamagePercent") * 100f));
             pawn.MaxHealth = health;
             NetStateFast.Changed(pawn, "CBaseEntity", "m_iMaxHealth");
 
@@ -34,6 +35,7 @@ namespace src.player.skills
 
         public static void DisableSkill(CCSPlayerController player)
         {
+            SkillUtils.ResetPrintHTML(player);
             var pawn = player.PlayerPawn?.Value;
             if (pawn == null || !pawn.IsValid) return;
 

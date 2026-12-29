@@ -14,7 +14,6 @@ public sealed class HudLayoutSpec
     public const int CenterMax = 42;
     public const int CenterX = 32;
     public const int SizeLevels = 4;
-    public const int BgLevels = 6;
 
     public required string[] Keys { get; init; }
     public required (int X, int Y)[] DefaultPos { get; init; }
@@ -74,7 +73,9 @@ public sealed class HudLayoutPrefs
         Pos[element] = pos is { } p ? ((p.X << 8) | p.Y) + 1 : 0;
     }
 
-    public int BgOf(int element) => Bg != null && element < Bg.Length ? Bg[element] : 0;
+    private static readonly int[] bgMerged = [0, 2, 2, 4, 4, 0, 0, 7];
+
+    public int BgOf(int element) => Bg != null && element < Bg.Length ? bgMerged[Bg[element] & 7] : 0;
 
     public void SetBg(HudLayoutSpec spec, int element, int level)
     {
@@ -113,7 +114,6 @@ public interface IHudSurface
 public sealed class HudEditorText
 {
     public required string Hint { get; init; }
-    public required string Elements { get; init; }
     public required string Size { get; init; }
     public required string Bg { get; init; }
     public required string Move { get; init; }
@@ -123,7 +123,6 @@ public sealed class HudEditorText
     public required string AllButton { get; init; }
     public required string Reset { get; init; }
     public required string Side { get; init; }
-    public required string None { get; init; }
     public required string[] Names { get; init; }
     public string[] SizeOptions { get; init; } = ["XS", "S", "M", "L"];
 }
@@ -144,7 +143,7 @@ public static class HudEditor
     public const string WindowReset = "he-reset";
     public const string ElementPrefix = "he-e-";
     public const string GridPanel = "he-grid";
-    private static readonly string[] BgLabels = ["", "20", "35", "50", "65", "80"];
+    private static readonly (int Level, string Label)[] BgOptions = [(7, "0"), (2, "35"), (4, "65"), (0, "90")];
 
     public static HudEditResult Click(string buttonId, HudLayoutSpec spec, HudLayoutPrefs prefs, ref int selected)
     {
@@ -244,7 +243,7 @@ public static class HudEditor
                 case "zs" when option is >= 0 and < HudLayoutSpec.SizeLevels:
                     prefs.SetSize(spec, selected, option);
                     return HudEditResult.Changed;
-                case "bg" when option is >= 0 and < HudLayoutSpec.BgLevels:
+                case "bg" when BgOptions.Any(o => o.Level == option):
                     prefs.SetBg(spec, selected, option);
                     return HudEditResult.Changed;
             }
@@ -260,8 +259,6 @@ public static class HudEditor
         surface.Text(player, window, "he_hint", text.Hint);
         surface.Text(player, window, "he_reset", text.Reset);
         surface.Text(player, window, "he_side", text.Side);
-        surface.Text(player, window, "he_s1", text.Elements);
-        surface.Text(player, window, "he_s2", text.Names[selected]);
         surface.Text(player, window, "zs_n", text.Size);
         surface.Text(player, window, "bg_n", text.Bg);
         surface.Text(player, window, "mv_n", text.Move);
@@ -279,10 +276,10 @@ public static class HudEditor
         }
 
         int bg = prefs.BgOf(selected);
-        for (int i = 0; i < HudLayoutSpec.BgLevels; i++)
+        foreach (var (level, label) in BgOptions)
         {
-            surface.Text(player, window, $"bg_o{i}", i == 0 ? text.None : "%" + BgLabels[i]);
-            surface.Class(player, window, $"sel-bg-{i}", i == bg);
+            surface.Text(player, window, $"bg_o{level}", label);
+            surface.Class(player, window, $"sel-bg-{level}", level == bg);
         }
 
         for (int e = 0; e < spec.Count; e++)

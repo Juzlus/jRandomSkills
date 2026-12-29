@@ -44,7 +44,7 @@ namespace src.player.skills
                     continue;
                 }
 
-                if (nade.CreateTime + 3 > currentTime) return;
+                if (nade.CreateTime + 3 > currentTime) continue;
                 var nadeOrigin = nade.AbsOrigin;
                 float nx = nadeOrigin.X, ny = nadeOrigin.Y, nz = nadeOrigin.Z;
                 int nadeTeam = nade.TeamNum;
@@ -78,7 +78,7 @@ namespace src.player.skills
             position.Z += 60;
             grenade.Teleport(position);
 
-            grenade.EmitSound("IncGrenade.Bounce_M", volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            SkillSounds.Emit(grenade, "IncGrenade.Bounce_M", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
 
             grenade.DetonateTime = Server.CurrentTime + .5f;
             NetStateFast.Changed(grenade, "CBaseGrenade", "m_flDetonateTime");
@@ -170,7 +170,7 @@ namespace src.player.skills
             SkillUtils.UpdateGrenadeCount(player, CsItem.HEGrenade, 1);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float detonationRange = 150, int grenadeLimit = 3, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float detonationRange = 150, int grenadeLimit = 3, float soundVolume = .6f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float DetonationRange { get; set; } = detonationRange;

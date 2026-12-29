@@ -10,9 +10,11 @@ namespace src.player.skills
     public class Voodoo : ISkill
     {
         private const Skills skillName = Skills.Voodoo;
+        private const float hitCardSeconds = 1.5f;
 
         private static readonly ConcurrentDictionary<uint, uint> ownerToVictim = [];
         private static readonly ConcurrentDictionary<uint, byte> reflecting = [];
+        private static readonly Dictionary<uint, int> totals = [];
 
         public static void LoadSkill()
         {
@@ -23,6 +25,7 @@ namespace src.player.skills
         {
             ownerToVictim.Clear();
             reflecting.Clear();
+            totals.Clear();
 
             foreach (var player in PlayerManager.GetTickPlayers())
                 SkillUtils.CloseMenu(player);
@@ -32,6 +35,7 @@ namespace src.player.skills
         {
             ownerToVictim.TryRemove(playerIndex, out _);
             reflecting.TryRemove(playerIndex, out _);
+            totals.Remove(playerIndex);
 
             foreach (var kvp in ownerToVictim)
                 if (kvp.Value == playerIndex)
@@ -43,6 +47,7 @@ namespace src.player.skills
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo == null) return;
             playerInfo.SkillUsed = false;
+            UpdateHud(player);
 
             var playerEvent = PlayerManager.GetPlayerFromEvent(player);
             if (playerEvent == null || !playerEvent.IsValid) return;
@@ -57,11 +62,16 @@ namespace src.player.skills
                 playerEvent.PrintToChat($" {ChatColors.Red}{playerEvent.GetTranslation("selectplayerskill_incorrect_enemy_index")}");
         }
 
+        private static void UpdateHud(CCSPlayerController player) =>
+            SkillUtils.SetSkillHud(player, "voodoo_hud", totals.GetValueOrDefault(player.Key()), (int)MathF.Round(SkillsInfo.GetValue<float>(skillName, "reflectPercent") * 100f));
+
         public static void DisableSkill(CCSPlayerController player)
         {
             if (player == null || !player.IsValid) return;
 
             ownerToVictim.TryRemove(player.Key(), out _);
+            totals.Remove(player.Key());
+            SkillUtils.ResetPrintHTML(player);
             SkillUtils.CloseMenu(player);
         }
 
@@ -84,7 +94,7 @@ namespace src.player.skills
 
         public static void TypeSkill(CCSPlayerController player, string[] commands)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
@@ -145,7 +155,11 @@ namespace src.player.skills
                 int reflected = (int)MathF.Round(SkillUtils.CapToVictimHealth(owner, @event.DmgHealth) * SkillsInfo.GetValue<float>(skillName, "reflectPercent"));
                 if (reflected < 1) return;
 
-                SkillUtils.TakeHealth(victimPawn, reflected, owner, KillfeedIcons.Fist, skillName);
+                if (!SkillUtils.TakeHealth(victimPawn, reflected, owner, KillfeedIcons.Fist, skillName)) return;
+
+                StatusCards.Show(victimIndex, skillName, reflected, hitCardSeconds, "voodoo_hit");
+                totals[owner.Key()] = totals.GetValueOrDefault(owner.Key()) + reflected;
+                UpdateHud(owner);
             }
             finally
             {

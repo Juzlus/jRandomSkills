@@ -36,6 +36,17 @@
 						use_global_default = false
 						global_default_material = ""
 					},
+					{
+						_class = "MaterialGroup"
+						name = "hot"
+						remaps = 
+						[
+							{
+								from = "materials/custom_game/jrandomskills/barrel.vmat"
+								to = "materials/custom_game/jrandomskills/barrel_hot.vmat"
+							},
+						]
+					},
 				]
 			},
 			{
