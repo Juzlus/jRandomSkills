@@ -12,6 +12,7 @@ namespace src.player.skills
     public class HotBomb : ISkill
     {
         private const Skills skillName = Skills.HotBomb;
+        private const float alertSeconds = 4f;
         private const string hurtSound = "Player.DamageBody.Victim";
         private readonly static ConcurrentDictionary<uint, byte> players = [];
 
@@ -41,6 +42,7 @@ namespace src.player.skills
                 bool hasC4 = pawn.WeaponServices.MyWeapons.Any(w => w.Value?.DesignerName == "weapon_c4");
                 if (!hasC4) continue;
 
+                StatusCards.Show(playerEvent.Key(), skillName, damage, cooldown / 64f + .5f);
                 SkillUtils.TakeHealth(pawn, damage, owner, KillfeedIcons.C4, skillName);
                 SkillUtils.EmitSoundToPlayer(playerEvent, hurtSound, SkillsInfo.GetValue<float>(skillName, "soundVolume"));
             }
@@ -71,7 +73,7 @@ namespace src.player.skills
             var player = PlayerManager.GetPlayerEvent(@event.Userid);
             if (player == null || !player.IsValid) return;
 
-            player.PrintToCenterAlert(player.GetTranslation("hotbomb_hint"));
+            StatusCards.Alert(player, skillName, "hotbomb_hint", alertSeconds);
         }
 
         private static void ChangeC4Color(Color color)
@@ -110,7 +112,7 @@ namespace src.player.skills
             {
                 ChangeC4Color(Color.Red);
                 foreach (var enemy in PlayerManager.GetTickPlayers().Where(p => p.IsValid && p.Team == CsTeam.Terrorist && p.PlayerPawn?.Value?.Health > 0))
-                    enemy.PrintToCenterAlert(enemy.GetTranslation("hotbomb_hint"));
+                    StatusCards.Alert(enemy, skillName, "hotbomb_hint", alertSeconds);
             }
 
             players.TryAdd(player.Key(), 0);
@@ -125,7 +127,7 @@ namespace src.player.skills
             {
                 ChangeC4Color(Color.White);
                 foreach (var enemy in PlayerManager.GetTickPlayers().Where(p => p.IsValid && p.Team == CsTeam.Terrorist && p.PlayerPawn?.Value?.Health > 0))
-                    enemy.PrintToCenterAlert(enemy.GetTranslation("hotbomb_disable_info"));
+                    StatusCards.Alert(enemy, skillName, "hotbomb_disable_info", alertSeconds);
             }
         }
 

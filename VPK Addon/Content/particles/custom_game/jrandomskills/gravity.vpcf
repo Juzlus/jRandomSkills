@@ -8,9 +8,6 @@
 	m_Children = 
 	[
 		{
-			m_ChildRef = resource:"particles/custom_game/jrandomskills/gravity_field.vpcf"
-		},
-		{
 			m_ChildRef = resource:"particles/custom_game/jrandomskills/gravity_lift.vpcf"
 		},
 		{
@@ -102,7 +99,7 @@
 			m_vecProjectedMaterials = 
 			[
 				{
-					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_ring.vmat"
+					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_fill.vmat"
 				},
 			]
 			m_bEnableProjectedDepthControls = true

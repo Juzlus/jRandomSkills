@@ -63,7 +63,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    if (skillInfo.Count != 0) SkillSounds.Ready(player, skillName);
+                }
             }
 
             var skillData = SkillData.Skills.FirstOrDefault(s => s.Skill == skillName);
@@ -86,7 +89,7 @@ namespace src.player.skills
 
             if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
             {
-                if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+                if (!player.IsValid || !player.IsAlive()) return;
                 if (skillInfo.CanUse && skillInfo.Count != 0)
                 {
                     skillInfo.CanUse = false;

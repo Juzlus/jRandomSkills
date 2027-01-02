@@ -87,7 +87,7 @@
 			m_vecProjectedMaterials = 
 			[
 				{
-					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_ring.vmat"
+					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_fill.vmat"
 				},
 			]
 			m_bEnableProjectedDepthControls = true

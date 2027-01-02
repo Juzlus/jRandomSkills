@@ -10,22 +10,24 @@ namespace src.utils
         private const float fadeOutSeconds = .6f;
         private const float burstSeconds = 2f;
         private const int strengthControlPoint = 3;
+        private const string soundEvents = "soundevents/soundevents_jrandomskills.vsndevts";
 
         private static readonly string[] particles =
         [
             "airstrike_aim", "airstrike", "magnetic", "gravity", "frozen", "breach", "storm", "firerain", "heal", "heal_chicken", "toxic",
-            "blink", "blink_in", "dash", "phoenix", "second_life", "emp", "shield_break", "soul", "knife_smoke", "rope",
-            "aura_shield", "aura_godmode", "aura_zombie", "aura_jester", "aura_adrenaline", "aura_berserker",
+            "blink", "blink_in", "dash", "dash_ring", "heal_tick", "phoenix", "second_life", "emp", "shield_break", "soul", "knife_smoke", "rope",
+            "aura_shield", "aura_godmode", "aura_zombie", "aura_jester", "aura_adrenaline", "aura_berserker", "aura_punisher", "aura_regeneration", "aura_jetpack", "aura_push", "aura_poison",
+            "deathbomb", "bond",
         ];
 
         private static readonly string[] models =
         [
-            "barricade", "holy_grenade", "baseball", "grapple_hook", "barrel", "bunny_ears", "jester_hat", "turtle_shell", "animset_ct"
+            "barricade", "holy_grenade", "baseball", "grapple_hook", "barrel", "bunny_ears", "jester_hat", "turtle_shell", "astronaut_helmet", "astronaut_helmet_mask", "headlamp", "headlamp_lit", "jetpack", "money", "camera", "headcrab", "animset_ct",
         ];
 
         private static readonly string[] postProcessings =
         [
-            "black-white", "blur", "negative", "spectate-eye"
+            "black-white", "blur", "negative", "spectate-eye",
         ];
 
         private static bool precached;
@@ -40,6 +42,8 @@ namespace src.utils
 
         public static string ModelOr(string name, string stock) => Ready ? Model(name) : stock;
 
+        public static string SoundOr(string name, string stock) => Ready ? $"jrs.{name}" : stock;
+
         public static string PostProcessing(string name) => $"lighting/postprocessing/effects/jrandomskills/{name}.vpost";
 
         public static void Precache(ResourceManifest manifest)
@@ -47,6 +51,7 @@ namespace src.utils
             precached = Enabled;
             if (!precached) return;
 
+            manifest.AddResource(soundEvents);
             foreach (var name in particles)
                 manifest.AddResource(Particle(name));
 
@@ -62,20 +67,21 @@ namespace src.utils
             return Spawn(name, position, EntityManager.SystemOwnerIndex, particle => SetControlPoint(particle, 1, radius, seconds));
         }
 
-        public static void Burst(string name, Vector? position)
+        public static void Burst(string name, Vector? position, string? sound = null)
         {
             if (!Ready || position == null) return;
+            if (sound != null) SkillSounds.EmitAt(position, $"jrs.{sound}", Config.LoadedConfig.TeleportSoundVolume);
             if (Spawn(name, position, EntityManager.SystemOwnerIndex) is { } index)
                 EntityManager.ScheduleAutoDestroy(index, burstSeconds);
         }
 
-        public static void Blink(Vector? from, Vector? to)
+        public static void Blink(Vector? from, Vector? to, string? sound = "blink")
         {
-            Burst("blink", from);
-            Burst("blink_in", to);
+            Burst("blink", from, sound);
+            Burst("blink_in", to, sound);
         }
 
-        public static uint? Attach(string name, CBaseEntity target, uint ownerKey, float radius = 0f, float strength = 1f)
+        public static uint? Attach(string name, CBaseEntity target, uint ownerKey, float radius = 0f, float strength = 1f, string? attachment = null)
         {
             if (!Ready || target.AbsOrigin == null) return null;
 
@@ -83,7 +89,7 @@ namespace src.utils
             {
                 if (radius > 0) SetControlPoint(particle, 1, radius, 0f);
                 else SetControlPoint(particle, strengthControlPoint, strength, 0f);
-            }));
+            }), attachment);
         }
 
         public static void Trail(string name, CBaseEntity target, uint ownerKey)
@@ -92,25 +98,37 @@ namespace src.utils
                 EntityManager.ScheduleAutoDestroy(index, burstSeconds);
         }
 
-        public static uint? Rope(CBaseEntity holder, Vector anchor, uint ownerKey)
+        public static void Area(string name, Vector? position, float radius)
         {
-            return holder.AbsOrigin == null ? null
-                : Follow(holder, Spawn("rope", holder.AbsOrigin, ownerKey, particle => SetControlPoint(particle, 1, anchor.X, anchor.Y, anchor.Z)));
+            if (Ready && position != null && Show(name, position, radius, 0f) is { } index)
+                EntityManager.ScheduleAutoDestroy(index, burstSeconds);
         }
 
-        private static uint? Follow(CBaseEntity target, uint? index)
+        public static uint? Line(string name, CBaseEntity holder, Vector end, uint ownerKey)
         {
-            if (index != null)
-                Find(index.Value)?.AcceptInput("SetParent", target, null, "!activator");
+            return holder.AbsOrigin == null ? null
+                : Follow(holder, Spawn(name, holder.AbsOrigin, ownerKey, particle => SetControlPoint(particle, 1, end.X, end.Y, end.Z)));
+        }
+
+        private static uint? Follow(CBaseEntity target, uint? index, string? attachment = null)
+        {
+            if (index == null || Find(index.Value) is not { } particle) return index;
+
+            particle.AcceptInput("SetParent", target, null, "!activator");
+            if (attachment != null) particle.AcceptInput("SetParentAttachment", target, null, attachment);
             return index;
         }
 
-        public static void SetStrength(uint index, float strength)
+        public static void SetStrength(uint index, float strength) => Change(index, strengthControlPoint, strength, 0f);
+
+        public static void MoveEnd(uint index, float x, float y, float z) => Change(index, 1, x, y, z);
+
+        private static void Change(uint index, int controlPoint, float x, float y, float z = 0f)
         {
             var particle = Find(index);
             if (particle == null) return;
 
-            SetControlPoint(particle, strengthControlPoint, strength, 0f);
+            SetControlPoint(particle, controlPoint, x, y, z);
             NetStateFast.Changed(particle, "CParticleSystem", "m_vServerControlPoints");
         }
 
@@ -157,7 +175,7 @@ namespace src.utils
             return particle.Index;
         }
 
-        public static uint? Volume(string effect, CCSPlayerPawn target, uint ownerIndex, string targetName, float fadeTime = .25f, float minExposure = .5f, float maxExposure = 2f)
+        public static uint? Volume(string effect, CCSPlayerPawn target, uint ownerIndex, string targetName, float fadeTime = .25f, float minExposure = .5f, float maxExposure = 2f, bool exposure = true)
         {
             if (!target.IsValid || target.AbsOrigin == null || EntityManager.OverBudget()) return null;
 
@@ -170,12 +188,15 @@ namespace src.utils
                 keys.SetString("targetname", targetName);
                 keys.SetString("postprocessing", effect);
                 keys.SetBool("master", true);
-                keys.SetBool("enableexposure", true);
                 keys.SetFloat("fadetime", fadeTime);
-                keys.SetFloat("minexposure", minExposure);
-                keys.SetFloat("maxexposure", maxExposure);
-                keys.SetFloat("exposurespeedup", 1f);
-                keys.SetFloat("exposurespeeddown", 1f);
+                keys.SetBool("enableexposure", exposure);
+                if (exposure)
+                {
+                    keys.SetFloat("minexposure", minExposure);
+                    keys.SetFloat("maxexposure", maxExposure);
+                    keys.SetFloat("exposurespeedup", 1f);
+                    keys.SetFloat("exposurespeeddown", 1f);
+                }
                 keys.SetBool("startdisabled", false);
                 keys.SetInt("spawnflags", 4097);
                 keys.SetVector("origin", target.AbsOrigin);

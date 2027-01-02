@@ -4,6 +4,7 @@
 
   "adrenaline": "肾上腺素",
   "adrenaline_desc": "命中敌人会偷取其速度",
+  "adrenaline_enemy_info": "你失去了 {0}% 速度",
   "adrenaline_hud": "速度：+{0}%",
 
   "aimbot": "自动瞄准",
@@ -29,9 +30,6 @@
   "areareaper_desc": "你可以选择一个安放区进行禁用",
   "areareaper_hud": "{0}点已关闭",
   "areareaper_incorrect_site": "未找到此炸弹安放区。",
-  "areareaper_no_site": "未找到任何炸弹安放区。",
-  "areareaper_select_info": "选择你想禁用的炸弹安放区：",
-  "areareaper_site_disabled": "炸弹点 {0} 已被禁用 - 无法在此放置炸弹！",
   "areareaper_used_info": "你的能力已被使用。",
   "areareaper_teammates_info": "{0} 区域已禁止安放炸弹。",
   "areareaper_bombsite_disabled": "该炸弹安放区已被禁用！",
@@ -53,7 +51,6 @@
   "bankrupt_desc": "选择一个玩家让他失去所有钱",
   "bankrupt_enemy_info": "你破产了。",
   "bankrupt_player_info": "玩家“{0}”已破产。",
-  "bankrupt_select_info": "选择玩家破产:",
 
   "baseball": "棒球手",
   "baseball_desc": "你的诱饵弹会在墙壁上快速反弹并在砸到敌人时将其杀死",
@@ -69,14 +66,12 @@
 
   "bounty": "悬赏",
   "bounty_desc": "对一名敌人悬赏，击杀他的人可以获得赏金",
-  "bounty_select_info": "选择一名玩家：",
   "bounty_player_info": "你对 '{0}' 悬赏了 {1}$。",
   "bounty_enemy_info": "有人对你悬赏了 {0}$。",
   "bounty_claimed_info": "你击杀了 '{0}'，获得 {1}$。",
 
   "bowlegs": "罗圈腿",
   "bowlegs_desc": "反转选定敌人的移动方向",
-  "bowlegs_select_info": "选择一名玩家：",
   "bowlegs_player_info": "'{0}' 现在会反方向移动。",
   "bowlegs_enemy_info": "你的操作被反转了，还会踉跄。",
   "bowlegs_disable_info": "你的腿恢复正常了。",
@@ -99,7 +94,6 @@
   "carefulbullets_enemy_info": "从现在起，空枪将带来切实的伤害。",
   "carefulbullets_disable_info": "打空子弹不会再受到伤害。",
   "carefulbullets_player_info": "'{0}' 现在必须更加谨慎。",
-  "carefulbullets_select_info": "空枪会伤害玩家：",
 
   "catapult": "飞起来！",
   "catapult_desc": "你有随机几率将敌人向上弹射",
@@ -122,13 +116,19 @@
 
   "coins": "金币雨",
   "coins_desc": "击杀的敌人会掉落金币",
+  "colorless": "褪色",
+  "colorless_desc": "让选定的敌人只能看到黑白画面",
+  "colorless_disable_info": "颜色恢复了。",
+  "colorless_enemy_info": "你看不到颜色了。",
+  "colorless_player_info": "你夺走了玩家 '{0}' 的颜色。",
 
   "cutter": "剑圣",
   "cutter_desc": "用刀刀人可立即杀死敌人",
 
   "cypher": "相机",
-  "cypher_desc": "点击 [css_useSkill] 创建/切换摄像机",
+  "cypher_desc": "点击 [css_useSkill] 创建/切换摄像机。它看到的敌人会显示在你的雷达上",
   "cypher_nospace": "相机必须与墙壁呈直角放置",
+  "cypher_break_info": "开火会毁掉摄像头",
   "cypher_hud_date": "日期: {0}",
   "cypher_hud_encryption": "加密: 已启用",
   "cypher_hud_rec": "录制",
@@ -145,24 +145,22 @@
   "darkness_enemy_info": "让灯光熄灭。",
   "darkness_disable_info": "灯光恢复了。",
   "darkness_player_info": "黑暗笼罩了玩家 '{0}'。",
-  "darkness_select_info": "选择你想施加黑暗效果的玩家：",
 
   "deactivator": "禁用者",
   "deactivator_desc": "选择一个玩家以禁用其技能",
   "deactivator_enemy_info": "你的技能已被禁用。",
   "deactivator_player_info": "玩家 '{0}' 的技能已被禁用。",
-  "deactivator_select_info": "选择你想禁用其技能的玩家：",
 
   "deaf": "聋子",
   "deaf_desc": "选择一个玩家以静音其所有声音",
   "deaf_enemy_info": "你的耳机已退出游戏。",
   "deaf_disable_info": "你的听力恢复了。",
   "deaf_player_info": "玩家 '{0}' 的声音已被禁用。",
-  "deaf_select_info": "选择你想静音其所有声音的玩家：",
 
   "disarmament": "除你武器！",
   "disarmament_desc": "你有随机几率在击中敌人时使其丢下武器",
   "disarmament_desc2": "你使敌人解除武装的几率是：{0}%",
+  "disarmament_enemy_info": "你的武器掉了",
 
   "distancer": "测距仪",
   "distancer_desc": "你可以看到与最近敌人的距离",
@@ -177,7 +175,6 @@
   "duplicator": "复制者",
   "duplicator_desc": "选择一个玩家以复制其技能",
   "duplicator_player_info": "玩家 '{0}' 的技能已被复制。",
-  "duplicator_select_info": "选择你想复制其技能的玩家：",
 
   "dwarf": "小矮人",
   "dwarf_desc": "回合开始时获得随机角色大小",
@@ -194,15 +191,14 @@
   "enemyspawn": "传送敌人出生点",
   "enemyspawn_desc": "点击 [css_useSkill] 传送到敌人出生点",
 
-  "expensiveammo": "expensiveammo",
-  "expensiveammo_desc": "expensiveammo_desc",
-  "expensiveammo_disable_info": "expensiveammo_disable_info",
-  "expensiveammo_enemy_info": "expensiveammo_enemy_info: {0}",
-  "expensiveammo_player_info": "expensiveammo_player_info: {0}",
-  "expensiveammo_select_info": "expensiveammo_select_info",
+  "expensiveammo": "昂贵弹药",
+  "expensiveammo_desc": "选择一名敌人，他每次开枪都要付钱",
+  "expensiveammo_disable_info": "你的子弹又免费了。",
+  "expensiveammo_enemy_info": "你现在每开一枪都要花费 {0}$。",
+  "expensiveammo_player_info": "玩家 '{0}' 现在每发子弹都要付钱。",
 
-  "explodingbarrel": "explodingbarrel",
-  "explodingbarrel_desc": "explodingbarrel_desc",
+  "explodingbarrel": "爆炸桶",
+  "explodingbarrel_desc": "点击 [css_useSkill] 放置一个被击中就会爆炸的油桶",
 
   "explosiveshot": "爆炸射击",
   "explosiveshot_desc": "射击时有随机几率发射爆炸子弹",
@@ -230,23 +226,22 @@
 
   "frozendecoy": "冰冻诱饵",
   "frozendecoy_desc": "你的诱饵弹会减慢附近所有玩家的速度",
+  "frozendecoy_enemy_info": "你被冻住了",
 
   "gambler": "赌徒",
   "gambler_desc": "从提供的列表中选择一个技能。",
-  "gambler_select_info": "选择你的技能：",
   "gambler_more": "#00FF00|刷新 ${0}",
   "gambler_no_money": "钱不够。",
 
   "ghost": "幽灵",
   "ghost_desc": "你完全隐形,但是只能用刀",
 
-  "giant": "giant",
-  "giant_desc": "giant_desc",
+  "giant": "巨人",
+  "giant_desc": "选择一名敌人并将其变大",
   "giant_desc2": "敌人体型：x{0}",
-  "giant_disable_info": "giant_disable_info",
-  "giant_enemy_info": "giant_enemy_info: {0}x",
-  "giant_player_info": "giant_player_info: {0} {1}",
-  "giant_select_info": "giant_select_info",
+  "giant_disable_info": "你的体型恢复正常了。",
+  "giant_enemy_info": "你被放大到正常体型的 {0} 倍。",
+  "giant_player_info": "你将玩家 '{0}' 放大到正常体型的 {1} 倍。",
 
   "glasscannon": "玻璃大炮",
   "glasscannon_desc": "开局生命值更少，但伤害更高",
@@ -260,7 +255,6 @@
   "glitch_enemy_info": "你的雷达已被禁用。",
   "glitch_disable_info": "你的雷达恢复正常了。",
   "glitch_player_info": "玩家 '{0}' 的雷达已被禁用。",
-  "glitch_select_info": "选择你想禁用其雷达的玩家：",
 
   "glue": "黏性",
   "glue_desc": "你的手雷会粘在墙上",
@@ -304,6 +298,7 @@
   "hotbomb_hint": "小心，炸弹很烫！",
   "hotbomb_disable_info": "炸弹不再烫手了。",
   "hotbomb_hud": "C4携带者：每{0}秒{1}伤害",
+  "hotbomb_enemy_info": "C4正在灼伤你：-{0} 生命",
 
   "hunter": "猎人",
   "hunter_desc": "生命值不高于{0}%的敌人会显示在你的雷达上",
@@ -324,11 +319,10 @@
   "impostor_desc": "回合开始时你获得敌方玩家模型",
 
   "infiniteammo": "无限弹药",
-  "infiniteammo_desc": "你为所有武器获得无限弹药",
+  "infiniteammo_desc": "你的弹药和手雷永远用不完",
 
   "inheritance": "继承",
   "inheritance_desc": "当队友阵亡时，你可以接管他的技能",
-  "inheritance_select_info": "选择要继承的技能：",
   "inheritance_player_info": "你继承了 '{0}' 的技能。",
 
   "jackal": "追踪者",
@@ -339,7 +333,6 @@
   "jammer_enemy_info": "你的准星已被禁用。",
   "jammer_disable_info": "你的准星恢复正常了。",
   "jammer_player_info": "玩家 '{0}' 的准星已被禁用。",
-  "jammer_select_info": "选择你想禁用其准星的玩家：",
 
   "jester": "小丑",
   "jester_desc": "在小丑模式下，你不能造成或受到任何伤害。此模式每隔几秒会变化。",
@@ -352,14 +345,12 @@
   "jumpban_enemy_info": "有人切断了你的腿。",
   "jumpban_disable_info": "你的双腿恢复正常了。",
   "jumpban_player_info": "玩家 '{0}' 现在无法跳跃。",
-  "jumpban_select_info": "选择无法跳跃的玩家：",
 
-  "jumpcurse": "jumpcurse",
-  "jumpcurse_desc": "jumpcurse_desc",
-  "jumpcurse_disable_info": "jumpcurse_disable_info",
-  "jumpcurse_enemy_info": "jumpcurse_enemy_info",
-  "jumpcurse_player_info": "jumpcurse_player_info: {0}",
-  "jumpcurse_select_info": "jumpcurse_select_info",
+  "jumpcurse": "跳跃诅咒",
+  "jumpcurse_desc": "选择一名敌人，他的队友跳跃时他也会跟着跳",
+  "jumpcurse_disable_info": "你可以再次控制自己的跳跃了。",
+  "jumpcurse_enemy_info": "现在只要你的队友跳跃，你也会跟着跳。",
+  "jumpcurse_player_info": "玩家 '{0}' 现在会跟着队友一起跳跃。",
   "jumpingjack": "开合跳",
   "jumpingjack_desc": "跳跃会恢复生命值",
   "jumpingjack_hud": "跳跃 +{0}生命",
@@ -368,13 +359,12 @@
   "killerflash_desc": "任何被你的闪光弹完全致盲的人都会死亡（包括你自己）",
   "killerflash_hud": "致盲{0}秒以上的敌人死亡",
 
-  "knockback": "knockback",
-  "knockback_desc": "knockback_desc",
+  "knockback": "后坐飞行",
+  "knockback_desc": "在空中开枪会把你向后推",
   "lifeswap": "生命交换",
   "lifeswap_desc": "选择一个玩家以交换生命值",
   "lifeswap_enemy_info": "有人借走了你的生命值。",
   "lifeswap_player_info": "你与玩家 '{0}' 交换了生命值。",
-  "lifeswap_select_info": "选择你想与之交换生命值的玩家：",
 
   "lastgasp_hud": "击杀者受到{0}伤害",
 
@@ -395,7 +385,6 @@
   "magnifier_enemy_info": "你的视野已被扭曲！",
   "magnifier_disable_info": "你的视力恢复正常了。",
   "magnifier_player_info": "玩家'{0}'已被强制进入放大模式。",
-  "magnifier_select_info": "选择需要放大的玩家：",
 
   "medic": "医疗兵",
   "medic_desc": "点击 [css_useSkill] 使用治疗装置恢复50点生命值",
@@ -407,7 +396,6 @@
   "moneyswap_desc": "选择一个玩家以交换金钱",
   "moneyswap_enemy_info": "税务局找上你了。",
   "moneyswap_player_info": "你与玩家 '{0}' 交换了金钱。",
-  "moneyswap_select_info": "选择你想与之交换金钱的玩家：",
 
   "deathbomb": "死亡炸弹",
   "deathbomb_desc": "你死亡时会爆炸，杀死附近的玩家",
@@ -415,16 +403,14 @@
 
   "nemesis": "宿敌",
   "nemesis_desc": "被你标记的玩家会受到额外伤害",
-  "nemesis_select_info": "选择一名玩家：",
   "nemesis_player_info": "你标记了 '{0}'。",
   "nemesis_enemy_info": "你被标记为宿敌，现在会受到所有人的额外伤害。",
 
-  "nightmare": "nightmare",
-  "nightmare_desc": "nightmare_desc",
-  "nightmare_disable_info": "nightmare_disable_info",
-  "nightmare_enemy_info": "nightmare_enemy_info",
-  "nightmare_player_info": "nightmare_player_info: {0}",
-  "nightmare_select_info": "nightmare_select_info",
+  "nightmare": "噩梦",
+  "nightmare_desc": "让选定的敌人看到恐怖的幻象",
+  "nightmare_disable_info": "噩梦消散了。",
+  "nightmare_enemy_info": "噩梦遮蔽了你的视野。",
+  "nightmare_player_info": "你对玩家 '{0}' 施加了噩梦。",
 
   "ninja": "忍者",
   "ninja_desc": "站立不动增加33%隐形，蹲下增加33%，持刀增加33%",
@@ -432,11 +418,10 @@
 
   "partner": "搭档",
   "partner_desc": "靠近选定的队友，你们双方都会恢复生命值",
-  "partner_select_info": "选择一名队友：",
   "partner_player_info": "'{0}' 现在是你的搭档。",
   "partner_teammate_info": "'{0}' 选择了你作为搭档。",
   "partner_no_teammates": "没有可选择的队友。",
-  "partner_dead_info": "你的搭档已阵亡",
+  "partner_dead_info": "你的搭档已阵亡，{0}秒后可以选择新搭档",
 
   "nonades": "手雷免疫者",
   "nonades_desc": "手雷对你不造成伤害",
@@ -484,7 +469,6 @@
   "poison_enemy_info": "你被毒害了。",
   "poison_disable_info": "你已免疫毒素。",
   "poison_player_info": "玩家 '{0}' 已被毒害。",
-  "poison_select_info": "选择每隔几秒将受到伤害的玩家：",
   "poison_hud": "中毒 每{0}秒{1}伤害（至{2}生命）",
 
   "primaryban": "手枪局",
@@ -492,13 +476,12 @@
   "primaryban_enemy_info": "你无法再使用步枪。",
   "primaryban_disable_info": "你现在可以再次使用步枪了。",
   "primaryban_player_info": "玩家 '{0}' 无法再使用步枪。",
-  "primaryban_select_info": "选择禁止使用步枪的玩家：",
 
   "prosthesis": "假肢",
   "prosthesis_desc": "手臂和腿部防弹",
 
   "punisher": "惩罚者",
-  "punisher_desc": "你会积攒受到伤害的一部分，并加到下一次命中上",
+  "punisher_desc": "你会积攒受到伤害的一部分，加到下一次命中上，并恢复等量生命",
   "punisher_released_info": "你造成了 {0} 点额外伤害，并回复了同样的生命值。",
   "punisher_hud": "积攒怒气：{0}",
 
@@ -556,10 +539,12 @@
 
   "robinhood": "罗宾汉",
   "robinhood_desc": "对敌人造成伤害会偷取他们的钱",
+  "robinhood_hud": "已偷取：{1}$（{0} 次命中）",
 
   "rubber": "橡胶子弹",
   "rubber_desc": "你的子弹会显著减慢玩家速度",
   "rubber_hud": "命中后减速{1}%，持续{0}秒",
+  "rubber_enemy_info": "你被减速了",
 
   "saper": "工兵",
   "saper_desc": "你可以更快地放置和拆除炸弹",
@@ -577,6 +562,10 @@
 
   "silent": "无声",
   "silent_desc": "你的脚步和跳跃对其他玩家无声",
+  "sizethief": "体型窃贼",
+  "sizethief_desc": "击中敌人会把你的体型转给他：敌人变大，你变小",
+  "sizethief_hud": "体型：{0}%",
+  "sizethief_enemy_info": "你变大了 {0}%",
 
   "smoker": "烟瘾大",
   "smoker_desc": "你的烟雾弹永远用不完",
@@ -608,7 +597,6 @@
   "thief_desc": "你可以从选定玩家那里偷取技能",
   "thief_enemy_info": "你的技能被偷走了。",
   "thief_player_info": "玩家 '{0}' 的技能被偷走了。",
-  "thief_select_info": "选择你想偷取其技能的玩家：",
   "thief_incorrect_skill": "此技能无法选择！",
 
   "thirdeye": "第三只眼",
@@ -626,16 +614,18 @@
 
   "titan": "泰坦",
   "titan_desc": "你会变大，生命值和伤害都会提升",
+  "titan_hud": "体型：{0}% · 生命：{1} · 伤害：+{2}%",
 
   "toxicsmoke": "毒烟",
   "toxicsmoke_desc": "你的烟雾弹会造成伤害",
   "toxicsmoke_hud": "伤害：{0}/秒",
+  "toxicsmoke_enemy_info": "你身处毒烟中：-{0} 生命",
 
-  "tripwire": "tripwire",
-  "tripwire_desc": "tripwire_desc",
-  "tripwire_no_wall_info": "tripwire_no_wall_info",
-  "tripwire_placed_info": "tripwire_placed_info",
-  "tripwire_triggered_info": "tripwire_triggered_info: {0}",
+  "tripwire": "绊线",
+  "tripwire_desc": "点击 [css_useSkill] 在两面墙之间拉一条绊线。触碰它的敌人会减速并显示在你的雷达上",
+  "tripwire_no_wall_info": "两侧没有足够近的墙壁。",
+  "tripwire_placed_info": "绊线已放置。",
+  "tripwire_triggered_info": "'{0}' 触发了你的绊线。",
 
   "truearmor": "真实护甲",
   "truearmor_desc": "你受到的一部分伤害由护甲承担，而不是生命值",
@@ -649,9 +639,10 @@
 
   "voodoo": "巫毒",
   "voodoo_desc": "被你标记的敌人也会受到你所受伤害的一部分",
-  "voodoo_select_info": "选择一名玩家：",
   "voodoo_player_info": "你把 '{0}' 绑到了你的巫毒上。",
   "voodoo_enemy_info": "一名敌人把你变成了巫毒娃娃：他受到伤害时，你也会受到伤害。",
+  "voodoo_hud": "已转移伤害：{0}（{1}%）",
+  "voodoo_hit": "你受到 {0} 点伤害",
 
   "wallhack": "透视",
   "wallhack_desc": "你可以通过墙壁看到敌人",
@@ -676,14 +667,12 @@
   "wildthrow_player_info": "玩家 '{0}' 已经忘记了所有投掷角度，成为了broky",
   "wildthrow_enemy_info": "你投掷手雷时太紧张了。",
   "wildthrow_disable_info": "你关于投掷手雷的记忆恢复正常了。",
-  "wildthrow_select_info": "选择一名玩家：",
 
   "zeus": "宙斯",
   "zeus_desc": "电击枪立即充能",
 
   "your_skill": "你当前的技能",
   "enemy_skill": "敌人的技能",
-  "observer_skill": "玩家的技能",
   "welcome_message": "欢迎 {PLAYER} 来到 {SERVER_NAME}！\n当前 jRandomSkills 版本：{VERSION}（{SKILLS_COUNT} 个技能）。\n\n最初由以下人员创建：\n{AUTHOR1}\n由以下人员修改和改进：\n{AUTHOR2}\n官方Discord：https://discord.gg/9H8EZYBpPF",
   "drawing_skill": "正在抽取技能",
   "disabled_weapon": "你无法使用这把武器",
@@ -693,12 +682,15 @@
   "active_hud_info": "还剩 {0} 毫秒有效",
 
   "skills_menu": "技能列表",
+  "skills_menu_all": "全部",
+  "skills_search": "搜索技能",
+  "skills_search_type": "在聊天中输入…",
+  "skills_search_none": "没有结果",
   "language_name": "中文",
   "language_menu": "语言",
   "language_changed": "语言已更改：{0}",
   "no_player": "未找到匹配的玩家。",
   "duplicate_player": "找到多个同名玩家。",
-  "selectplayerskill_command": "输入 /t",
   "selectplayerskill_incorrect_enemy_index": "未找到可供选择的玩家。",
   "curse_limit_info": "已达到 {0} 的诅咒效果上限",
 
@@ -749,14 +741,13 @@
   "rarity_legendary": "传说",
   "hud_edit_title": "HUD 编辑器",
   "hud_edit_hint": "点击屏幕上的方格，将所选元素移到那里",
-  "hud_edit_elements": "元素",
   "hud_edit_size": "大小",
-  "hud_edit_background": "背景",
+  "hud_edit_background": "不透明度 (%)",
   "hud_edit_position": "位置",
   "hud_edit_default": "默认",
   "hud_edit_center": "居中",
   "hud_edit_all": "全部元素",
-  "hud_edit_apply": "应用此大小和背景",
+  "hud_edit_apply": "应用这些设置",
   "hud_edit_reset": "重置",
   "hud_edit_side": "将窗口移到另一侧",
   "hud_edit_el_skill": "技能面板",
@@ -782,7 +773,6 @@
   "healingchicken_hud": "每只小鸡：{0} 生命/{1}秒",
   "jetkick": "喷射踢",
   "jetkick_desc": "选择一名玩家施加喷射踢",
-  "jetkick_select_info": "选择要施加喷射踢的玩家：",
   "jetkick_player_info": "玩家“{0}”已被施加喷射踢。",
   "jetkick_enemy_info": "每次射击都会把你向后击退",
   "jetkick_disable_info": "你的后坐力已恢复正常。",
@@ -802,7 +792,7 @@
   "teamteleport_hud_info": "已找到：{0}",
   "teleporter_desc2": "被击中后与对方互换位置的几率：{0}%",
   "secondwind": "第二口气",
-  "secondwind_desc": "每回合一次，当一次攻击会使你的生命值降到 {0} 或以下时，立即为你恢复 {1} 点生命，并在 {3} 秒内减少 {2}% 受到的伤害",
+  "secondwind_desc": "每回合一次：生命值降到 {0} 时恢复 {1} 点生命，并在 {3} 秒内少受 {2}% 伤害",
   "secondwind_triggered": "第二口气生效了！",
   "scavenger": "拾荒者",
   "scavenger_desc": "每次击杀恢复 {0} 点生命并获得 {1}$",

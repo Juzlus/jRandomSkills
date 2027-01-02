@@ -68,8 +68,8 @@
 			m_InputValue = 
 			{
 				m_nType = "PF_TYPE_RANDOM_UNIFORM"
-				m_flRandomMin = 0.7
-				m_flRandomMax = 0.95
+				m_flRandomMin = 0.5
+				m_flRandomMax = 0.68
 				m_nRandomMode = "PF_RANDOM_MODE_CONSTANT"
 			}
 			m_nOutputField = 7

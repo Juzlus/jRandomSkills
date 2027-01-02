@@ -12,6 +12,8 @@ namespace src.player.skills
     public class Flashlight : ISkill
     {
         private const Skills skillName = Skills.Flashlight;
+        private const string lamp = "headlamp";
+        private const string litLamp = "headlamp_lit";
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
 
         public class PlayerSkillInfo
@@ -56,7 +58,11 @@ namespace src.player.skills
                 if (!SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
                     continue;
 
-                if (SkillUtils.IsHudFrame()) UpdateHUD(player, skillInfo);
+                if (SkillUtils.IsHudFrame())
+                {
+                    UpdateHUD(player, skillInfo);
+                    WearLamp(player, skillInfo.IsActive);
+                }
 
                 if (!skillInfo.IsActive || skillInfo.LightEntityIndex == 0)
                     continue;
@@ -99,6 +105,8 @@ namespace src.player.skills
 
             RemovePlayerLight(player.Key());
             SkillPlayerInfo.TryRemove(player.Key(), out _);
+            PlayerAura.Set(player, lamp, false);
+            PlayerAura.Set(player, litLamp, false);
             SkillUtils.ResetPrintHTML(player);
         }
 
@@ -149,6 +157,12 @@ namespace src.player.skills
                     lightEntity.Teleport(new Vector(0, 0, -1000));
                 }
             }
+        }
+
+        private static void WearLamp(CCSPlayerController player, bool lit)
+        {
+            PlayerAura.Set(player, lit ? lamp : litLamp, false);
+            PlayerAura.Set(player, lit ? litLamp : lamp, true);
         }
 
         private static void CreatePlayerFlashlight(CCSPlayerController player, PlayerSkillInfo skillInfo)
@@ -386,16 +400,7 @@ namespace src.player.skills
             if (playerSlot < 0 || enemySlot < 0)
                 return (false, false);
 
-            int playerBit = playerSlot % 32;
-            int enemyBit = enemySlot % 32;
-
-            uint playerMask = 1u << playerBit;
-            uint enemyMask = 1u << enemyBit;
-
-            bool playerSeesEnemy = (enemyPawn.EntitySpottedState.SpottedByMask[0] & playerMask) != 0;
-            bool enemySeesPlayer = (playerPawn.EntitySpottedState.SpottedByMask[0] & enemyMask) != 0;
-
-            return (playerSeesEnemy, enemySeesPlayer);
+            return (SkillUtils.IsSpottedBy(enemyPawn, playerSlot), SkillUtils.IsSpottedBy(playerPawn, enemySlot));
         }
 
         private static void RemovePlayerLight(uint playerIndex)
@@ -416,7 +421,10 @@ namespace src.player.skills
             cooldown = Math.Max(time, 0);
 
             if (cooldown == 0 && !skillInfo.CanUse)
+            {
                 skillInfo.CanUse = true;
+                SkillSounds.Ready(player, skillName);
+            }
 
             var playerInfo = PlayerManager.GetPlayer(player);
 
@@ -453,7 +461,7 @@ namespace src.player.skills
             float brightness = 1.5f,
             float range = 1200.0f,
             float blindDuration = 5f,
-            float blindAngle = 10.0f,
+            float blindAngle = 15.0f,
             float blindAlpha = 200
         ) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {

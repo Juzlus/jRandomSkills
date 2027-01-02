@@ -134,8 +134,7 @@ namespace src.player.skills
                 newCameraRaw = CreateCamera(player);
 
             bool defaultCam = newCameraRaw == 0 || pawn.CameraServices.ViewEntity.Raw != originalCameraRaw;
-            pawn.CameraServices.ViewEntity.Raw = defaultCam ? originalCameraRaw : newCameraRaw;
-            NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
+            PlayerCamera.SetView(player.Key(), pawn, defaultCam ? originalCameraRaw : newCameraRaw, !defaultCam);
 
             if (cameras.TryGetValue(player.Key(), out var current))
             {

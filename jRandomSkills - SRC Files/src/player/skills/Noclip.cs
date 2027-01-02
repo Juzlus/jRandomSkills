@@ -70,7 +70,10 @@ namespace src.player.skills
                 flying = Math.Max(flyingTime, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);
@@ -113,6 +116,7 @@ namespace src.player.skills
                     skillInfo.LastPosition = playerPawn.AbsOrigin == null ? null : new Vector(playerPawn.AbsOrigin.X, playerPawn.AbsOrigin.Y, playerPawn.AbsOrigin.Z);
 
                     SetNoclip(player, true);
+                    WorkshopEffects.Burst("blink", skillInfo.LastPosition, "blink");
                     SafeTimer.Kill(skillInfo.Timer);
 
                     skillInfo.Timer = SafeTimer.Add(duration, () =>
@@ -134,10 +138,10 @@ namespace src.player.skills
             if (player == null || !player.IsValid) return;
 
             var playerPawn = player.PlayerPawn.Value;
-            if (playerPawn == null || !playerPawn.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (playerPawn == null || !playerPawn.IsValid || !player.IsAlive()) return;
 
             playerPawn.MoveType = noclip ? MoveType_t.MOVETYPE_NOCLIP : MoveType_t.MOVETYPE_WALK;
-            Schema.SetSchemaValue(playerPawn.Handle, "CBaseEntity", "m_nActualMoveType", (int)playerPawn.MoveType);
+            Schema.GetRef<MoveType_t>(playerPawn.Handle, "CBaseEntity", "m_nActualMoveType") = playerPawn.MoveType;
             NetStateFast.Changed(playerPawn, "CBaseEntity", "m_MoveType");
         }
 
@@ -149,14 +153,16 @@ namespace src.player.skills
             if (!skillInfo.IsFlying) return;
             skillInfo.IsFlying = false;
 
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
             SetNoclip(player, false);
 
             var playerPawn = player.PlayerPawn.Value;
             if (playerPawn == null || !playerPawn.IsValid || skillInfo.IsFlying) return;
 
             Vector? safePoint = GetCorrectPosition(player, skillInfo);
-            playerPawn.Teleport(safePoint ?? skillInfo.LastPosition, null, new Vector(0, 0, 0));
+            var landing = safePoint ?? skillInfo.LastPosition;
+            playerPawn.Teleport(landing, null, new Vector(0, 0, 0));
+            WorkshopEffects.Burst("blink_in", landing, "blink");
         }
 
         private static Vector? GetCorrectPosition(CCSPlayerController player, PlayerSkillInfo skillInfo)
@@ -228,7 +234,7 @@ namespace src.player.skills
             public Timer? Timer { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Epic, float cooldown = 30f, float duration = 2f, float cooldownWhenStuck = 5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Epic, float cooldown = 25f, float duration = 2f, float cooldownWhenStuck = 5f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
             public float CooldownWhenStuck { get; set; } = cooldownWhenStuck;

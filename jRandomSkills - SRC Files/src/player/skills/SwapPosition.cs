@@ -52,7 +52,7 @@ namespace src.player.skills
             SkillPlayerInfo.TryAdd(player.Key(), new ZamianaMiejsc_PlayerInfo
             {
                 SteamID = player.Key(),
-                CanUse = false,
+                CanUse = cooldownBeforeUse <= 0,
                 Cooldown = cooldownBeforeUse <= 0 ? DateTime.MinValue : Event.GetFreezeTimeEnd().AddSeconds(cooldownBeforeUse - SkillsInfo.GetValue<float>(skillName, "cooldown")),
                 LastClick = DateTime.MinValue,
                 FindedEnemy = false,
@@ -77,7 +77,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);
@@ -140,8 +143,8 @@ namespace src.player.skills
             QAngle victimAngles = new(victimPawn.V_angle.X, victimPawn.V_angle.Y, 0);
             Vector victimVelocity = new(victimPawn.AbsVelocity.X, victimPawn.AbsVelocity.Y, victimPawn.AbsVelocity.Z);
 
-            WorkshopEffects.Burst("blink_in", attackerPosition);
-            WorkshopEffects.Burst("blink_in", victimPosition);
+            WorkshopEffects.Burst("blink_in", attackerPosition, "blink");
+            WorkshopEffects.Burst("blink_in", victimPosition, "blink");
             victimPawn.Teleport(attackerPosition, null, attackerVelocity);
             attackerPawn.Teleport(victimPosition, null, victimVelocity);
 
@@ -160,7 +163,7 @@ namespace src.player.skills
             public bool FindedEnemy { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 30f, float cooldownBeforeUse = 10f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 25f, float cooldownBeforeUse = 10f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Cooldown { get; set; } = cooldown;
             public float CooldownBeforeUse { get; set; } = cooldownBeforeUse;

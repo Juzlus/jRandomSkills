@@ -123,6 +123,7 @@ namespace src.player.skills
                         if (damage <= 0) continue;
                     }
 
+                    StatusCards.Show(eventPlayer.Key(), skillName, damage, tick / 64f + .5f);
                     if (SkillUtils.TakeHealth(pawn, damage, thrower, KillfeedIcons.Smokegrenade, skillName))
                         SkillUtils.EmitSoundToPlayer(eventPlayer, "Player.DamageBody.Victim", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
                 }

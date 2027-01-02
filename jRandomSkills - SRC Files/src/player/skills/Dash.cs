@@ -44,34 +44,13 @@ namespace src.player.skills
             SkillUtils.ResetPrintHTML(player);
         }
 
-        private static void UpdateHUD(CCSPlayerController player, PlayerSkillInfo skillInfo)
-        {
-            float cooldown = 0;
-            if (skillInfo != null)
-            {
-                float time = (int)Math.Ceiling((skillInfo.Cooldown.AddSeconds(SkillsInfo.GetValue<float>(skillName, "cooldown")) - DateTime.Now).TotalSeconds);
-                cooldown = Math.Max(time, 0);
-
-                if (cooldown == 0 && skillInfo?.CanUse == false)
-                    skillInfo.CanUse = true;
-            }
-
-            var playerInfo = PlayerManager.GetPlayer(player);
-            if (playerInfo == null) return;
-
-            if (cooldown == 0)
-                playerInfo.PrintHTML = null;
-            else
-                playerInfo.PrintHTML = $"{player.GetTranslation("hud_info", $"<font color='#FF0000'>{cooldown}</font>")}";
-        }
-
         public static void OnTick()
         {
             if (SkillPlayerInfo.IsEmpty) return;
 
             foreach (var player in PlayerManager.GetTickPlayers())
             {
-                if (player == null || !player.IsValid) return;
+                if (player == null || !player.IsValid) continue;
 
                 var eventPlayer = PlayerManager.GetPlayerEvent(player);
                 var playerInfo = PlayerManager.GetPlayer(eventPlayer);
@@ -79,7 +58,7 @@ namespace src.player.skills
                 if (playerInfo?.Skill == skillName)
                     if (SkillPlayerInfo.TryGetValue(eventPlayer!.Key(), out var skillInfo))
                     {
-                        if (SkillUtils.IsHudFrame()) UpdateHUD(player, skillInfo);
+                        if (SkillUtils.IsHudFrame()) skillInfo.UpdateHud(player, skillName);
                         HandleDash(player, skillInfo);
                     }
             }
@@ -146,7 +125,7 @@ namespace src.player.skills
                     eventPlayerPawn.AbsVelocity.Y = newVelocity.Y;
                     eventPlayerPawn.AbsVelocity.Z = newVelocity.Z;
 
-                    eventPlayerPawn.EmitSound("Default.WalkJump", volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                    SkillSounds.Emit(eventPlayerPawn, WorkshopEffects.SoundOr("dash", "Default.WalkJump"), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
                     WorkshopEffects.Trail("dash", eventPlayerPawn, eventPlayer!.Key());
                 }
             }
@@ -159,17 +138,15 @@ namespace src.player.skills
                 skillInfo.JumpReleasedTicks = 0;
         }
 
-        public class PlayerSkillInfo
+        public class PlayerSkillInfo : SkillCooldown
         {
             public string? Username { get; set; }
-            public bool CanUse { get; set; }
-            public DateTime Cooldown { get; set; }
             public int Jumps { get; set; }
             public bool WasOnGround { get; set; }
             public int JumpReleasedTicks { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float jumpVelocity = 150f, float pushVelocity = 600f, bool anyDirection = true, float cooldown = 2f, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float jumpVelocity = 150f, float pushVelocity = 600f, bool anyDirection = true, float cooldown = 2f, float soundVolume = .6f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float JumpVelocity { get; set; } = jumpVelocity;

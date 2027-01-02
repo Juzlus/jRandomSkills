@@ -96,6 +96,12 @@ def ring(s):
     return np.maximum(line(r - EDGE, .010, .010), .55 * glow(r - EDGE, .035)) * (r < 1)
 
 
+def fill(s):
+    x, y, r, a = grid(s)
+    body = (.30 + .20 * step(r, .15, EDGE)) * (1 - step(r, EDGE - .012, EDGE))
+    return np.maximum(body, np.maximum(line(r - EDGE, .012, .008), .55 * glow(r - EDGE, .03)) * (r < 1))
+
+
 def swirl(s):
     x, y, r, a = grid(s)
     n = noise(s, 9, 4)
@@ -161,7 +167,7 @@ def hexes(s):
     keep = (cr < EDGE - .055)
     border = step(d, .40, .44) * (1 - step(d, .455, .475))
     plate = (d < .42) * (.05 + .30 * (seed > .72)) * step(cr, .15, .85)
-    cells = keep * np.maximum(border * (.12 + .75 * step(cr, .25, .85)), plate)
+    cells = keep * np.maximum.reduce([np.full_like(r, .2), border * (.12 + .75 * step(cr, .25, .85)), plate])
     rim = np.maximum(line(r - EDGE, .013, .008), .5 * glow(r - EDGE, .03) * (r < 1))
     return np.clip(np.maximum(cells, rim), 0, 1)
 
@@ -524,14 +530,49 @@ def bolt(s):
     return out * (1 - step(np.maximum(np.abs(x), np.abs(y)), .85, .98))
 
 
+def bubble(s):
+    x, y, r, a = grid(s)
+    rim = np.maximum(line(r - .80, .045, .05), .45 * glow(r - .80, .10)) * (r < .97)
+    shine = np.exp(-(((x + .34) / .20) ** 2 + ((y - .36) / .15) ** 2) * 1.4)
+    return np.maximum(np.maximum(rim, shine), (.16 + .22 * step(r, .2, .8)) * (r < .80))
+
+
+# one sheet for the money: note on top, page edges in the middle, paper band at the bottom
+def bill(s):
+    paper, ink = (196, 214, 172), (36, 82, 50)
+    img = Image.new('RGB', (s, s), paper)
+    d = ImageDraw.Draw(img)
+    h = int(s * .47)
+    font = lambda px: ImageFont.truetype('georgiab.ttf', int(px))
+    for k, (gap, wide) in enumerate(((.018, .012), (.042, .005))):
+        d.rectangle([s * gap, s * gap, s - s * gap, h - s * gap], outline=ink, width=max(1, int(s * wide)))
+    for k in range(14):
+        d.arc([s * (.30 - k * .012), h * (.5 - .34 - k * .012), s * (.70 + k * .012), h * (.5 + .34 + k * .012)], 0, 360, fill=(150, 182, 134), width=1)
+    d.ellipse([s * .37, h * .13, s * .63, h * .87], fill=(222, 232, 200), outline=ink, width=int(s * .008))
+    d.text((s * .5, h * .5), '$', font=font(h * .66), fill=ink, anchor='mm')
+    for x, y in ((.12, .24), (.88, .24), (.12, .76), (.88, .76)):
+        d.text((s * x, h * y), '100', font=font(h * .20), fill=ink, anchor='mm')
+    for x in (.235, .765):
+        d.text((s * x, h * .5), '$', font=font(h * .26), fill=(84, 128, 88), anchor='mm')
+    rgb = np.asarray(img) / 255.0
+    rgb[:h] *= (.93 + .10 * noise(s, 40, 3))[:h, :, None]
+    x, y, r, a = grid(s)
+    pages = np.repeat(RNG.random((s, 1)), s, 1) * .75 + noise(s, 24, 4) * .25
+    edges = np.array([.80, .84, .70]) * (.52 + .52 * pages)[..., None]
+    band = np.array([.90, .72, .30]) * (.92 + .10 * noise(s, 30, 3))[..., None]
+    rgb[h:int(s * .8)] = edges[h:int(s * .8)]
+    rgb[int(s * .8):] = band[int(s * .8):]
+    return np.clip(rgb, 0, 1), np.ones((s, s))
+
+
 TEXTURES = {
-    'zone': (zone, 512), 'reticle': (reticle, 512), 'cross': (cross, 512), 'ring': (ring, 512), 'swirl': (swirl, 512),
+    'zone': (zone, 512), 'reticle': (reticle, 512), 'cross': (cross, 512), 'ring': (ring, 512), 'fill': (fill, 512), 'swirl': (swirl, 512),
     'hole': (hole, 512), 'frost': (frost, 512), 'hexes': (hexes, 1024), 'arcs': (arcs, 512), 'scorch': (scorch, 512),
     'chevron': (chevron, 128), 'dot': (dot, 64), 'flake': (flake, 128),
     'puff': (puff, 256), 'trail': (trail, 256), 'wall': (wall, 256), 'ice': (ice, 256),
     'rope': (rope, 256), 'rope_n': (rope_n, 256), 'ball': (ball, 512), 'ball_n': (ball_n, 512), 'barrel': (barrel, 1024), 'barrel_n': (barrel_n, 512),
-    'steel': (steel, 256), 'fur': (fur, 256),
-    'shell': (shell, 512), 'shard': (shard, 64), 'plus': (plus, 128), 'skull': (skull, 128), 'scrap': (scrap, 32), 'flame': (flame, 256), 'fly': (fly, 32), 'wisp': (wisp, 256), 'phoenix': (phoenix, 512), 'heart': (heart, 256), 'bolt': (bolt, 256),
+    'bill': (bill, 256), 'steel': (steel, 256), 'fur': (fur, 256),
+    'shell': (shell, 512), 'shard': (shard, 64), 'plus': (plus, 128), 'skull': (skull, 128), 'scrap': (scrap, 32), 'flame': (flame, 256), 'fly': (fly, 32), 'wisp': (wisp, 256), 'phoenix': (phoenix, 512), 'heart': (heart, 256), 'bolt': (bolt, 256), 'bubble': (bubble, 128),
 }
 
 

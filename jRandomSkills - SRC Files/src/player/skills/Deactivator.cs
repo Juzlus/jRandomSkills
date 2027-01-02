@@ -56,7 +56,7 @@ namespace src.player.skills
 
             var playerPawn = player.PlayerPawn.Value;
             if (playerPawn?.CBodyComponent == null) return;
-            if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (!player.IsValid || !player.IsAlive()) return;
 
             var playerEvent = PlayerManager.GetPlayerFromEvent(player);
             if (playerEvent == null || !playerEvent.IsValid) return;

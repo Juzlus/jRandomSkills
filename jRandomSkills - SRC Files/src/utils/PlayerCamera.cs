@@ -5,6 +5,44 @@ namespace src.utils
 {
     public static class PlayerCamera
     {
+        private static readonly Dictionary<uint, uint> views = [];
+        private static readonly HashSet<uint> remoteViewers = [];
+
+        public static IReadOnlyDictionary<uint, uint> Views => views;
+
+        public static HashSet<uint> RemoteViewers => remoteViewers;
+
+        public static bool Any => views.Count > 0;
+
+        public static void Clear()
+        {
+            views.Clear();
+            remoteViewers.Clear();
+        }
+
+        public static void Forget(uint playerKey)
+        {
+            views.Remove(playerKey);
+            remoteViewers.Remove(playerKey);
+        }
+
+        public static void SetView(uint playerKey, CCSPlayerPawn pawn, uint view, bool custom, bool remote = true)
+        {
+            if (pawn.CameraServices == null) return;
+
+            pawn.CameraServices.ViewEntity.Raw = view;
+            NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
+
+            if (!custom)
+            {
+                Forget(playerKey);
+                return;
+            }
+
+            views[playerKey] = view;
+            if (remote) remoteViewers.Add(playerKey);
+        }
+
         public static CCSCustomPlayerCamera? Create(uint ownerKey, CCSPlayerPawn viewer, CustomCameraMode_t mode, Vector? position = null, QAngle? angles = null)
         {
             var camera = EntityManager.CreateTrackedPlayerCamera(ownerKey);

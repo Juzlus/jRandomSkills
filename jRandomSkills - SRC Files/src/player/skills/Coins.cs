@@ -23,7 +23,9 @@ namespace src.player.skills
             public CsTeam Team;
         }
 
+        private const int soundGap = 32;
         private static readonly List<Coin> coins = [];
+        private static readonly Dictionary<uint, int> lastSounds = [];
         private static readonly object setLock = new();
 
         public static void LoadSkill()
@@ -36,6 +38,7 @@ namespace src.player.skills
         {
             lock (setLock)
                 coins.Clear();
+            lastSounds.Clear();
         }
 
         public static void PlayerDeath(EventPlayerDeath @event)
@@ -86,7 +89,7 @@ namespace src.player.skills
 
                 using (var keys = new CEntityKeyValues())
                 {
-                    keys.SetString("model", coinModel);
+                    keys.SetString("model", WorkshopEffects.ModelOr("money", coinModel));
                     keys.SetVector("origin", origin);
                     prop.DispatchSpawn(keys);
                 }
@@ -169,11 +172,16 @@ namespace src.player.skills
             money.Account = Math.Min(money.Account + value, Math.Max(maxMoney, money.Account));
             NetStateFast.Changed(collector, "CCSPlayerController", "m_pInGameMoneyServices");
 
-            SkillUtils.EmitSoundToPlayer(collector, pickupSound, SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            int tick = SkillUtils.Tick;
+            if (!lastSounds.TryGetValue(collector.Key(), out int last) || tick < last || tick - last >= soundGap)
+            {
+                lastSounds[collector.Key()] = tick;
+                SkillUtils.EmitSoundToPlayer(collector, pickupSound, SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            }
             collector.PrintToCenter($"+${value}");
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float multiplier = 1f, int coinValue = 100, int maxCoins = 10, float launchSpeed = 220f, float pickupRadius = 56f, float lifetime = 30f, float soundVolume = .7f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float multiplier = 1f, int coinValue = 100, int maxCoins = 10, float launchSpeed = 220f, float pickupRadius = 56f, float lifetime = 30f, float soundVolume = .15f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Multiplier { get; set; } = multiplier;
             public int CoinValue { get; set; } = coinValue;

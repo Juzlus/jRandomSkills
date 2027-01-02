@@ -1,5 +1,6 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Events;
 using CounterStrikeSharp.API.Modules.Memory;
@@ -94,6 +95,8 @@ namespace src.player
             Instance.RegisterListener<OnCustomHudClicked>(PanoramaHud.OnClicked);
 
             Instance.HookUserMessage(208, PlayerMakeSound);
+            Instance.AddCommandListener("say", SearchFromChat);
+            Instance.AddCommandListener("say_team", SearchFromTeamChat);
             Instance.HookUserMessage(207, GetPrintToCenterHtml);
 
             Instance.RegisterListener<OnEntityTakeDamagePre>(OnEntityTakeDamagePre);
@@ -106,6 +109,7 @@ namespace src.player
             VirtualFunctions.CBaseTrigger_StartTouchFunc.Hook(OnTriggerEnter, HookMode.Post);
             VirtualFunctions.CBaseTrigger_EndTouchFunc.Hook(OnTriggerExit, HookMode.Pre);
             VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc.Hook(OnWeaponCanAcquire, HookMode.Pre);
+            VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc.Hook(OnWeaponCanAcquirePost, HookMode.Post);
 
             // Disabled after CS2 updates started crashing Linux servers on player join.
             // The hooked native signature is only used to block weapon drops for Iana clones.
@@ -123,7 +127,10 @@ namespace src.player
             TryUnhook(() => VirtualFunctions.CBaseTrigger_StartTouchFunc.Unhook(OnTriggerEnter, HookMode.Post));
             TryUnhook(() => VirtualFunctions.CBaseTrigger_EndTouchFunc.Unhook(OnTriggerExit, HookMode.Pre));
             TryUnhook(() => VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc.Unhook(OnWeaponCanAcquire, HookMode.Pre));
+            TryUnhook(() => VirtualFunctions.CCSPlayer_ItemServices_CanAcquireFunc.Unhook(OnWeaponCanAcquirePost, HookMode.Post));
             TryUnhook(() => Instance.UnhookUserMessage(208, PlayerMakeSound));
+            TryUnhook(() => Instance.RemoveCommandListener("say", SearchFromChat, HookMode.Pre));
+            TryUnhook(() => Instance.RemoveCommandListener("say_team", SearchFromTeamChat, HookMode.Pre));
             TryUnhook(() => Instance.RemoveListener<CheckTransmit>(CheckTransmit));
             TryUnhook(NoRecoil.RestoreSpread);
             TryUnhook(PanoramaHud.Unload);
@@ -182,7 +189,7 @@ namespace src.player
                 var curser = PlayerManager.GetController(curserKey);
                 if (curser == null) continue;
 
-                if (PlayerManager.GetPlayerByKey(curserKey)?.Skill is not Skills curserSkill || curserSkill == Skills.None)
+                if (PlayerManager.GetPlayerByKey(curserKey)?.Skill is not Skills curserSkill || !SkillUtils.IsCurseSkill(curserSkill))
                     continue;
 
                 try
@@ -210,6 +217,12 @@ namespace src.player
 
         private static void DispatchOnTakeDamage(CBaseEntity damagedEntity, CTakeDamageInfo damageInfo, object[] args, bool post = false)
         {
+            if (!post && Jester.IsHarmlessHit(damagedEntity, damageInfo))
+            {
+                damageInfo.Damage = 0;
+                return;
+            }
+
             Span<bool> seen = stackalloc bool[SkillSlots];
             List<Skills>? deferred = null;
 
@@ -278,10 +291,20 @@ namespace src.player
             }
         }
 
+        private static HookResult SearchFromChat(CCSPlayerController? player, CommandInfo command)
+        {
+            string text = command.GetArg(1);
+            if (player == null || !player.IsValid || text.Length == 0 || text[0] is '!' or '/') return HookResult.Continue;
+            return PanoramaHud.TryTypeSearch(player, text) ? HookResult.Handled : HookResult.Continue;
+        }
+
+        private static HookResult SearchFromTeamChat(CCSPlayerController? player, CommandInfo command) => SearchFromChat(player, command);
+
         private static HookResult PlayerMakeSound(UserMessage um)
         {
             lock (setLock)
             {
+                SkillSounds.ApplyVolume(um);
                 DispatchToActiveSkills("PlayerMakeSound", um);
                 return HookResult.Continue;
             }
@@ -775,12 +798,17 @@ namespace src.player
                 SkillUtils.ForgetHealthBeforeHit(leavingKey);
                 SkillUtils.ForgetFollowedProp(leavingKey);
                 SkillUtils.ForgetGrenadeThrow(leavingKey);
+                SkillUtils.ForgetSkillGrenade(leavingKey);
+                SkillSounds.ForgetBlocked(leavingKey);
                 SkillUtils.InvalidateHiddenCache(leavingKey);
                 playersSkills.TryRemove(leavingKey, out _);
 
                 PlayerManager.UnregisterPlayer(player.Key());
                 EntityManager.DestroyPlayerEntities(player.Key());
                 SkillUtils.ClearHudSuppression(player.Key());
+                PlayerCamera.Forget(player.Key());
+                StatusCards.Forget(player.Key());
+                ObserverSync.Forget(player.Key());
 
                 return HookResult.Continue;
             }
@@ -803,12 +831,22 @@ namespace src.player
                 }
 
                 skillPlayer.IsDrawing = false;
-                if (Instance?.GameRules != null &&
-                    Instance?.GameRules.WarmupPeriod == false &&
-                    skillPlayer.Skill == Skills.None &&
-                    skillPlayer.SpecialSkill == Skills.None)
-                    SetRandomSkill(player);
+                uint key = player.Key();
+                Server.NextFrame(() => GiveSpawnSkill(key));
                 return HookResult.Continue;
+            }
+        }
+
+        private static void GiveSpawnSkill(uint key)
+        {
+            lock (setLock)
+            {
+                var player = PlayerManager.GetController(key);
+                if (player == null || !player.IsValid || !player.IsAlive() || setSkillTimer != null) return;
+
+                var skillPlayer = PlayerManager.GetPlayer(player);
+                if (Instance?.GameRules?.WarmupPeriod == false && skillPlayer is { Skill: Skills.None, SpecialSkill: Skills.None })
+                    SetRandomSkill(player);
             }
         }
 
@@ -820,6 +858,8 @@ namespace src.player
             if (pawn == null || !pawn.IsValid) return;
 
             SkillUtils.ClearHudSuppression(player.Key());
+            PlayerCamera.Forget(player.Key());
+            ObserverSync.Forget(player.Key());
 
             pawn.HideHUD = (uint)(pawn.HideHUD & ~(1 << 8));
             SkillUtils.ForceStateChanged(pawn, "CBasePlayerPawn", "m_iHideHUD");
@@ -891,6 +931,7 @@ namespace src.player
                 DispatchToActiveSkills("PlayerDeath", @event);
 
                 var victim = PlayerManager.GetPlayerEvent(@event.Userid);
+                if (victim != null && victim.IsValid) StatusCards.Forget(victim.Key());
                 if (victim == null) return HookResult.Continue;
 
                 var playerInfo = PlayerManager.GetPlayer(victim);
@@ -951,7 +992,7 @@ namespace src.player
         private static void CheckUseSkillCore(CCSPlayerController player, PlayerButtons pressed, PlayerButtons released)
         {
             if (!TryGetSkillButton(out var skillButton) || (pressed & skillButton) == 0) return;
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             lock (setLock)
             {

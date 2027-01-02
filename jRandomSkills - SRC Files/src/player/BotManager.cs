@@ -44,7 +44,7 @@ namespace src.utils
         private static void OnBotUseSkillTimer()
         {
             var activeBots = Utilities.GetPlayers()
-                .Where(p => p != null && p.IsValid && p.IsBot && !p.IsHLTV && p.LifeState == (byte)LifeState_t.LIFE_ALIVE && p.Team != CsTeam.Spectator)
+                .Where(p => p != null && p.IsValid && p.IsBot && !p.IsHLTV && p.IsAlive() && p.Team != CsTeam.Spectator)
                 .ToList();
 
             if (activeBots.Count == 0) return;

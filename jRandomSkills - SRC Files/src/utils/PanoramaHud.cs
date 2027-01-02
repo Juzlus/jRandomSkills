@@ -17,9 +17,13 @@ namespace src.utils
         private const string IconId = "js-si";
         private const string MenuIconId = "js-mi";
         private const string OffClass = "js-off";
-        private const int SegmentSlots = 4;
-        private const int OneLineChars = 30;
+        private const int SegmentSlots = 6;
+        private const int OneLineChars = 40;
+        private const int LongTextChars = 130;
+        private const long StatusCard = 1L << 62;
         private const int CurseSlots = 5;
+        private const int CurseFadeTicks = 30;
+        private const int CurseEntering = -1;
         private const int BanSlots = 3;
         private const int LookTicks = 64;
         private const int MenuSlots = 10;
@@ -35,7 +39,7 @@ namespace src.utils
         private static readonly string[] FootIds = [.. MenuKeys.Select((_, i) => "js-mf" + i)];
         private static HashSet<string>? offByDefault;
         private static HashSet<string> OffByDefault => offByDefault ??=
-            [SkillId, MenuId, WheelId, ReportId, EditId, .. DescIds, .. StatusIds, .. CurseIds, .. BanIds, .. MenuRowIds, .. FootIds, .. ReportBlockIds, .. ReportRowIds.SelectMany(rows => rows), .. ReportMoreIds, .. SkillHudIds];
+            [SkillId, MenuId, WheelId, ReportId, EditId, ListId, .. DescIds, .. StatusIds, .. CurseIds, .. BanIds, .. MenuRowIds, .. FootIds, .. ReportBlockIds, .. ReportRowIds.SelectMany(rows => rows), .. ReportMoreIds, .. SkillHudIds];
         private static readonly HashSet<string> FontNames = ["stratum", "light", "cond", "boldcond", "mono", "noto", "serif", "notomono"];
         private static readonly Dictionary<string, string> plainCache = [];
         private static readonly Dictionary<string, string> colorCache = [];
@@ -64,9 +68,13 @@ namespace src.utils
             public int LastSkillTick = int.MinValue;
             public int LookTick = int.MinValue;
             public bool SkillShown;
+            public (string? Header, string? Center, string? Extra, string? Description, bool IsDescription, bool Drawing, Skills Icon)? SkillInputs;
             public int CooldownEndTick;
             public int CooldownTotalTicks;
             public readonly long[] CurseKeys = new long[CurseSlots];
+            public readonly int[] CurseEnds = new int[CurseSlots];
+            public readonly int[] CurseVersions = new int[CurseSlots];
+            public uint CurseOwner;
             public bool MenuShown;
             public int LastMenuTick;
             public int OtherHtmlUntil;
@@ -78,13 +86,20 @@ namespace src.utils
             public bool EditorLeft;
             public int Selected;
             public int Token;
+            public ListMenu? List;
+            public int ListGroup;
+            public int ListPage;
+            public string ListQuery = "";
+            public bool ListTyping;
         }
 
         private static CCSCustomHudLayout? layout;
         private static readonly Dictionary<int, View> views = [];
 
+        private static readonly Dictionary<Skills, string> killNames = Enum.GetValues<Skills>().ToDictionary(s => s, s => Regex.Replace(s.ToString(), "(?<=[a-z0-9])(?=[A-Z])", " "));
+
         public static string? KillIcon(Skills skill) =>
-            skill != Skills.None && Enabled && Config.LoadedConfig.PanoramaHud!.KillIcons ? $"../../custom_game/jrandomskills/sk_{skill.ToString().ToLowerInvariant()}" : null;
+            skill != Skills.None && Enabled && Config.LoadedConfig.PanoramaHud!.KillIcons ? killNames[skill] : null;
 
         public static bool Enabled => Config.LoadedConfig.PanoramaHud?.Enabled == true;
 
@@ -98,6 +113,8 @@ namespace src.utils
 
             return ensure;
         }
+
+        private static readonly (string X, string Y)[] OffsetClasses = [.. Enumerable.Range(-100, 201).Select(i => ($"xOffset-{i}", $"yOffset-{i}"))];
 
         private static int GetOffset(bool isYOffset, int? value = null)
         {
@@ -132,9 +149,10 @@ namespace src.utils
             view.Groups.Clear();
             view.LookTick = int.MinValue;
             view.SkillShown = false;
+            view.SkillInputs = null;
             view.CooldownEndTick = 0;
             view.CooldownTotalTicks = 0;
-            Array.Clear(view.CurseKeys);
+            ClearCurses(view);
             view.MenuShown = false;
             view.Wheel = null;
             view.ReportShown = false;
@@ -322,13 +340,23 @@ namespace src.utils
             }
         }
 
+        private static int LengthOf(List<(string Text, string Color)> segments)
+        {
+            int length = 0;
+            foreach (var (text, _) in segments) length += text.Length;
+            return length;
+        }
+
         private static bool IsAlive(CCSPlayerController player) =>
             player.PawnIsAlive && player.PlayerPawn.Value?.LifeState == (byte)LifeState_t.LIFE_ALIVE;
 
         private static CCSPlayerController? Observed(CCSPlayerController player)
         {
-            if (IsAlive(player)) return PlayerManager.GetPlayerEvent(player) ?? player;
+            return IsAlive(player) ? PlayerManager.GetPlayerEvent(player) ?? player : Watched(player);
+        }
 
+        private static CCSPlayerController? Watched(CCSPlayerController player)
+        {
             var target = player.Pawn.Value?.ObserverServices?.ObserverTarget?.Value;
             if (target == null || !target.IsValid) return null;
 
@@ -387,13 +415,33 @@ namespace src.utils
         public static void ShowSkill(CCSPlayerController player, jSkill_PlayerInfo? skillPlayer, string? header, string? center, string? extra, bool isDescription, string? description)
         {
             var view = GetView(player);
-            if (view.Editing || (view.Wheel != null && IsAlive(player))) return;
+            bool alive = IsAlive(player);
+            if (view.Editing || (view.Wheel != null && alive)) return;
 
             int tick = SkillUtils.Tick;
-            bool alive = IsAlive(player);
             bool drawing = skillPlayer?.IsDrawing == true && player.PawnIsAlive;
-            string info = alive && !drawing ? "" : Plain(header);
-            var owner = alive ? skillPlayer : PlayerManager.GetPlayer(Observed(player));
+            var owner = alive ? skillPlayer : PlayerManager.GetPlayer(Watched(player));
+            var icon = drawing || owner == null || Illiterate.CheckIlliterateSkill(player) ? Skills.None : owner.Skill;
+
+            var inputs = (header, center, extra, description, isDescription, drawing, icon);
+            if (view.SkillInputs != inputs)
+            {
+                view.SkillInputs = inputs;
+                DrawSkill(player, view, header, center, extra, isDescription, description, drawing, icon);
+            }
+
+            UpdateBans(player, view, owner);
+            ApplyCooldown(player, view, isDescription ? null : extra, owner, tick);
+            if (!view.MenuShown)
+                SetClass(player, view, SkillId, OffClass, false);
+
+            view.SkillShown = true;
+            view.LastSkillTick = tick;
+        }
+
+        private static void DrawSkill(CCSPlayerController player, View view, string? header, string? center, string? extra, bool isDescription, string? description, bool drawing, Skills icon)
+        {
+            string info = drawing ? Plain(header) : "";
             var desc = Segments(isDescription ? extra : description);
             var status = isDescription ? NoSegments : Segments(extra);
             string color = drawing ? "" : ColorClass(center);
@@ -404,17 +452,11 @@ namespace src.utils
             RenderSegments(player, view, StatusIds, status);
             SetClass(player, view, SkillId, "no-info", info == "");
             SetClass(player, view, SkillId, "no-desc", desc.Count == 0);
+            SetClass(player, view, SkillId, "is-long", LengthOf(desc) > LongTextChars);
             SetClass(player, view, SkillId, "no-status", status.Count == 0);
             SwapClass(player, view, SkillId, "color", color);
             SwapClass(player, view, IconId, "color", color);
-            SetIcon(player, view, IconId, drawing || owner == null || Illiterate.CheckIlliterateSkill(player) ? Skills.None : owner.Skill);
-            UpdateBans(player, view, owner);
-            ApplyCooldown(player, view, isDescription ? null : extra, owner, tick);
-            if (!view.MenuShown)
-                SetClass(player, view, SkillId, OffClass, false);
-
-            view.SkillShown = true;
-            view.LastSkillTick = tick;
+            SetIcon(player, view, IconId, icon);
         }
 
         private static void ApplyCooldown(CCSPlayerController player, View view, string? extra, jSkill_PlayerInfo? owner, int tick)
@@ -474,42 +516,112 @@ namespace src.utils
             return text == key || text.Contains('{') ? "" : Plain(text);
         }
 
-        private static void UpdateCurses(CCSPlayerController player, View view)
+        private static void ClearCurses(View view)
+        {
+            Array.Clear(view.CurseKeys);
+            Array.Clear(view.CurseEnds);
+            view.CurseOwner = 0;
+        }
+
+        private static void UpdateCurses(CCSPlayerController player, View view, int tick)
         {
             uint shown = Observed(player)?.Key() ?? 0;
-            var cursers = shown == 0 ? [] : SkillUtils.GetCursersOf(shown);
+            bool animate = view.CurseOwner == shown;
+            view.CurseOwner = shown;
 
-            int slot = 0;
-            foreach (uint curserKey in cursers)
+            Span<long> active = stackalloc long[CurseSlots];
+            int count = 0;
+            foreach (uint curserKey in shown == 0 ? [] : SkillUtils.GetCursersOf(shown))
             {
-                if (slot >= CurseSlots) break;
+                if (count == CurseSlots) break;
+                if (PlayerManager.GetPlayerByKey(curserKey) is { } curser && SkillUtils.IsCurseSkill(curser.Skill))
+                    active[count++] = ((long)curserKey << 16) | (uint)curser.Skill;
+            }
 
-                var curser = PlayerManager.GetPlayerByKey(curserKey);
-                if (curser == null || !SkillUtils.IsCurseSkill(curser.Skill)) continue;
+            var statuses = shown == 0 ? [] : StatusCards.Of(shown);
+            foreach (var card in statuses)
+                if (count < CurseSlots && !HasSkill(active[..count], card.Skill)) active[count++] = StatusCard | (uint)card.Skill;
+            active = active[..count];
 
-                string id = CurseIds[slot];
-                long key = ((long)curserKey << 16) | (uint)curser.Skill;
-                if (view.CurseKeys[slot] != key)
+            for (int slot = 0; slot < CurseSlots; slot++)
+            {
+                long key = view.CurseKeys[slot];
+                if (key == 0) continue;
+
+                if (active.Contains(key))
                 {
-                    view.CurseKeys[slot] = key;
-                    string info = EnemyInfo(player, curser.Skill, curser);
-                    SetVar(player, view, id, "name", Plain(player.GetSkillName(curser.Skill)));
-                    SetVar(player, view, id, "info", info);
-                    SetClass(player, view, id, "no-info", info == "");
-                    string color = SkillColor(curser.Skill);
-                    SwapClass(player, view, id, "color", color);
-                    SwapClass(player, view, CurseIconIds[slot], "color", color);
-                    SetIcon(player, view, CurseIconIds[slot], curser.Skill);
+                    var card = FindCard(statuses, (Skills)(key & 0xFFFF));
+                    int version = card?.Version ?? -1;
+                    if (version != view.CurseVersions[slot])
+                    {
+                        view.CurseVersions[slot] = version;
+                        SetVar(player, view, CurseIds[slot], "info", CurseInfo(player, key, card));
+                    }
+                    if (view.CurseEnds[slot] == CurseEntering) SetClass(player, view, CurseIds[slot], "is-new", true);
+                    SetClass(player, view, CurseIds[slot], "is-out", false);
+                    view.CurseEnds[slot] = 0;
                 }
-                SetClass(player, view, id, OffClass, false);
-                slot++;
+                else if (animate && view.CurseEnds[slot] == 0)
+                {
+                    view.CurseEnds[slot] = tick + CurseFadeTicks;
+                    SetClass(player, view, CurseIds[slot], "is-out", true);
+                }
+                else if (!animate || tick >= view.CurseEnds[slot])
+                {
+                    view.CurseKeys[slot] = 0;
+                    view.CurseEnds[slot] = 0;
+                    SetClass(player, view, CurseIds[slot], OffClass, true);
+                    SetClass(player, view, CurseIds[slot], "is-new", false);
+                }
             }
 
-            for (; slot < CurseSlots; slot++)
+            foreach (long key in active)
             {
-                view.CurseKeys[slot] = 0;
-                SetClass(player, view, CurseIds[slot], OffClass, true);
+                int slot = Array.IndexOf(view.CurseKeys, 0L);
+                if (slot < 0 || view.CurseKeys.Contains(key)) continue;
+
+                view.CurseKeys[slot] = key;
+                view.CurseEnds[slot] = animate ? CurseEntering : 0;
+                var skill = (Skills)(key & 0xFFFF);
+                var card = FindCard(statuses, skill);
+                view.CurseVersions[slot] = card?.Version ?? -1;
+                DrawCurse(player, view, slot, skill, CurseInfo(player, key, card));
+                SetClass(player, view, CurseIds[slot], "is-new", false);
+                SetClass(player, view, CurseIds[slot], "is-out", false);
+                SetClass(player, view, CurseIds[slot], OffClass, false);
             }
+        }
+
+        private static StatusCards.Card? FindCard(List<StatusCards.Card> cards, Skills skill)
+        {
+            foreach (var card in cards)
+                if (card.Skill == skill) return card;
+            return null;
+        }
+
+        private static bool HasSkill(ReadOnlySpan<long> keys, Skills skill)
+        {
+            foreach (long key in keys)
+                if ((key & 0xFFFF) == (long)skill) return true;
+            return false;
+        }
+
+        private static string CurseInfo(CCSPlayerController player, long key, StatusCards.Card? card) =>
+            card != null ? CardInfo(player, card) : EnemyInfo(player, (Skills)(key & 0xFFFF), PlayerManager.GetPlayerByKey((uint)(key >> 16)));
+
+        private static string CardInfo(CCSPlayerController player, StatusCards.Card card) =>
+            Plain(card.Value == null ? player.GetTranslationWithoutIlliterate(card.TextKey) : player.GetTranslationWithoutIlliterate(card.TextKey, card.Value));
+
+        private static void DrawCurse(CCSPlayerController player, View view, int slot, Skills skill, string info)
+        {
+            string id = CurseIds[slot];
+            string color = SkillColor(skill);
+            SetVar(player, view, id, "name", Plain(player.GetSkillName(skill)));
+            SetVar(player, view, id, "info", info);
+            SetClass(player, view, id, "no-info", info == "");
+            SwapClass(player, view, id, "color", color);
+            SwapClass(player, view, CurseIconIds[slot], "color", color);
+            SetIcon(player, view, CurseIconIds[slot], skill);
         }
 
         public static void OnTick()
@@ -521,9 +633,9 @@ namespace src.utils
             if (tick % 4 != 0) return;
             bool slow = tick % 8 == 0;
 
-            string specYClass = $"yOffset-{GetOffset(true, Config.LoadedConfig.PanoramaHud?.ySpecOffset)}";
-            string yClass = $"yOffset-{GetOffset(true)}";
-            string xClass = $"xOffset-{GetOffset(false)}";
+            string specYClass = OffsetClasses[GetOffset(true, Config.LoadedConfig.PanoramaHud?.ySpecOffset) + 100].Y;
+            string yClass = OffsetClasses[GetOffset(true) + 100].Y;
+            string xClass = OffsetClasses[GetOffset(false) + 100].X;
 
             foreach (var player in PlayerManager.GetTickPlayers())
             {
@@ -564,7 +676,7 @@ namespace src.utils
                     SetClass(player, view, SkillId, OffClass, true);
                 }
 
-                if (slow) UpdateCurses(player, view);
+                if (slow) UpdateCurses(player, view, tick);
 
                 if (view.CooldownEndTick == 0) continue;
 
@@ -586,7 +698,7 @@ namespace src.utils
                 bool initial = name == OffClass && OffByDefault.Contains(panel);
                 if (on != initial) layout.SetHasClassForPlayer(player, panel, name, initial);
             }
-            if (view.Editing) layout.SetInputCaptureEnabled(player, false);
+            if (view.Editing || view.List != null) layout.SetInputCaptureEnabled(player, false);
         }
 
         public static void OnRoundStart()

@@ -16,9 +16,12 @@ namespace src.player.skills
         private static float accelerate = 5.5f;
         private static float friction = 5.2f;
         private static float stopSpeed = 80f;
+        private static float airAccelerate = 12f;
+        private static float airWishSpeed = 30f;
 
         private static readonly ConcurrentDictionary<uint, uint> ownerToTarget = [];
         private static readonly ConcurrentDictionary<uint, byte> targets = [];
+        private static readonly Dictionary<uint, (int Tick, float X, float Y, float Limit)> expected = [];
 
         public static void LoadSkill()
         {
@@ -30,9 +33,12 @@ namespace src.player.skills
             accelerate = SkillUtils.CvarValue("sv_accelerate", 5.5f);
             friction = SkillUtils.CvarValue("sv_friction", 5.2f);
             stopSpeed = SkillUtils.CvarValue("sv_stopspeed", 80f);
+            airAccelerate = SkillUtils.CvarValue("sv_airaccelerate", 12f);
+            airWishSpeed = SkillUtils.CvarValue("sv_air_max_wishspeed", 30f);
 
             ownerToTarget.Clear();
             targets.Clear();
+            expected.Clear();
 
             foreach (var player in PlayerManager.GetTickPlayers())
                 SkillUtils.CloseMenu(player);
@@ -104,7 +110,7 @@ namespace src.player.skills
 
         public static void TypeSkill(CCSPlayerController player, string[] commands)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
@@ -158,10 +164,18 @@ namespace src.player.skills
                 var pawn = target.PlayerPawn?.Value;
                 if (pawn == null || !pawn.IsValid || pawn.LifeState != (byte)LifeState_t.LIFE_ALIVE) continue;
                 if (pawn.MoveType != MoveType_t.MOVETYPE_WALK) continue;
-                if (!((PlayerFlags)pawn.Flags).HasFlag(PlayerFlags.FL_ONGROUND)) continue;
-
                 var velocity = pawn.AbsVelocity;
                 if (velocity == null) continue;
+
+                bool onGround = ((PlayerFlags)pawn.Flags).HasFlag(PlayerFlags.FL_ONGROUND);
+                float vx = velocity.X, vy = velocity.Y;
+
+                if (!onGround && expected.TryGetValue(targetKey, out var last) && last.Tick == SkillUtils.Tick - 1
+                    && IsInputError(vx - last.X, vy - last.Y, last.Limit))
+                {
+                    velocity.X = vx = last.X;
+                    velocity.Y = vy = last.Y;
+                }
 
                 var buttons = (PlayerManager.GetPlayerFromEvent(target) ?? target).Buttons;
                 float forward = (buttons.HasFlag(PlayerButtons.Forward) ? 1f : 0f) - (buttons.HasFlag(PlayerButtons.Back) ? 1f : 0f);
@@ -180,7 +194,18 @@ namespace src.player.skills
                 else if (buttons.HasFlag(PlayerButtons.Speed)) speed *= WalkSpeedScale;
 
                 float forwardX = wishX / length, forwardY = wishY / length;
-                float vx = velocity.X, vy = velocity.Y;
+
+                if (!onGround)
+                {
+                    float airPush = airAccelerate * speed * TickInterval * (pawn.MovementServices?.As<CCSPlayer_MovementServices>().SurfaceFriction ?? 1f);
+                    float along = vx * forwardX + vy * forwardY;
+                    float shift = AirShift(along, airPush, airWishSpeed);
+                    float result = shift + Math.Clamp(airWishSpeed - along - shift, 0f, airPush);
+                    velocity.X = vx + forwardX * shift;
+                    velocity.Y = vy + forwardY * shift;
+                    expected[targetKey] = (SkillUtils.Tick, vx + forwardX * result, vy + forwardY * result, airAccelerate * MaxSpeed(pawn) * TickInterval * 2f + 1f);
+                    continue;
+                }
 
                 float current = MathF.Sqrt(vx * vx + vy * vy);
                 if (current > .1f)
@@ -212,8 +237,17 @@ namespace src.player.skills
                 float set = u / (1f - frictionDrop) >= stopSpeed ? u / (1f - frictionDrop) : u + stopSpeed * frictionDrop;
                 velocity.X = ux / u * set;
                 velocity.Y = uy / u * set;
+                expected[targetKey] = (SkillUtils.Tick, vx, vy, (push + set - u) * 2f + 1f);
             }
         }
+
+        public static float AirShift(float along, float push, float maxWishSpeed)
+        {
+            float wanted = along - Math.Clamp(maxWishSpeed + along, 0f, push);
+            return (wanted <= maxWishSpeed ? wanted - push : wanted) - along;
+        }
+
+        public static bool IsInputError(float x, float y, float limit) => x * x + y * y <= limit * limit;
 
         private static float MaxSpeed(CCSPlayerPawn pawn)
         {

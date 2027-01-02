@@ -98,14 +98,8 @@ namespace src.player.skills
             if (newCameraRaw == 0)
                 return;
 
-            if (forceToDefault)
-                pawn!.CameraServices!.ViewEntity.Raw = orginalCameraRaw;
-            else
-                pawn!.CameraServices!.ViewEntity.Raw =
-                                pawn.CameraServices!.ViewEntity!.Raw == orginalCameraRaw
-                                ? newCameraRaw
-                                : orginalCameraRaw;
-            NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
+            bool custom = !forceToDefault && pawn!.CameraServices!.ViewEntity.Raw == orginalCameraRaw;
+            PlayerCamera.SetView(player.Key(), pawn!, custom ? newCameraRaw : orginalCameraRaw, custom, remote: false);
         }
 
         private static uint CreateCamera(CCSPlayerController player)

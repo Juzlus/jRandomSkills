@@ -107,7 +107,10 @@ namespace src.player
                 PanoramaHud.HideReports();
                 SkillDamage.Clear();
                 SkillUtils.ClearKillCredits();
+                SkillUtils.ClearSkillGrenades();
+                StatusCards.Clear();
                 SkillUtils.ClearCurses();
+                CurseSounds.Clear();
                 SafeTimer.Add(.1f, () => DisableAll(), CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
 
                 foreach (var player in Utilities.GetPlayers().Where(p => p != null && p.IsValid && !p.IsHLTV && InPlayingTeam(p)))
@@ -175,7 +178,7 @@ namespace src.player
 
                 foreach (var player in ValidPlayers())
                 {
-                    if (player.IsBot || PlayerManager.GetPlayer(player)?.IsDrawing != true) continue;
+                    if (player.IsBot || !player.IsAlive() || PlayerManager.GetPlayer(player)?.IsDrawing != true) continue;
 
                     var pick = gameMode switch
                     {
@@ -292,6 +295,7 @@ namespace src.player
 
                 Fortnite.skillInThisRound = false;
                 SkillUtils.ClearHiddenCache();
+                PlayerCamera.Clear();
                 EntityManager.DestroyAllTracked();
                 PlayerAura.Clear();
 
@@ -374,6 +378,9 @@ namespace src.player
                 nextRoundPicks.Clear();
 
                 SkillUtils.ClearAllHudSuppression();
+                PlayerCamera.Clear();
+                ObserverSync.Clear();
+                SkillUtils.ForgetFaded();
 
                 playersCustomFOV.Clear();
                 playersSkills.Clear();
@@ -729,7 +736,7 @@ namespace src.player
 
                 var assignmentCounts = AssignmentCounts();
                 PickContext? pickContext = null;
-                int assigned = 0, noSkillPlayer = 0, noPawn = 0;
+                int assigned = 0, noSkillPlayer = 0, notAlive = 0;
 
                 foreach (var player in validPlayers)
                 {
@@ -746,10 +753,10 @@ namespace src.player
 
                     skillPlayer.IsDrawing = false;
                     skillPlayer.HudOnDeathBlocked = null;
-                    if (player.PlayerPawn.Value == null || !player.PlayerPawn.IsValid)
+                    if (!player.IsAlive())
                     {
                         skillPlayer.Skill = Skills.None;
-                        noPawn++;
+                        notAlive++;
                         continue;
                     }
 
@@ -864,7 +871,7 @@ namespace src.player
 
                 if (assigned == 0 && validPlayers.Count > 0)
                 {
-                    string counts = $"valid={validPlayers.Count}, noSkillPlayer={noSkillPlayer}, noPawn={noPawn}, connected={CountConnectedPlayers()}";
+                    string counts = $"valid={validPlayers.Count}, noSkillPlayer={noSkillPlayer}, notAlive={notAlive}, connected={CountConnectedPlayers()}";
                     if (setSkillRetries < MaxSetSkillRetries)
                     {
                         setSkillRetries++;
@@ -909,7 +916,7 @@ namespace src.player
                 if (skillPlayer == null) return;
 
                 skillPlayer.IsDrawing = false;
-                if (player.PlayerPawn.Value == null || !player.PlayerPawn.IsValid)
+                if (!player.IsAlive())
                 {
                     skillPlayer.Skill = Skills.None;
                     return;
@@ -953,6 +960,7 @@ namespace src.player
 
                 SafeTimer.Add(.2f, () =>
                 {
+                    if (PlayerManager.GetPlayer(player)?.Skill != randomSkill.Skill) return;
                     if (SkillsInfo.GetValue<bool>(randomSkill.Skill, "disableOnFreezeTime") && SkillUtils.IsFreezeTime())
                         SafeTimer.Add(SecondsUntilLive(), () =>
                         {

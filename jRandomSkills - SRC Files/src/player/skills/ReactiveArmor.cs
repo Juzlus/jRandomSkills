@@ -46,13 +46,20 @@ namespace src.player.skills
 
             if (PlayerManager.GetPlayer(victimEvent)?.Skill != skillName) return false;
 
-            if (!SkillPlayerInfo.TryGetValue(victimEvent.Key(), out var skillInfo) || !skillInfo.CanUse) return false;
+            if (!TryAbsorb(victimEvent)) return false;
+
+            SkillUtils.RestoreHealth(victimEvent);
+            return true;
+        }
+
+        public static bool TryAbsorb(CCSPlayerController victim)
+        {
+            if (!SkillPlayerInfo.TryGetValue(victim.Key(), out var skillInfo) || !skillInfo.CanUse) return false;
 
             skillInfo.CanUse = false;
             skillInfo.Cooldown = DateTime.Now;
-            SkillUtils.RestoreHealth(victimEvent);
-            PlayerAura.Set(victimEvent, aura, false);
-            WorkshopEffects.Burst("shield_break", victimEvent.PlayerPawn.Value?.AbsOrigin);
+            PlayerAura.Set(victim, aura, false);
+            WorkshopEffects.Burst("shield_break", victim.PlayerPawn.Value?.AbsOrigin);
             return true;
         }
 
@@ -82,7 +89,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
 
                 PlayerAura.Set(player, aura, skillInfo!.CanUse);
             }

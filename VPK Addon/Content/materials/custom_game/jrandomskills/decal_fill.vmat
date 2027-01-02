@@ -7,7 +7,7 @@ Layer0
 	g_flCutoffAngle "62.0"
 	g_flCutoffAngleSoftness "0.4"
 	TextureColor "[1.000000 1.000000 1.000000 0.000000]"
-	TextureTranslucency "materials/custom_game/jrandomskills/fx_ring_mask.png"
+	TextureTranslucency "materials/custom_game/jrandomskills/fx_fill_mask.png"
 	TextureRoughness "[0.900000 0.900000 0.900000 0.000000]"
 	g_bFogEnabled "1"
 }

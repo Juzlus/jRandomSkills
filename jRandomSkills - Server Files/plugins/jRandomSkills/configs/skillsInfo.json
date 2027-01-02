@@ -246,8 +246,8 @@
     "Rarity": "Uncommon"
   },
   {
-    "TorseReflectionChance": 0.85,
-    "LegReflectionChance": 0.65,
+    "TorseReflectionChance": 0.92,
+    "LegReflectionChance": 0.75,
     "VelocityModifier": 0.85,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
@@ -394,7 +394,7 @@
     "Rarity": "Common"
   },
   {
-    "ChainPercent": 0.25,
+    "ChainPercent": 0.4,
     "ChainRange": 400.0,
     "FriendlyFire": false,
     "NeedsTeammates": false,
@@ -425,7 +425,7 @@
     "Rarity": "Uncommon"
   },
   {
-    "Health": 50,
+    "Health": 30,
     "SpeedModifier": 1.1,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
@@ -462,7 +462,7 @@
     "LaunchSpeed": 220.0,
     "PickupRadius": 56.0,
     "Lifetime": 30.0,
-    "SoundVolume": 0.7,
+    "SoundVolume": 0.15,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
     "DisableOnPistolRound": false,
@@ -475,6 +475,22 @@
     "MaxPerServer": -1,
     "MinPlayer": 0,
     "Rarity": "Common"
+  },
+  {
+    "PostProcessing": "lighting/postprocessing/effects/pet_bw.vpost",
+    "FadeTime": 0.5,
+    "NeedsTeammates": false,
+    "DisableOnFreezeTime": false,
+    "DisableOnPistolRound": false,
+    "OnlyTeam": 0,
+    "Active": true,
+    "Name": "Colorless",
+    "HudDuration": null,
+    "DescriptionHudDuration": null,
+    "RequiredPermission": "",
+    "MaxPerServer": -1,
+    "MinPlayer": 0,
+    "Rarity": "Uncommon"
   },
   {
     "FriendlyFire": true,
@@ -492,8 +508,12 @@
     "Rarity": "Common"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 15.0,
+    "RadarDuration": 2.0,
+    "HudDisableOnScoreboard": false,
+    "HudDisableInBuyMenu": false,
+    "HudDisableOthers": true,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": true,
     "DisableOnPistolRound": false,
@@ -526,7 +546,7 @@
     "Rarity": "Rare"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "JumpVelocity": 150.0,
     "PushVelocity": 600.0,
     "AnyDirection": true,
@@ -573,8 +593,8 @@
     "Rarity": "Rare"
   },
   {
-    "SoundVolume": 1.0,
-    "ExplosionRadius": 500.0,
+    "SoundVolume": 0.7,
+    "ExplosionRadius": 400.0,
     "ExplosionDamage": 999,
     "DmgReductionForTeamates": 0.5,
     "FriendlyFire": true,
@@ -665,7 +685,7 @@
     "RequiredPermission": "",
     "MaxPerServer": -1,
     "MinPlayer": 0,
-    "Rarity": "Common"
+    "Rarity": "Uncommon"
   },
   {
     "MinScale": 0.65,
@@ -854,7 +874,7 @@
     "Range": 1200.0,
     "BlindDuration": 5.0,
     "BlindAlpha": 200.0,
-    "BlindAngle": 10.0,
+    "BlindAngle": 15.0,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": true,
     "DisableOnPistolRound": false,
@@ -869,7 +889,7 @@
     "Rarity": "Epic"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 3.0,
     "BarricadeHealth": 80,
     "PropModel": "models/props/de_aztec/hr_aztec/aztec_scaffolding/aztec_scaffold_wall_support_128.vmdl",
@@ -1055,7 +1075,7 @@
     "Rarity": "Epic"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 10.0,
     "MaxDistance": 1500.0,
     "MinDistance": 150.0,
@@ -1233,7 +1253,7 @@
     "Rarity": "Epic"
   },
   {
-    "LowHpPercent": 0.3,
+    "LowHpPercent": 0.5,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
     "DisableOnPistolRound": false,
@@ -1248,9 +1268,12 @@
     "Rarity": "Uncommon"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 30.0,
     "Duration": 10.0,
+    "HudDisableOnScoreboard": false,
+    "HudDisableInBuyMenu": false,
+    "HudDisableOthers": true,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": true,
     "DisableOnPistolRound": false,
@@ -1279,7 +1302,7 @@
     "Rarity": "Common"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 30.0,
     "DurationRun": 5.0,
     "DurationCrouch": 12.0,
@@ -1625,7 +1648,7 @@
     "Rarity": "Common"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "DetonationRange": 150.0,
     "GrenadeLimit": 3,
     "NeedsTeammates": false,
@@ -1672,7 +1695,6 @@
     "Rarity": "Rare"
   },
   {
-    "SoundVolume": 0.5,
     "PostProcessing": "lighting/postprocessing/effects/death_cam_phase1_low_violence.vpost",
     "FadeTime": 0.25,
     "MinExposure": 0.5,
@@ -1736,7 +1758,7 @@
     "Rarity": "Epic"
   },
   {
-    "Cooldown": 30.0,
+    "Cooldown": 25.0,
     "CooldownWhenStuck": 5.0,
     "Duration": 2.0,
     "NeedsTeammates": false,
@@ -1801,6 +1823,7 @@
     "MinHeal": 1,
     "MaxHeal": 5,
     "TickCooldown": 64,
+    "RepickTime": 5.0,
     "NeedsTeammates": true,
     "DisableOnFreezeTime": false,
     "DisableOnPistolRound": false,
@@ -1815,7 +1838,7 @@
     "Rarity": "Uncommon"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "ExtraJumpsMin": 2,
     "ExtraJumpsMax": 5,
     "NeedsTeammates": false,
@@ -1834,6 +1857,7 @@
   {
     "ChanceFrom": 0.15,
     "ChanceTo": 0.35,
+    "ChanceLoss": 0.5,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
     "DisableOnPistolRound": false,
@@ -1945,7 +1969,7 @@
     "Rarity": "Common"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "MaxDefusingRange": 100.0,
     "DefusingTime": 10.0,
     "NeedsTeammates": false,
@@ -2124,7 +2148,7 @@
     "Rarity": "Common"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 15.0,
     "YourTeamDamage": 10,
     "EnemyTeamDamage": 20,
@@ -2204,7 +2228,7 @@
     "Rarity": "Uncommon"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Bounces": 3,
     "SegmentDistance": 1200.0,
     "DamageMultiplier": 0.5,
@@ -2372,6 +2396,24 @@
     "Rarity": "Common"
   },
   {
+    "StealPerHit": 0.05,
+    "MaxSizeLoss": 0.3,
+    "MaxSizeGain": 0.5,
+    "Cooldown": 1.5,
+    "NeedsTeammates": false,
+    "DisableOnFreezeTime": false,
+    "DisableOnPistolRound": false,
+    "OnlyTeam": 0,
+    "Active": true,
+    "Name": "SizeThief",
+    "HudDuration": null,
+    "DescriptionHudDuration": null,
+    "RequiredPermission": "",
+    "MaxPerServer": -1,
+    "MinPlayer": 0,
+    "Rarity": "Common"
+  },
+  {
     "GrenadeLimit": 2,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
@@ -2439,7 +2481,7 @@
     "Rarity": "Rare"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.7,
     "Cooldown": 2,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
@@ -2471,7 +2513,7 @@
     "Rarity": "Rare"
   },
   {
-    "Cooldown": 30.0,
+    "Cooldown": 25.0,
     "CooldownBeforeUse": 10.0,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": true,
@@ -2487,7 +2529,7 @@
     "Rarity": "Rare"
   },
   {
-    "SoundVolume": 1.0,
+    "SoundVolume": 0.6,
     "Cooldown": 30.0,
     "NeedsTeammates": false,
     "DisableOnFreezeTime": false,
@@ -2598,10 +2640,10 @@
     "Rarity": "Common"
   },
   {
-    "Radius": 130.0,
-    "Damage": 25,
+    "Radius": 180.0,
+    "Damage": 35,
     "GrenadeLimit": 3,
-    "SoundVolume": 0.8,
+    "SoundVolume": 0.7,
     "LightningHeight": 40.0,
     "LightningPitch": 90.0,
     "NeedsTeammates": false,
@@ -2658,6 +2700,7 @@
   {
     "SoundVolume": 0.5,
     "RadarDuration": 5.0,
+    "SlowSeconds": 1.0,
     "TriggerRadius": 24.0,
     "WireHeight": 30.0,
     "WireWidth": 0.7,

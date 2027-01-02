@@ -172,7 +172,7 @@ namespace src.player.skills
             var player = PlayerManager.GetController(playerSkill.PlayerIndex);
             if (player == null || !player.IsValid) return;
 
-            player.EmitSound("SolidMetal.BulletImpact", volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            SkillSounds.Emit(player, "SolidMetal.BulletImpact", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
 
             CDynamicProp? cloneProp = null;
             if (playerSkill.CloneProp != null)
@@ -205,6 +205,7 @@ namespace src.player.skills
             BlockWeapon(player, false);
             playerSkill.NextUse = SkillUtils.Tick + SkillsInfo.GetValue<float>(skillName, "Cooldown") * 64;
             playerSkill.UseTime = 0;
+            playerSkill.Recharging = true;
         }
 
         public static void OnTick()
@@ -285,7 +286,7 @@ namespace src.player.skills
                 cloneTimer = SafeTimer.Add(2f, () =>
                 {
                     var target = PlayerManager.GetController(playerIndex);
-                    if (target == null || !target.IsValid || target.LifeState != (byte)LifeState_t.LIFE_ALIVE)
+                    if (target == null || !target.IsValid || !target.IsAlive())
                     {
                         SafeTimer.Kill(cloneTimer);
                         return;
@@ -499,6 +500,12 @@ namespace src.player.skills
             float time1 = (playerSkill.NextUse - SkillUtils.Tick) / 64;
             cooldown = (int)Math.Ceiling(Math.Max(time1, 0));
 
+            if (cooldown == 0 && playerSkill.Recharging)
+            {
+                playerSkill.Recharging = false;
+                SkillSounds.Ready(player, skillName);
+            }
+
             float duration = 0;
             float time2 = SkillsInfo.GetValue<float>(skillName, "Duration") - (SkillUtils.Tick - playerSkill.UseTime) / 64;
             duration = (int)Math.Ceiling(Math.Max(time2, 0));
@@ -585,13 +592,14 @@ namespace src.player.skills
             public required uint PlayerIndex { get; set; }
             public uint? CloneProp { get; set; }
             public float NextUse { get; set; }
+            public bool Recharging { get; set; }
             public float UseTime { get; set; }
             public int InfoTime { get; set; }
             public int LastHit { get; set; }
             public List<ulong> Weapons { get; set; } = [];
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 30, float duration = 10, float soundVolume = 1f, bool hudDisableOnScoreboard = false, bool hudDisableInBuyMenu = false, bool hudDisableOthers = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Rare, float cooldown = 30, float duration = 10, float soundVolume = .6f, bool hudDisableOnScoreboard = false, bool hudDisableInBuyMenu = false, bool hudDisableOthers = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;

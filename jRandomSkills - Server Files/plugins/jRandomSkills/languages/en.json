@@ -4,6 +4,7 @@
 
   "adrenaline": "Adrenaline",
   "adrenaline_desc": "Hitting enemies steals their speed",
+  "adrenaline_enemy_info": "You lost {0}% speed",
   "adrenaline_hud": "Speed: +{0}%",
 
   "aimbot": "Aimbot",
@@ -29,9 +30,6 @@
   "areareaper_desc": "You can choose a bomb site to deactivate",
   "areareaper_hud": "Site {0} closed",
   "areareaper_incorrect_site": "No such bomb site found.",
-  "areareaper_no_site": "No bomb sites found.",
-  "areareaper_select_info": "Select site to deactivate:",
-  "areareaper_site_disabled": "Bomb site {0} has been deactivated - no bombs can be planted there!",
   "areareaper_used_info": "Your skill has already been used.",
   "areareaper_teammates_info": "Bombsite {0} has been blocked for planting.",
   "areareaper_bombsite_disabled": "This bombsite has been disabled!",
@@ -59,7 +57,6 @@
   "moneyswap_desc": "Choose a player to swap money with",
   "moneyswap_enemy_info": "The tax office got you.",
   "moneyswap_player_info": "You swapped money with player '{0}'.",
-  "moneyswap_select_info": "Swap money with player:",
 
   "baseball": "Baseball Player",
   "baseball_desc": "Your decoy bounces off walls and instantly kills an enemy on impact",
@@ -80,14 +77,12 @@
 
   "bounty": "Bounty",
   "bounty_desc": "Put a price on an enemy's head; whoever kills them takes the money",
-  "bounty_select_info": "Choose a player:",
   "bounty_player_info": "You put a {1}$ bounty on '{0}'.",
   "bounty_enemy_info": "A {0}$ bounty was placed on your head.",
   "bounty_claimed_info": "You killed '{0}' and claimed {1}$.",
 
   "bowlegs": "Bowlegs",
   "bowlegs_desc": "Reverses a chosen enemy's movement keys",
-  "bowlegs_select_info": "Choose a player:",
   "bowlegs_player_info": "'{0}' now moves the opposite way.",
   "bowlegs_enemy_info": "Your controls are reversed and you stumble.",
   "bowlegs_disable_info": "Your legs are back to normal.",
@@ -110,7 +105,6 @@
   "carefulbullets_enemy_info": "From now on, inaccuracy will literally hurt.",
   "carefulbullets_disable_info": "Missing shots no longer hurts you.",
   "carefulbullets_player_info": "'{0}' must now be more careful.",
-  "carefulbullets_select_info": "Inaccuracy hurts the player:",
 
   "catapult": "Catapult",
   "catapult_desc": "You have a random chance to launch an enemy upwards",
@@ -130,13 +124,19 @@
 
   "coins": "Coins",
   "coins_desc": "Enemies you kill drop coins worth their kill reward",
+  "colorless": "Colorless",
+  "colorless_desc": "A chosen enemy sees the game in black and white",
+  "colorless_disable_info": "Your colors are back.",
+  "colorless_enemy_info": "You can no longer see colors.",
+  "colorless_player_info": "You took the colors away from player '{0}'.",
 
   "cutter": "Cutter",
   "cutter_desc": "Instant kill with a knife",
 
   "cypher": "Cypher",
-  "cypher_desc": "Click [css_useSkill] to create/switch to a camera",
+  "cypher_desc": "Click [css_useSkill] to create/switch to a camera. Enemies it sees appear on your radar",
   "cypher_nospace": "The camera must be positioned at right angles to the wall",
+  "cypher_break_info": "Shooting breaks the camera",
   "cypher_hud_date": "DAT: {0}",
   "cypher_hud_encryption": "ENCRYPTION: ENABLED",
   "cypher_hud_rec": "REC",
@@ -153,24 +153,22 @@
   "darkness_enemy_info": "Let the lights go out.",
   "darkness_disable_info": "The lights are back on.",
   "darkness_player_info": "Darkness has overtaken player '{0}'.",
-  "darkness_select_info": "Select player for darkness:",
 
   "deactivator": "Deactivator",
   "deactivator_desc": "Choose a player whose skill you want to disable",
   "deactivator_enemy_info": "Your skill has been disabled.",
   "deactivator_player_info": "Player '{0}'s skill has been disabled.",
-  "deactivator_select_info": "Disable a player's skill:",
 
   "deaf": "Deaf",
   "deaf_desc": "Choose a player to mute all sounds for",
   "deaf_enemy_info": "Your headphones have left the game.",
   "deaf_disable_info": "You can hear again.",
   "deaf_player_info": "Sound has been disabled for player '{0}'.",
-  "deaf_select_info": "Mute all sounds for player:",
 
   "disarmament": "Disarmament",
   "disarmament_desc": "You have a random chance to make an enemy drop their weapon on hit",
   "disarmament_desc2": "Your chance to disarm an enemy is: {0}%",
+  "disarmament_enemy_info": "You dropped your weapon",
 
   "distancer": "Rangefinder",
   "distancer_desc": "You can see the distance to the nearest enemy",
@@ -185,7 +183,6 @@
   "duplicator": "Duplicator",
   "duplicator_desc": "Choose a player to copy their skill",
   "duplicator_player_info": "Player '{0}'s skill has been copied.",
-  "duplicator_select_info": "Copy a player's skill:",
 
   "dwarf": "Dwarf",
   "dwarf_desc": "Random character size at the start of the round",
@@ -207,7 +204,6 @@
   "expensiveammo_disable_info": "Your bullets are free again.",
   "expensiveammo_enemy_info": "Every shot you fire now costs you {0}$.",
   "expensiveammo_player_info": "Player '{0}' now has to pay for every bullet.",
-  "expensiveammo_select_info": "Select a player whose ammo will become expensive:",
 
   "explodingbarrel": "Exploding Barrel",
   "explodingbarrel_desc": "Click [css_useSkill] to place a barrel that explodes when shot",
@@ -244,10 +240,10 @@
 
   "frozendecoy": "Freezing Decoy",
   "frozendecoy_desc": "Your decoy freezes all nearby players",
+  "frozendecoy_enemy_info": "You are frozen",
 
   "gambler": "Gambler",
   "gambler_desc": "Select a skill from the list provided.",
-  "gambler_select_info": "Select your skill:",
   "gambler_more": "#00FF00|Refresh for ${0}",
   "gambler_no_money": "Not enough money.",
 
@@ -260,7 +256,6 @@
   "giant_disable_info": "You are back to your normal size.",
   "giant_enemy_info": "You have been enlarged to {0}x your normal size.",
   "giant_player_info": "You enlarged player '{0}' to {1}x their normal size.",
-  "giant_select_info": "Select a player to enlarge:",
 
   "glasscannon": "Glass Cannon",
   "glasscannon_desc": "You start with less health but deal extra damage",
@@ -274,7 +269,6 @@
   "glitch_enemy_info": "Your radar has been disabled.",
   "glitch_disable_info": "Your radar is back to normal.",
   "glitch_player_info": "Player '{0}'s radar has been disabled.",
-  "glitch_select_info": "Turn off player's radar:",
 
   "glue": "Glue",
   "glue_desc": "Your grenades stick to walls",
@@ -322,6 +316,7 @@
   "hotbomb_hint": "Careful, the bomb is hot!",
   "hotbomb_disable_info": "The bomb is no longer hot.",
   "hotbomb_hud": "C4 carrier: {1} dmg/{0}s",
+  "hotbomb_enemy_info": "The C4 is burning you: -{0} HP",
 
   "iana": "Hologram",
   "iana_desc": "Click [css_useSkill] to scout as a hologram for {0} seconds, without weapons. Your body stays here; press again or take a hit to return to it",
@@ -339,11 +334,10 @@
   "impostor_desc": "You start the round with an enemy player model",
 
   "infiniteammo": "Infinite Ammo",
-  "infiniteammo_desc": "You receive infinite ammo for all your weapons",
+  "infiniteammo_desc": "Your ammo and grenades never run out",
 
   "inheritance": "Inheritance",
   "inheritance_desc": "When a teammate dies you can take over their skill",
-  "inheritance_select_info": "Choose the skill you inherit:",
   "inheritance_player_info": "You inherited the skill of '{0}'.",
 
   "jackal": "Tracker",
@@ -354,7 +348,6 @@
   "jammer_enemy_info": "Your crosshair has been disabled.",
   "jammer_disable_info": "Your crosshair is back to normal.",
   "jammer_player_info": "Player '{0}'s crosshair has been disabled.",
-  "jammer_select_info": "Disable player's crosshair:",
 
   "jester": "Jester",
   "jester_desc": "In jester mode, you cannot get or take any damage. This mode changes every few seconds.",
@@ -364,7 +357,6 @@
 
   "jetkick": "Jetkick",
   "jetkick_desc": "Select a player to jetkick",
-  "jetkick_select_info": "Select a player to jetkick:",
   "jetkick_player_info": "Player '{0}' has been jetkicked.",
   "jetkick_enemy_info": "Every shot knocks you backwards",
   "jetkick_disable_info": "Your recoil is back to normal.",
@@ -374,14 +366,12 @@
   "jumpban_enemy_info": "Someone cut off your legs.",
   "jumpban_disable_info": "You can use your legs again.",
   "jumpban_player_info": "Player '{0}' can no longer jump.",
-  "jumpban_select_info": "Ban player from jumping:",
 
   "jumpcurse": "Jump Curse",
   "jumpcurse_desc": "A chosen enemy jumps whenever one of their teammates jumps",
   "jumpcurse_disable_info": "You can control your jumps again.",
   "jumpcurse_enemy_info": "You now jump whenever one of your teammates jumps.",
   "jumpcurse_player_info": "Player '{0}' now jumps whenever their teammates do.",
-  "jumpcurse_select_info": "Select a player to curse:",
 
   "jumpingjack": "Jumping Jack",
   "jumpingjack_desc": "Jumping restores health",
@@ -402,7 +392,6 @@
   "lifeswap_desc": "Choose a player to swap health with",
   "lifeswap_enemy_info": "Someone borrowed your health.",
   "lifeswap_player_info": "You swapped health with player '{0}'.",
-  "lifeswap_select_info": "Swap health with player:",
 
   "longknife": "Long Knife",
   "longknife_desc": "A knife attack deals damage regardless of distance",
@@ -421,7 +410,6 @@
   "magnifier_enemy_info": "Your field of view has been distorted!",
   "magnifier_disable_info": "Your vision is back to normal.",
   "magnifier_player_info": "Player '{0}' has been forced into zoom mode.",
-  "magnifier_select_info": "Magnify player's screen:",
 
   "medic": "Medic",
   "medic_desc": "Click [css_useSkill] to use a healing charge that restores 50 health",
@@ -433,7 +421,6 @@
   "bankrupt_desc": "Choose the player who will lose all their money",
   "bankrupt_enemy_info": "You have gone bankrupt.",
   "bankrupt_player_info": "Player '{0}' has gone bankrupt.",
-  "bankrupt_select_info": "Pick a player to go bankrupt:",
 
   "deathbomb": "Death Bomb",
   "deathbomb_desc": "You explode upon death, killing nearby players",
@@ -445,7 +432,6 @@
 
   "nemesis": "Nemesis",
   "nemesis_desc": "The player you mark takes extra damage",
-  "nemesis_select_info": "Choose a player:",
   "nemesis_player_info": "You marked '{0}'.",
   "nemesis_enemy_info": "You have been marked as a nemesis, you now take extra damage from everyone.",
 
@@ -454,7 +440,6 @@
   "nightmare_disable_info": "The nightmare has faded.",
   "nightmare_enemy_info": "A nightmare is clouding your vision.",
   "nightmare_player_info": "You cast a nightmare on player '{0}'.",
-  "nightmare_select_info": "Select a player to inflict with a nightmare:",
 
   "ninja": "Ninja",
   "ninja_desc": "Standing still increases your invisibility by 33%, crouching by 33%, and holding a knife by 33%",
@@ -462,11 +447,10 @@
 
   "partner": "Partner",
   "partner_desc": "Stay close to a chosen teammate to regenerate both of your health",
-  "partner_select_info": "Choose a teammate:",
   "partner_player_info": "'{0}' is now your partner.",
   "partner_teammate_info": "'{0}' chose you as their partner.",
   "partner_no_teammates": "No teammates to choose.",
-  "partner_dead_info": "Your partner is dead",
+  "partner_dead_info": "Your partner is dead, you can pick a new one in {0}s",
 
   "nonades": "No-Nades",
   "nonades_desc": "Grenades deal no damage to you",
@@ -514,7 +498,6 @@
   "poison_enemy_info": "You have been poisoned.",
   "poison_disable_info": "You are now immune to poison.",
   "poison_player_info": "Player '{0}' has been poisoned.",
-  "poison_select_info": "Poison a player:",
   "poison_hud": "Poison {1} dmg/{0}s (to {2} HP)",
 
   "primaryban": "No Rifles",
@@ -522,13 +505,12 @@
   "primaryban_enemy_info": "You can no longer use rifles.",
   "primaryban_disable_info": "You can use rifles again.",
   "primaryban_player_info": "Player '{0}' can no longer use rifles.",
-  "primaryban_select_info": "Ban rifles for player:",
 
   "prosthesis": "Prosthesis",
   "prosthesis_desc": "Arms and legs are bulletproof",
 
   "punisher": "Punisher",
-  "punisher_desc": "You bank part of the damage you take and add it to your next hit",
+  "punisher_desc": "You bank part of the damage you take, add it to your next hit and heal for the same amount",
   "punisher_released_info": "You dealt {0} extra damage and healed for the same amount.",
   "punisher_hud": "Stored rage: {0}",
 
@@ -586,10 +568,12 @@
 
   "robinhood": "Robin Hood",
   "robinhood_desc": "Dealing damage to an enemy steals their money",
+  "robinhood_hud": "Stolen: ${1} ({0} hits)",
 
   "rubber": "Rubber Bullets",
   "rubber_desc": "Your bullets significantly slow down players",
   "rubber_hud": "Slows hit enemies by {1}% for {0}s",
+  "rubber_enemy_info": "You are slowed down",
 
   "saper": "Sapper",
   "saper_desc": "You can plant and defuse bombs faster",
@@ -607,6 +591,10 @@
 
   "silent": "Silent",
   "silent_desc": "Your footsteps and jumps are silent to OTHER players",
+  "sizethief": "Size Thief",
+  "sizethief_desc": "Hitting enemies gives them your size: they grow, you shrink",
+  "sizethief_hud": "Size: {0}%",
+  "sizethief_enemy_info": "You grew by {0}%",
 
   "smoker": "Smoker",
   "smoker_desc": "Your smoke grenades never run out",
@@ -650,7 +638,6 @@
   "thief_desc": "You can steal a skill from a chosen player",
   "thief_enemy_info": "Your skill has been stolen.",
   "thief_player_info": "Player '{0}'s skill has been stolen.",
-  "thief_select_info": "Steal a player's skill:",
   "thief_incorrect_skill": "This skill cannot be selected!",
 
   "thirdeye": "Third Eye",
@@ -668,13 +655,15 @@
 
   "titan": "Titan",
   "titan_desc": "You grow bigger, with more health and damage",
+  "titan_hud": "Size: {0}% · HP: {1} · Damage: +{2}%",
 
   "toxicsmoke": "Toxic Smoke",
   "toxicsmoke_desc": "Your smoke grenades deal damage",
   "toxicsmoke_hud": "Damage: {0}/s",
+  "toxicsmoke_enemy_info": "You are in toxic smoke: -{0} HP",
 
   "tripwire": "Tripwire",
-  "tripwire_desc": "Click [css_useSkill] to string a wire between two walls. Enemies who touch it appear on your radar",
+  "tripwire_desc": "Click [css_useSkill] to string a wire between two walls. Enemies who touch it slow down and appear on your radar",
   "tripwire_no_wall_info": "There are no walls close enough on both sides.",
   "tripwire_placed_info": "Tripwire placed.",
   "tripwire_triggered_info": "'{0}' triggered your tripwire.",
@@ -691,9 +680,10 @@
 
   "voodoo": "Voodoo",
   "voodoo_desc": "The enemy you mark also takes part of the damage you take",
-  "voodoo_select_info": "Choose a player:",
   "voodoo_player_info": "You bound '{0}' to your voodoo.",
   "voodoo_enemy_info": "An enemy made you their voodoo doll: when they take damage, you take some too.",
+  "voodoo_hud": "Damage passed on: {0} ({1}%)",
+  "voodoo_hit": "You took {0} damage",
 
   "wallhack": "Wallhack",
   "wallhack_desc": "You can see enemies through walls",
@@ -718,14 +708,12 @@
   "wildthrow_player_info": "Player '{0}' has forgotten all their lineups",
   "wildthrow_enemy_info": "You get too excited when throwing grenades.",
   "wildthrow_disable_info": "Your memory of how to throw grenades is back to normal.",
-  "wildthrow_select_info": "Select a player:",
 
   "zeus": "Zeus",
   "zeus_desc": "Zeus x27 instantly recharges",
 
   "your_skill": "Your current skill",
   "enemy_skill": "Enemy's skill",
-  "observer_skill": "Player's skill",
   "welcome_message": "Welcome {PLAYER} to {SERVER_NAME}!\nCurrent jRandomSkills version: {VERSION} ({SKILLS_COUNT} skills).\n\nOriginally created by:\n{AUTHOR1}\nModified and improved by:\n{AUTHOR2}\nOfficial Discord: https://discord.gg/9H8EZYBpPF",
   "drawing_skill": "Drawing a skill",
   "disabled_weapon": "You cannot use this weapon",
@@ -735,12 +723,15 @@
   "active_hud_info": "Active for another {0} milliseconds",
 
   "skills_menu": "Skill List",
+  "skills_menu_all": "All",
+  "skills_search": "Search skills",
+  "skills_search_type": "Type in chat…",
+  "skills_search_none": "No results",
   "language_name": "English",
   "language_menu": "Language",
   "language_changed": "Language changed: {0}",
   "no_player": "No matching player found.",
   "duplicate_player": "More than one player found with the same name.",
-  "selectplayerskill_command": "Type /t",
   "selectplayerskill_incorrect_enemy_index": "No players were found to select.",
   "curse_limit_info": "The curse limit for {0} has been reached",
 
@@ -790,14 +781,13 @@
   "rarity_legendary": "Legendary",
   "hud_edit_title": "HUD editor",
   "hud_edit_hint": "Click a square on the screen to move the selected element there",
-  "hud_edit_elements": "Elements",
   "hud_edit_size": "Size",
-  "hud_edit_background": "Background",
+  "hud_edit_background": "Opacity (%)",
   "hud_edit_position": "Position",
   "hud_edit_default": "Default",
   "hud_edit_center": "Center",
   "hud_edit_all": "All elements",
-  "hud_edit_apply": "Apply this size and background",
+  "hud_edit_apply": "Apply these settings",
   "hud_edit_reset": "Reset",
   "hud_edit_side": "Move window to the other side",
   "hud_edit_el_skill": "Skill panel",
@@ -811,7 +801,7 @@
   "bot_placed": "The bot has been placed at your position.",
   "selectplayerskill_used_info": "Your skill has already been used.",
   "secondwind": "Second Wind",
-  "secondwind_desc": "Once per round, a hit that would leave you at {0} HP or less instantly heals you for {1} HP and cuts the damage you take by {2}% for {3} s",
+  "secondwind_desc": "Once per round: when you drop to {0} HP you gain {1} HP and take {2}% less damage for {3} s",
   "secondwind_triggered": "Second Wind kicked in!",
   "scavenger": "Scavenger",
   "scavenger_desc": "Every kill restores {0} HP and gives you {1}$",

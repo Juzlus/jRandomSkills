@@ -32,6 +32,15 @@ namespace src.utils
         private static int cachedKeyMapTick = int.MinValue;
         private static readonly Dictionary<uint, CCSPlayerController> controllerByKey = [];
 
+        public static bool IsAlive(this CCSPlayerController player)
+        {
+            if (IsLiving(player.PlayerPawn.Value)) return true;
+            return player.ControllingBot && IsLiving(player.Pawn.Value);
+        }
+
+        private static bool IsLiving(CBasePlayerPawn? pawn) =>
+            pawn != null && pawn.IsValid && pawn.LifeState == (byte)LifeState_t.LIFE_ALIVE;
+
         public static uint Key(this CCSPlayerController player)
         {
             if (keyByController.TryGetValue(player.Handle, out var key)) return key;

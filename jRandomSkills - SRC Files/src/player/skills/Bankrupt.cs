@@ -9,6 +9,11 @@ namespace src.player.skills
     public class Bankrupt : ISkill
     {
         private const Skills skillName = Skills.Bankrupt;
+        private const string coinSound = "CollectableCoin.Collect";
+        private const float coinVolume = .15f;
+        private const int coinDelay = 40;
+        private const int coinGap = 6;
+        private const int coinCount = 3;
 
         public static void LoadSkill()
         {
@@ -103,10 +108,20 @@ namespace src.player.skills
                     var enemyEvent = PlayerManager.GetPlayerFromEvent(enemy);
                     if (enemyEvent != null && enemyEvent.IsValid)
                         enemyEvent.PrintToChat($" {ChatColors.Red}{enemyEvent.GetTranslation("bankrupt_enemy_info")}");
+                    SpillCoins(enemy);
                     return;
                 }
             }
             playerEvent.PrintToChat($" {ChatColors.Red}{playerEvent.GetTranslation("selectplayerskill_incorrect_enemy_index")}");
+        }
+
+        private static void SpillCoins(CCSPlayerController enemy)
+        {
+            for (int i = 0; i < coinCount; i++)
+                jRandomSkills.Instance.AddTickTimer(coinDelay + i * coinGap, () =>
+                {
+                    if (enemy.IsValid) SkillUtils.EmitSoundToPlayer(enemy, coinSound, coinVolume);
+                });
         }
 
         private static void ResetMoney(CCSPlayerController enemy)

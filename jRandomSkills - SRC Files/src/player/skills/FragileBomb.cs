@@ -14,7 +14,13 @@ namespace src.player.skills
         private static int maxBombHealth = 1000;
 
         private static int lastTick = 0;
+        private static uint lastShooter;
+        private static int pelletsHit;
         private static Vector? plantedC4;
+        private static uint bombIndex;
+        private const string crackSound = "GlassBottle.BulletImpact";
+        private const float crackVolume = .6f;
+        private const int defaultDamage = 33;
 
         public static void LoadSkill()
         {
@@ -38,6 +44,7 @@ namespace src.player.skills
             var plantedBomb = Utilities.FindAllEntitiesByDesignerName<CPlantedC4>("planted_c4").FirstOrDefault();
             if (plantedBomb == null || !plantedBomb.IsValid || plantedBomb.AbsOrigin == null) return null;
             if (!plantedBomb.BombTicking || plantedBomb.BombDefused) return null;
+            bombIndex = plantedBomb.Index;
             return new(plantedBomb.AbsOrigin.X, plantedBomb.AbsOrigin.Y, plantedBomb.AbsOrigin.Z);
         }
 
@@ -52,7 +59,7 @@ namespace src.player.skills
 
         public static void BulletImpact(EventBulletImpact @event)
         {
-            if (lastTick == SkillUtils.Tick) return;
+            if (bombHealth <= 0) return;
 
             var player = PlayerManager.GetPlayerEvent(@event.Userid);
             if (player == null || !player.IsValid) return;
@@ -72,8 +79,22 @@ namespace src.player.skills
             if (DistanceToSegment(plantedC4, eyePos, impactPos) >= 8)
                 return;
 
-            lastTick = SkillUtils.Tick;
-            bombHealth -= Instance.Random.Next(25, 42);
+            var bomb = Utilities.GetEntityFromIndex<CPlantedC4>((int)bombIndex);
+            if (bomb == null || !bomb.IsValid || !bomb.BombTicking || bomb.BombDefused) return;
+
+            bool newShot = lastTick != SkillUtils.Tick || lastShooter != player.Key();
+            if (newShot)
+            {
+                lastTick = SkillUtils.Tick;
+                lastShooter = player.Key();
+                pelletsHit = 0;
+            }
+
+            var (damage, pellets) = WeaponDamage(pawn);
+            if (pelletsHit >= pellets) return;
+
+            pelletsHit++;
+            bombHealth -= damage;
 
             if (bombHealth <= 0)
             {
@@ -81,7 +102,25 @@ namespace src.player.skills
                 return;
             }
 
+            if (!newShot) return;
+
+            SkillSounds.Emit(bomb, crackSound, crackVolume);
+            Server.NextWorldUpdate(ShowBombHealth);
+        }
+
+        private static void ShowBombHealth()
+        {
+            if (bombHealth <= 0) return;
             Localization.PrintTranslationToChatAll($" {ChatColors.Gold}{{0}}: {ChatColors.Red}{bombHealth}{ChatColors.Gold}/{ChatColors.Green}{maxBombHealth}", ["fragilebomb_bomb_health"]);
+        }
+
+        private static (int Damage, int Pellets) WeaponDamage(CCSPlayerPawn pawn)
+        {
+            var weapon = pawn.WeaponServices?.ActiveWeapon?.Value;
+            if (weapon == null || !weapon.IsValid) return (defaultDamage, 1);
+
+            var vdata = weapon.As<CCSWeaponBase>().GetVData<CCSWeaponBaseVData>();
+            return vdata != null && vdata.Damage > 0 ? (vdata.Damage, Math.Max(1, vdata.NumBullets)) : (defaultDamage, 1);
         }
 
         private static float DistanceToSegment(Vector point, Vector start, Vector end)

@@ -62,7 +62,7 @@ namespace src.player.skills
 
         public static void TypeSkill(CCSPlayerController player, string[] commands)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo?.Skill != skillName) return;
 
@@ -133,7 +133,7 @@ namespace src.player.skills
             var playerPawn = player.PlayerPawn.Value;
             if (playerPawn == null || !playerPawn.IsValid) return;
 
-            if (!targetPlayers.ContainsKey(player.Key()) || player.LifeState != (byte)LifeState_t.LIFE_ALIVE)
+            if (!targetPlayers.ContainsKey(player.Key()) || !player.IsAlive())
                 return;
 
             uint playerIndex = player.Key();

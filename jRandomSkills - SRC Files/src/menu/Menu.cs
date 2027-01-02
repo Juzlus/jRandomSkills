@@ -2,6 +2,7 @@ using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
 using System.Runtime.CompilerServices;
 using src.player;
+using src.player.skills;
 using src.utils;
 using WASDSharedAPI;
 using static src.jRandomSkills;
@@ -42,8 +43,45 @@ namespace src.menu
             return menu;
         }
 
-        public static void DisplaySkillsList(CCSPlayerController player)
+        private static PanoramaHud.ListMenu SkillsWindow(CCSPlayerController player)
         {
+            bool illiterate = Illiterate.CheckIlliterateSkill(player);
+            var rarities = Enum.GetValues<Rarity>();
+            var entries = SkillData.Skills
+                .Where(s => s.Skill != Skills.None)
+                .Select(s => new PanoramaHud.ListEntry(player.GetSkillName(s.Skill), player.GetSkillDescription(s.Skill), s.Color,
+                    illiterate ? Skills.None : s.Skill, (int)RarityManager.Parse(SkillsInfo.GetSkillConfig(s.Skill)?.Rarity)))
+                .OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase);
+
+            return new(SkillsKind, player.GetTranslationWithoutIlliterate("skills_menu"),
+                [.. rarities.Select(rarity => (player.GetTranslationWithoutIlliterate($"rarity_{rarity.ToString().ToLowerInvariant()}"), RarityManager.ColorOf(rarity.ToString())))],
+                [.. entries]);
+        }
+
+        private static PanoramaHud.ListMenu LanguageWindow(CCSPlayerController player)
+        {
+            string current = Localization.LangCodeOf(player);
+            var languages = Languages(current);
+            return new(LanguageKind, player.GetTranslationWithoutIlliterate("language_menu"), [],
+                [.. languages.Select(l => new PanoramaHud.ListEntry(l.Name, Current: l.Code == current))],
+                (p, index) => PickLanguage(p, languages[index].Code, languages[index].Name));
+        }
+
+        private static (string Code, string Name)[] Languages(string current) =>
+            [.. Localization.LoadedLanguages()
+                .Select(code => (Code: code, Name: LanguageName(code)))
+                .OrderBy(l => l.Code != current)
+                .ThenBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+        private static void PickLanguage(CCSPlayerController player, string code, string name)
+        {
+            Localization.ChangePlayerLanguage(player, code);
+            SkillUtils.PrintToChat(player, $"{ChatColors.Lime}{player.GetTranslationWithoutIlliterate("language_changed", name)}", border: "");
+        }
+
+        public static void DisplaySkillsList(CCSPlayerController player, string search = "")
+        {
+            if (PanoramaHud.ToggleList(player, SkillsKind, () => SkillsWindow(player), search.Trim())) return;
             if (ToggleOff(player, SkillsKind)) return;
 
             var menu = Open(player, SkillsKind, player.GetTranslationWithoutIlliterate("skills_menu"), "");
@@ -69,25 +107,20 @@ namespace src.menu
 
         public static void DisplayLanguageList(CCSPlayerController player)
         {
+            if (PanoramaHud.ToggleList(player, LanguageKind, () => LanguageWindow(player))) return;
             if (ToggleOff(player, LanguageKind)) return;
 
             var menu = Open(player, LanguageKind, player.GetTranslationWithoutIlliterate("language_menu"), "");
             if (menu == null) return;
 
             string current = Localization.LangCodeOf(player);
-            var languages = Localization.LoadedLanguages()
-                .Select(code => (Code: code, Name: LanguageName(code)))
-                .OrderBy(l => l.Code != current)
-                .ThenBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase);
-
-            foreach (var (code, name) in languages)
+            foreach (var (code, name) in Languages(current))
             {
                 string color = code == current ? CurrentColor + "|" : "";
                 menu.Add($"{color}‪{System.Net.WebUtility.HtmlEncode(name)}‬", (p, option) =>
                 {
                     SkillUtils.CloseMenu(p);
-                    Localization.ChangePlayerLanguage(p, code);
-                    SkillUtils.PrintToChat(p, $"{ChatColors.Lime}{p.GetTranslationWithoutIlliterate("language_changed", name)}", border: "");
+                    PickLanguage(p, code, name);
                 });
             }
 

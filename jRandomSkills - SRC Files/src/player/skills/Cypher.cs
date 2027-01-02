@@ -14,7 +14,12 @@ namespace src.player.skills
     {
         private const Skills skillName = Skills.Cypher;
         private static readonly ConcurrentDictionary<uint, PlayerSkill> playersInfo = new();
+        private static readonly ConcurrentDictionary<(uint Owner, uint Target), int> seen = [];
         private static readonly object setLock = new();
+        private const int watchTicks = 16;
+        private const float watchDistance = 3000f;
+        private const float watchDot = .7f;
+        private const float lensDistance = 25f;
 
         private const string cameraPropModel = "models/props/de_train/hr_train_s2/train_electronics/train_electronics_security_camera_01.vmdl";
 
@@ -29,7 +34,10 @@ namespace src.player.skills
             foreach (var playerSkill in playersInfo.Values)
                 KillCamera(playerSkill);
             lock (setLock)
+            {
                 playersInfo.Clear();
+                seen.Clear();
+            }
         }
 
         public static void UseSkill(CCSPlayerController player)
@@ -82,7 +90,7 @@ namespace src.player.skills
             {
                 var cameraProp = Utilities.GetEntityFromIndex<CDynamicProp>((int)playerSkill.CameraProp);
                 if (cameraProp != null && cameraProp.IsValid)
-                    cameraProp.EmitSound("SolidMetal.BulletImpact", volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                    SkillSounds.Emit(cameraProp, "SolidMetal.BulletImpact", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
 
                 SkillUtils.SafeKillEntity<CDynamicProp>(playerSkill.CameraProp);
                 playerSkill.CameraProp = null;
@@ -90,12 +98,18 @@ namespace src.player.skills
 
             playerSkill.CameraActive = false;
             playerSkill.NextCamera = SkillUtils.Tick + SkillsInfo.GetValue<float>(skillName, "Cooldown") * 64;
+            playerSkill.Recharging = true;
 
             HideCameraHud(playerSkill.Player);
         }
 
         public static void OnTick()
         {
+            if (!playersInfo.IsEmpty && SkillUtils.Tick % watchTicks == 0)
+                foreach (var playerSkill in playersInfo.Values)
+                    Watch(playerSkill);
+            ShowSeen();
+
             foreach (var player in PlayerManager.GetTickPlayers())
             {
                 var playerSkill = playersInfo.GetValueOrDefault(player.Key());
@@ -114,9 +128,67 @@ namespace src.player.skills
                         DisableSkill(enemy);
                         continue;
                     }
+
+                    if ((enemy.Buttons & PlayerButtons.Attack) == 0)
+                        playerSkill.FireReady = true;
+                    else if (playerSkill.FireReady)
+                    {
+                        ChangeCamera(playerSkill, true);
+                        KillCamera(playerSkill);
+                        BlockWeapon(enemy, false, 32);
+                    }
                 }
 
                 if (SkillUtils.IsHudFrame()) UpdateHUD(playerSkill);
+            }
+        }
+
+        private static void Watch(PlayerSkill playerSkill)
+        {
+            float seconds = SkillsInfo.GetValue<float>(skillName, "radarDuration");
+            if (seconds <= 0f || !playerSkill.CameraProp.HasValue) return;
+
+            var owner = PlayerManager.GetController(playerSkill.Player);
+            var camera = Utilities.GetEntityFromIndex<CDynamicProp>((int)playerSkill.CameraProp.Value);
+            if (owner == null || !owner.IsValid || camera == null || !camera.IsValid || camera.AbsOrigin == null || camera.AbsRotation == null) return;
+
+            var ownerPawn = owner.PlayerPawn?.Value;
+            var angle = playerSkill.CameraActive && ownerPawn != null && ownerPawn.IsValid ? ownerPawn.V_angle
+                : playerSkill.LastCameraAngle != QAngle.Zero ? playerSkill.LastCameraAngle : camera.AbsRotation;
+
+            Vector forward = SkillUtils.GetForwardVector(angle);
+            Vector lens = camera.AbsOrigin + SkillUtils.GetForwardVector(camera.AbsRotation) * lensDistance;
+            ulong mask = (ulong)(Contents.Solid | Contents.Window | Contents.PassBullets);
+
+            foreach (var enemy in PlayerManager.GetAliveSnapshot())
+            {
+                if (enemy.Team == owner.Team || enemy.Controller.PlayerPawn?.Value is not { Render.A: >= 200 }) continue;
+
+                Vector toEnemy = new(enemy.X - lens.X, enemy.Y - lens.Y, enemy.Z + 50f - lens.Z);
+                float distance = toEnemy.Length();
+                if (distance > watchDistance || distance < 1f) continue;
+                if ((toEnemy.X * forward.X + toEnemy.Y * forward.Y + toEnemy.Z * forward.Z) / distance < watchDot) continue;
+
+                var trace = RayTrace.TraceShape(owner, lens, lens + toEnemy, mask);
+                if (trace.HasValue && trace.Value.HitWorld(out _)) continue;
+
+                seen[(playerSkill.Player, enemy.Controller.Key())] = SkillUtils.Tick + (int)(seconds * 64);
+            }
+        }
+
+        private static void ShowSeen()
+        {
+            foreach (var (pair, end) in seen)
+            {
+                var owner = PlayerManager.GetController(pair.Owner);
+                var pawn = PlayerManager.GetController(pair.Target)?.PlayerPawn?.Value;
+                if (SkillUtils.Tick >= end || owner == null || !owner.IsValid || pawn == null || !pawn.IsValid || pawn.Health <= 0)
+                {
+                    seen.TryRemove(pair, out _);
+                    continue;
+                }
+
+                SkillUtils.ShowOnRadar(pawn, owner.Slot);
             }
         }
 
@@ -126,6 +198,7 @@ namespace src.player.skills
             if (player == null || !player.IsValid) return;
 
             playerInfo.CameraActive = forceToDefault ? false : !playerInfo.CameraActive;
+            playerInfo.FireReady = false;
             if (playerInfo.CameraProp == null && !forceToDefault)
             {
                 if (playerInfo.NextCamera > SkillUtils.Tick) return;
@@ -181,7 +254,7 @@ namespace src.player.skills
                     var cameraView = Utilities.GetEntityFromIndex<CCSCustomPlayerCamera>((int)playerInfo.CameraView);
                     if (cameraView == null || !cameraView.IsValid) return;
 
-                    pawn.CameraServices.ViewEntity.Raw = cameraView.EntityHandle.Raw;
+                    PlayerCamera.SetView(playerInfo.Player, pawn, cameraView.EntityHandle.Raw, true);
                     ShowCameraHud(player);
 
                     var eventTarget = PlayerManager.GetPlayerFromEvent(player);
@@ -194,7 +267,7 @@ namespace src.player.skills
                     cameraTimer = SafeTimer.Add(2f, () =>
                     {
                         var target = PlayerManager.GetTickPlayers().FirstOrDefault(p => p.IsValid && p.Key() == playerIndex);
-                        if (target == null || !target.IsValid || target.LifeState != (byte)LifeState_t.LIFE_ALIVE)
+                        if (target == null || !target.IsValid || !target.IsAlive())
                         {
                             SafeTimer.Kill(cameraTimer);
                             return;
@@ -218,11 +291,9 @@ namespace src.player.skills
                 }
                 else
                 {
-                    pawn.CameraServices.ViewEntity.Raw = playerInfo.PlayerCameraRaw;
+                    PlayerCamera.SetView(playerInfo.Player, pawn, playerInfo.PlayerCameraRaw, false);
                     HideCameraHud(playerInfo.Player);
                 }
-
-                NetStateFast.Changed(pawn, "CBasePlayerPawn", "m_pCameraServices");
             });
         }
 
@@ -247,7 +318,7 @@ namespace src.player.skills
             camera.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags = (uint)(camera.CBodyComponent!.SceneNode!.Owner!.Entity!.Flags & ~(1 << 2));
             camera.Entity!.Name = $"CypherCamera_{SkillUtils.Tick}_{player.Key()}";
 
-            camera.SetModel(cameraPropModel);
+            camera.SetModel(WorkshopEffects.ModelOr("camera", cameraPropModel));
             camera.Teleport(cameraVector, new QAngle(0, playerPawn.V_angle.Y + 180, 0));
             camera.DispatchSpawn();
 
@@ -299,7 +370,7 @@ namespace src.player.skills
             }
         }
 
-        private static void BlockWeapon(CCSPlayerController player, bool block)
+        private static void BlockWeapon(CCSPlayerController player, bool block, int delay = 0)
         {
             if (player == null || !player.IsValid) return;
             var pawn = player.PlayerPawn.Value;
@@ -308,8 +379,8 @@ namespace src.player.skills
             foreach (var weapon in pawn.WeaponServices.MyWeapons)
                 if (weapon != null && weapon.IsValid && weapon.Value != null && weapon.Value.IsValid)
                 {
-                    weapon.Value.NextPrimaryAttackTick = block ? int.MaxValue : SkillUtils.Tick;
-                    weapon.Value.NextSecondaryAttackTick = block ? int.MaxValue : SkillUtils.Tick;
+                    weapon.Value.NextPrimaryAttackTick = block ? int.MaxValue : SkillUtils.Tick + delay;
+                    weapon.Value.NextSecondaryAttackTick = block ? int.MaxValue : SkillUtils.Tick + delay;
 
                     NetStateFast.Changed(weapon.Value, "CBasePlayerWeapon", "m_nNextPrimaryAttackTick");
                     NetStateFast.Changed(weapon.Value, "CBasePlayerWeapon", "m_nNextSecondaryAttackTick");
@@ -375,12 +446,18 @@ namespace src.player.skills
             float ticksLeft = playerSkill.NextCamera - SkillUtils.Tick;
             int secondsLeft = (int)Math.Ceiling(Math.Max(ticksLeft / 64.0f, 0));
 
+            if (secondsLeft == 0 && playerSkill.Recharging)
+            {
+                playerSkill.Recharging = false;
+                SkillSounds.Ready(player, skillName);
+            }
+
             if (playerSkill.NoSpace >= SkillUtils.Tick)
                 playerInfo.PrintHTML = $"<font color='#FF0000'>{player.GetTranslation("cypher_nospace")}</font>";
             else if (secondsLeft > 0 && playerSkill.CameraProp == null)
                 playerInfo.PrintHTML = $"{player.GetTranslation("hud_info", $"<font color='#FF0000'>{secondsLeft}</font>")}";
             else
-                playerInfo.PrintHTML = null;
+                playerInfo.PrintHTML = playerSkill.CameraActive ? player.GetTranslation("cypher_break_info") : null;
         }
 
         private static void ShowCameraHud(CCSPlayerController player)
@@ -412,7 +489,7 @@ namespace src.player.skills
                 ("cypher_hud_system", player.GetTranslationWithoutIlliterate("cypher_hud_system")),
                 ("cypher_hud_signal", player.GetTranslationWithoutIlliterate("cypher_hud_signal")),
                 ("cypher_hud_zoom", player.GetTranslationWithoutIlliterate("cypher_hud_zoom")),
-                ("cypher_hud_track", player.GetTranslationWithoutIlliterate("cypher_hud_track")),
+                ("cypher_hud_track", $"{player.GetTranslationWithoutIlliterate("cypher_hud_track")}\n{player.GetTranslationWithoutIlliterate("cypher_break_info")}"),
             ];
 
             PanoramaHud.UpdateSkillVars(player, PanoramaHud.CypherSkill, texts);
@@ -435,14 +512,17 @@ namespace src.player.skills
             public uint? CameraView { get; set; }
             public uint PlayerCameraRaw { get; set; }
             public bool CameraActive { get; set; }
+            public bool FireReady { get; set; }
             public float NextCamera { get; set; }
+            public bool Recharging { get; set; }
             public float NoSpace { get; set; }
             public required QAngle LastPlayerAngle { get; set; }
             public required QAngle LastCameraAngle { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 15, float soundVolume = 1f, bool hudDisableOnScoreboard = false, bool hudDisableInBuyMenu = false, bool hudDisableOthers = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Common, float cooldown = 15, float radarDuration = 2f, float soundVolume = .6f, bool hudDisableOnScoreboard = false, bool hudDisableInBuyMenu = false, bool hudDisableOthers = true) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
+            public float RadarDuration { get; set; } = radarDuration;
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;
             public bool HudDisableOnScoreboard { get; set; } = hudDisableOnScoreboard;

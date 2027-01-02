@@ -110,13 +110,14 @@ def decal(texture, reach=36):
 FADE_END = [op('C_OP_LerpEndCapScalar', m_nFieldOutput=ALPHA, m_flOutput=0.0, m_flLerpTime=.4), op('C_OP_EndCapTimedDecay', m_flDecayTime=.45)]
 
 
-def system(emit=None, inits=(), ops=(), draw=(), children=(), most=64, follow=False, tall=160.0, before=(), forces=()):
+def system(emit=None, inits=(), ops=(), draw=(), children=(), most=64, follow=False, tall=160.0, before=(), forces=(), wide=False):
     out = {'_class': 'CParticleSystemDefinition', 'm_nBehaviorVersion': 12, 'm_nMaxParticles': most,
            'm_BoundingBoxMin': [-400.0, -400.0, -16.0], 'm_BoundingBoxMax': [400.0, 400.0, tall]}
     if children:
         out['m_Children'] = [{'m_ChildRef': Resource(f'particles/{PACK}/{c}.vpcf')} for c in children]
-    if before:
+    if before or wide:
         out['m_bInfiniteBounds'] = True
+    if before:
         out['m_PreEmissionOperators'] = list(before)
     if forces:
         out['m_ForceGenerators'] = list(forces)
@@ -141,7 +142,7 @@ def pulse(field, amount, hz):
               m_bProportional=False, m_bProportionalOp=False, m_flStartTime_min=0.0, m_flStartTime_max=0.0, m_flEndTime_min=9999.0, m_flEndTime_max=9999.0)
 
 
-def ground(texture, tint, size=RIM, z=2.0, alpha=1.0, spin=0, fade=.25, bright=None, ops=(), life=None, follow=False, turn=0, children=()):
+def ground(texture, tint, size=RIM, z=2.0, alpha=1.0, spin=0, fade=.25, bright=None, ops=(), life=None, follow=False, turn=0, children=(), wide=False):
     # a decal follows the terrain but is lit by the map, a sprite (bright is set) glows but stays flat
     inits = [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, z if bright else -4)), init(0, radius(size)), init(ALPHA, alpha), color(tint), init(ROTATION, turn)]
     run = [op('C_OP_FadeIn', m_flFadeInTimeMin=fade, m_flFadeInTimeMax=fade, m_bProportional=False)] if fade else []
@@ -151,7 +152,7 @@ def ground(texture, tint, size=RIM, z=2.0, alpha=1.0, spin=0, fade=.25, bright=N
     if life:
         inits.append(init(LIFE, life))
         run.append(op('C_OP_Decay'))
-    return system(once(), inits, run + list(ops), [sprites(texture, flat=True, bright=bright, bias=6.0) if bright else decal(texture)], children, most=1, follow=follow)
+    return system(once(), inits, run + list(ops), [sprites(texture, flat=True, bright=bright, bias=6.0) if bright else decal(texture)], children, most=1, follow=follow, wide=wide)
 
 
 def rise(speed, inward=0.0, drag=0.0, gravity=0.0):
@@ -256,10 +257,19 @@ def ribbon(texture, length, width):
 
 
 # a ribbon left behind by a moving player
-def wind(at, size, children=()):
-    return system(steady(64, .38), [op('C_INIT_CreateWithinSphereTransform'), op('C_INIT_PositionOffset', m_OffsetMin=[float(x) for x in at], m_OffsetMax=[float(x) for x in at], m_bLocalCoords=True),
+def wind(at, size, children=(), seconds=.38):
+    return system(steady(64, seconds), [op('C_INIT_CreateWithinSphereTransform'), op('C_INIT_PositionOffset', m_OffsetMin=[float(x) for x in at], m_OffsetMax=[float(x) for x in at], m_bLocalCoords=True),
                                     init(0, size), init(LIFE, .62), init(ALPHA, .6), color(SNOW), drift((-14, -14, -10), (14, 14, 16), .012)],
-                  [rise(0, drag=.02), op('C_OP_Decay'), *breathe(.12, .8), grow(1, .25)], ribbon('trail', 170, 1), children, most=32)
+                  [rise(0, drag=.02), op('C_OP_Decay'), *breathe(.12, .8), grow(1, .25)], ribbon('trail', 170, 1), children, most=32 if seconds else 48)
+
+
+# a flame out of one nozzle of the jetpack, CP0 is the c4 attachment of the player: x is up, y is forward, z is left
+def jet(side, texture, rate, size, life, tint, speed, draw=None, ops=(), extra=(), **more):
+    out = system(steady(rate), [op('C_INIT_CreateWithinSphereTransform', m_fRadiusMax=lit(.6), m_LocalCoordinateSystemSpeedMin=[v * speed[0] for v in EXHAUST], m_LocalCoordinateSystemSpeedMax=[v * speed[1] for v in EXHAUST]),
+                                op('C_INIT_PositionOffset', m_OffsetMin=list(NOZZLES[side]), m_OffsetMax=list(NOZZLES[side]), m_bLocalCoords=True), init(0, size), init(LIFE, life), init(ALPHA, (.7, 1)), color(*tint),
+                                init(ROTATION, (0, 360)), *extra],
+                 [rise(0, drag=.04), op('C_OP_Decay'), *ops], draw or [sprites(texture, add=True, bright=2.4)], **more)
+    return out
 
 
 def cable(material, thick, repeats):
@@ -267,8 +277,13 @@ def cable(material, thick, repeats):
                m_flTextureRepeatsPerSegment=repeats, m_nMinTesselation=2, m_nMaxTesselation=4, m_nRoundness=2, m_LightingTransform={'m_nType': 'PT_TYPE_INVALID'})]
 
 
+NOZZLES = [(-11.1, -5.2, 3.1), (-11.2, 2.6, 3.3)]
+EXHAUST = (-.98, -.02, .2)
+FIRE_TRAIL = [{**ribbon('trail', 120, 1)[0], 'm_nOutputBlendMode': 'PARTICLE_OUTPUT_BLEND_MODE_ADD', 'm_flOverbrightFactor': lit(2.2), 'm_flSelfIllumAmount': lit(1), 'm_flDiffuseAmount': lit(0)}]
+LIGHT_LINE = [{**ribbon('trail', 170, 1)[0], 'm_nOutputBlendMode': 'PARTICLE_OUTPUT_BLEND_MODE_ADD', 'm_flOverbrightFactor': lit(2), 'm_flSelfIllumAmount': lit(1), 'm_flDiffuseAmount': lit(0)}]
 SHEET = op('C_INIT_RandomSequence', m_nSequenceMax=5)
 ROPE = {'m_flMidPoint': .5, 'm_vMidPointOffset': [0.0, 0.0, -5.0], 'm_vStartPointOffset': [0.0, 0.0, 44.0]}
+BOND = {'m_flMidPoint': .5, 'm_vMidPointOffset': [0.0, 0.0, -3.0], 'm_vStartPointOffset': [0.0, 0.0, 42.0]}
 RED, HOT = (255, 34, 22), (255, 92, 60)
 VIOLET, LILAC = (138, 70, 255), (214, 170, 255)
 TEAL, MINT = (60, 214, 190), (180, 255, 236)
@@ -290,15 +305,14 @@ SYSTEMS = {
     'airstrike_count': ground('ring', HOT, z=4, fade=.1, bright=2, life=seconds(), ops=[grow(1, .02)]),
 
     'magnetic': ground('swirl', VIOLET, size=1.0, spin=-150, alpha=.95, fade=.5, children=('magnetic_edge', 'magnetic_hole', 'magnetic_pull', 'magnetic_dust')),
-    'magnetic_edge': ground('ring', VIOLET, z=2.5, fade=.5, alpha=.7),
-    'magnetic_hole': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 50)), init(0, 42), init(ALPHA, 1), color((255, 255, 255))],
+    'magnetic_edge': ground('fill', VIOLET, fade=.5, alpha=.7),
+    'magnetic_hole': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 16)), init(0, 17), init(ALPHA, 1), color((255, 255, 255))],
                             [op('C_OP_FadeIn', m_flFadeInTimeMin=.4, m_flFadeInTimeMax=.4, m_bProportional=False)], [near(sprites('hole', bright=1.5), .35, .7)], most=1),
     'magnetic_pull': system(steady(1.4), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 3)), init(0, radius(RIM)), init(LIFE, 1.5), init(ALPHA, .8), color(LILAC)],
                             [op('C_OP_Decay'), *breathe(.35, .2), grow(1, .06)], [sprites('ring', flat=True, bright=1.2, bias=6.0)], most=6),
     'magnetic_dust': motes('dot', 40, (3, 6), 1.05, edge(0, out=-.86, at=.98), (VIOLET, LILAC), z=(4, 40), ops=[orbit(-95)], fades=(.25, .15), draw=streaks('dot', 1.2, 2.5, .4)),
 
-    'gravity': ground('ring', TEAL, fade=.3, children=('gravity_field', 'gravity_lift', 'gravity_arrows', 'gravity_motes')),
-    'gravity_field': ground('zone', TEAL, alpha=.34, fade=.5, spin=10),
+    'gravity': ground('fill', TEAL, fade=.3, children=('gravity_lift', 'gravity_arrows', 'gravity_motes')),
     'gravity_lift': system(steady(1.1), [op('C_INIT_CreateWithinSphereTransform', m_LocalCoordinateSystemSpeedMin=[0.0, 0.0, 34.0], m_LocalCoordinateSystemSpeedMax=[0.0, 0.0, 34.0]),
                                          init(0, radius(RIM)), init(LIFE, 2.6), init(ALPHA, .75), color(TEAL)],
                            [op('C_OP_BasicMovement'), op('C_OP_Decay'), *breathe(.12, .7), grow(1, .72)], [sprites('ring', flat=True, bright=1.2)], most=5),
@@ -306,7 +320,7 @@ SYSTEMS = {
     'gravity_motes': motes('dot', 24, (2, 4), (1.6, 2.6), disc(0, .97, up=(24, 62)), (TEAL, MINT), z=(2, 10), most=64),
 
     'frozen': ground('frost', ICE, alpha=.8, fade=.8, children=('frozen_chill', 'frozen_snow', 'frozen_mist', 'frozen_ice')),
-    'frozen_chill': ground('ring', SNOW, z=3, fade=.8, alpha=.55, ops=[pulse(ALPHA, .7, .8)]),
+    'frozen_chill': ground('fill', SKY, fade=.8, alpha=.8, ops=[pulse(ALPHA, .2, .8)]),
     'frozen_snow': motes('flake', 20, (1.8, 4.2), (2.2, 3.4), disc(.05, .95, up=(-20, -34)), (ICE, SNOW), z=(70, 104), spin=(-90, 90), add=False, bright=1.4, most=72),
     'frozen_mist': motes('puff', 9, (34, 58), (2.0, 3.2), disc(.1, .8, out=(.02, .10)), (ICE, SNOW), alpha=(.14, .26), z=(8, 16), spin=(-20, 20), add=False, bright=1.0, most=30, fades=(.4, .6)),
     'frozen_ice': system(once(), [op('C_INIT_CreateWithinSphereTransform'), init(0, 1), init(LIFE, 60), color((255, 255, 255))], [op('C_OP_InterpolateRadius', m_flStartScale=.02, m_flEndScale=1.0, m_flEndTime=.012, m_flBias=.75)], model('ice_crystals'), most=1),
@@ -320,21 +334,22 @@ SYSTEMS = {
     'storm': ground('arcs', VOLT, alpha=.8, fade=.3, children=('storm_arcs', 'storm_field', 'storm_cloud', 'storm_flash')),
     'storm_arcs': system(steady(13), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 3)), init(0, radius(RIM)), init(LIFE, (.06, .16)), init(ALPHA, (.5, 1)), init(ROTATION, (0, 360)), color(VOLT, SPARK)],
                          [op('C_OP_Decay'), *breathe(.05, .4)], [sprites('arcs', flat=True, bright=2.4, bias=6.0)], most=4),
-    'storm_field': ground('zone', VOLT, alpha=.22, fade=.5, z=1.5),
+    'storm_field': ground('fill', VOLT, alpha=.6, fade=.5),
     'storm_cloud': motes('puff', 9, (46, 78), (2.4, 3.4), disc(.02, .5), ((34, 40, 60), (78, 88, 122)), alpha=(.55, .85), z=(150, 176), spin=(-16, 16), add=False, bright=1.0, most=30, fades=(.35, .5)),
     'storm_flash': motes('dot', 2.2, (50, 90), (.08, .2), disc(0, .4), (VOLT, SPARK), alpha=(.35, .7), z=(150, 176), most=6, bright=2),
 
     'firerain': ground('scorch', (255, 255, 255), fade=.3, ops=[pulse(ALPHA, .4, 1.6)], children=('firerain_ring', 'firerain_fall', 'firerain_sparks')),
-    'firerain_ring': ground('ring', EMBER, fade=.15),
+    'firerain_ring': ground('fill', EMBER, fade=.15),
     'firerain_fall': motes('dot', 34, (6, 10), (.5, .62), disc(.05, .95, up=(-300, -350)), (EMBER, GOLD), z=(170, 200), most=32, fades=(.2, .1), draw=streaks('dot', 1.1, 5, .32)),
     'firerain_sparks': motes('dot', 34, (1.4, 3), (.6, 1.3), disc(.05, .95, up=(30, 90)), (EMBER, GOLD), z=(2, 6), most=48, bright=3),
 
-    'heal': ground('ring', HEAL, fade=.5, alpha=.7, follow=True, ops=[pulse(ALPHA, .5, .7)], children=('heal_plus', 'heal_motes')),
+    'heal': ground('fill', HEAL, fade=.5, alpha=.9, follow=True, ops=[pulse(ALPHA, .3, .7)], children=('heal_plus', 'heal_motes')),
     'heal_plus': motes('plus', 9, (3.2, 6), (1.6, 2.6), disc(.1, .95, up=(26, 48)), (HEAL, LEAF), z=(8, 40), add=False, bright=1.5, most=28, fades=(.15, .5)),
     'heal_motes': motes('dot', 16, (1.4, 2.8), (1.4, 2.4), disc(0, .95, up=(20, 60)), (HEAL, LEAF), z=(2, 12), most=40),
-    'heal_chicken': ground('ring', HEAL, fade=.5, alpha=.7, follow=True, ops=[pulse(ALPHA, .5, .7)], children=('heal_chicken_plus',)),
+    'heal_chicken': ground('fill', HEAL, fade=.5, alpha=.8, follow=True, ops=[pulse(ALPHA, .3, .7)], children=('heal_chicken_plus',)),
     'heal_chicken_plus': motes('plus', 3, (1.1, 2), (.9, 1.4), disc(.1, .6, up=(12, 22)), (HEAL, LEAF), z=(8, 18), add=False, bright=1.5, most=6, fades=(.15, .5), ops=[op('C_OP_PositionLock')]),
-    'toxic': ground('ring', TOXIC, fade=.5, alpha=.7, ops=[pulse(ALPHA, .5, .7)], children=('toxic_skulls', 'toxic_bubbles')),
+    'heal_tick': body('plus', once(4), (2.4, 4.0), (.5, .8), (HEAL, LEAF), box=(10, 18), z=(6, 30), up=(34, 60), bright=1.6, most=4, fades=(.08, .5)),
+    'toxic': ground('fill', TOXIC, fade=.5, alpha=.9, ops=[pulse(ALPHA, .3, .7)], children=('toxic_skulls', 'toxic_bubbles')),
     'toxic_skulls': motes('skull', 5, (5, 9), (1.8, 2.8), disc(.1, .95, up=(20, 38)), (TOXIC, HAZE), z=(20, 60), add=False, bright=1.3, most=18, fades=(.2, .5)),
     'toxic_bubbles': motes('dot', 20, (1.6, 4), (1.2, 2.2), disc(0, .97, up=(16, 50)), (TOXIC, HAZE), z=(2, 12), most=48),
 
@@ -354,14 +369,32 @@ SYSTEMS = {
     'blink_in_mark': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, -4)), init(0, 52), init(LIFE, 1.2), init(ALPHA, 1), init(SPIN, 260), color(VIOLET)],
                             [op('C_OP_Decay'), op('C_OP_SpinUpdate'), *breathe(.03, .6), grow(1.1, .75)], [decal('swirl')], most=1),
 
-    'dash': wind((0, 0, 40), 5.5, children=('dash_low', 'dash_left', 'dash_right', 'dash_streaks', 'dash_ring', 'dash_puff')),
+    'dash': wind((0, 0, 40), 5.5, children=('dash_low', 'dash_left', 'dash_right', 'dash_streaks', 'dash_ring')),
     'dash_low': wind((0, 0, 12), 4.5),
     'dash_left': wind((0, 13, 56), 3.5),
     'dash_right': wind((0, -13, 26), 3.5),
     'dash_streaks': body('dot', steady(90, .3), (1.0, 2.2), (.22, .45), (SNOW, (200, 226, 244)), box=(8, 26), z=(4, 68), alpha=(.45, .8), extra=[op('C_INIT_InheritVelocity', m_flVelocityScale=.35)], draw=[near(*streaks('dot', .35, 1.6, .45), .012, .03)], most=30, fades=(.1, .6)),
     'dash_ring': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 6)), init(0, 46), init(LIFE, .4), init(ALPHA, .7), color(SNOW)],
-                        [op('C_OP_Decay'), *breathe(.02, .75), op('C_OP_InterpolateRadius', m_flStartScale=.2, m_flEndScale=1.0, m_flBias=.75)], [sprites('ring', flat=True, bright=1.3)], most=1),
+                        [op('C_OP_Decay'), *breathe(.02, .75), op('C_OP_InterpolateRadius', m_flStartScale=.2, m_flEndScale=1.0, m_flBias=.75)], [sprites('ring', flat=True, bright=1.3)], ('dash_puff',), most=1),
     'dash_puff': body('', once(9), (9, 16), (.45, .9), ((196, 204, 212), (232, 236, 240)), box=(4, 16), z=(0, 12), out=(40, 110), alpha=(.2, .38), spin=(-60, 60), drag=.09, ops=[grow(.6, 1.8)], extra=[SHEET], draw=smoke(), most=9, fades=(.05, .75)),
+
+    'aura_push': wind((10, 10, 58), 6.5, children=('push_left', 'push_low', 'push_back', 'push_streaks', 'push_wave', 'push_puff'), seconds=0),
+    'push_left': wind((-10, 10, 20), 5.5, seconds=0),
+    'push_low': wind((10, -10, 32), 5.5, seconds=0),
+    'push_back': wind((-10, -10, 48), 6.5, seconds=0),
+    'push_streaks': body('dot', 70, (1.0, 2.2), (.22, .45), (SNOW, (200, 226, 244)), box=(8, 26), z=(4, 68), alpha=(.45, .8), extra=[op('C_INIT_InheritVelocity', m_flVelocityScale=.35)], draw=[near(*streaks('dot', .35, 1.6, .45), .012, .03)], most=30, fades=(.1, .6)),
+    'push_wave': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 6)), init(0, 64), init(LIFE, .45), init(ALPHA, .8), color(SNOW)],
+                        [op('C_OP_Decay'), *breathe(.02, .75), op('C_OP_InterpolateRadius', m_flStartScale=.2, m_flEndScale=1.0, m_flBias=.75)], [sprites('ring', flat=True, bright=1.3)], most=1),
+    'push_puff': body('', once(10), (10, 18), (.45, .9), ((196, 204, 212), (232, 236, 240)), box=(4, 18), z=(0, 14), out=(50, 130), alpha=(.22, .4), spin=(-60, 60), drag=.09, ops=[grow(.6, 1.9)], extra=[SHEET], draw=smoke(), most=10, fades=(.05, .75)),
+
+    'aura_jetpack': jet(0, 'dot', 60, (1.7, 2.5), (.05, .09), ((255, 226, 170), SNOW), (110, 170), ops=[op('C_OP_PositionLock'), grow(1, .35)], most=8, children=('jet_core', 'jet_fire_left', 'jet_fire_right', 'jet_embers', 'jet_smoke')),
+    'jet_core': jet(1, 'dot', 60, (1.7, 2.5), (.05, .09), ((255, 226, 170), SNOW), (110, 170), ops=[op('C_OP_PositionLock'), grow(1, .35)], most=8),
+    'jet_fire_left': jet(0, 'flame', 110, (6, 10), (.3, .52), ((255, 84, 16), (255, 180, 60)), (90, 170), ops=[*breathe(.05, .7), grow(1, .45)], extra=[op('C_INIT_RandomYawFlip')], most=60, children=('jet_trail_left',)),
+    'jet_fire_right': jet(1, 'flame', 110, (6, 10), (.3, .52), ((255, 84, 16), (255, 180, 60)), (90, 170), ops=[*breathe(.05, .7), grow(1, .45)], extra=[op('C_INIT_RandomYawFlip')], most=60, children=('jet_trail_right',)),
+    'jet_trail_left': jet(0, '', 64, 3.2, .5, ((255, 116, 26),), (60, 60), ops=[*breathe(.04, .9), grow(1, .2)], draw=FIRE_TRAIL, most=40),
+    'jet_trail_right': jet(1, '', 64, 3.2, .5, ((255, 116, 26),), (60, 60), ops=[*breathe(.04, .9), grow(1, .2)], draw=FIRE_TRAIL, most=40),
+    'jet_embers': jet(0, 'dot', 34, (.8, 1.7), (.5, 1.0), (EMBER, GOLD), (90, 220), ops=[*breathe(.02, .5)], extra=[drift((-30, -30, -20), (30, 30, 20))], draw=streaks('dot', .1, 4, .6), most=36),
+    'jet_smoke': jet(1, '', 16, (6, 10), (.8, 1.3), ((70, 66, 64), (120, 114, 110)), (60, 110), ops=[*breathe(.3, .6), grow(.7, 2.2)], extra=[SHEET, init(ALPHA, (.2, .34))], draw=smoke(), most=22),
 
     'phoenix': system(once(), [op('C_INIT_CreateWithinSphereTransform', m_LocalCoordinateSystemSpeedMin=[0.0, 0.0, 62.0], m_LocalCoordinateSystemSpeedMax=[0.0, 0.0, 62.0]), offset((0, 0, 52)), init(0, 62), init(LIFE, 1.5), init(ALPHA, 1), color((255, 176, 62))],
                       [op('C_OP_BasicMovement', m_fDrag=.035), op('C_OP_Decay'), *breathe(.10, .45), op('C_OP_InterpolateRadius', m_flStartScale=.35, m_flEndScale=1.15, m_flBias=.8)], [sprites('phoenix', bright=2.6)],
@@ -427,13 +460,41 @@ SYSTEMS = {
                            children=('aura_berserker_embers', 'aura_berserker_smoke')),
     'aura_berserker_embers': body('dot', strength(30), (.8, 1.8), (.5, 1.1), (EMBER, GOLD), box=(4, 16), z=(4, 60), up=(50, 130), out=(4, 22), draw=streaks('dot', .1, 4, .6), most=34),
     'aura_berserker_smoke': body('', strength(7), (8, 13), (.7, 1.2), ((30, 12, 10), (66, 30, 24)), box=(0, 9), z=(40, 74), up=(26, 48), alpha=(.25, .45), spin=(-30, 30), ops=[grow(.8, 1.8)], extra=[SHEET], draw=smoke(), most=10, fades=(.3, .6)),
+    'aura_punisher': body('flame', strength(28), (7, 13), (.35, .65), ((255, 176, 0), (255, 226, 70)), box=(3, 13), z=(10, 58), up=(40, 90), alpha=(.45, .85), add=True, bright=1.8, ops=[grow(1.1, .45)], extra=[op('C_INIT_RandomYawFlip')], lock=True, most=28, fades=(.25, .6),
+                          children=('aura_punisher_embers', 'aura_punisher_bolts')),
+    'aura_punisher_embers': body('dot', strength(30), (.8, 1.8), (.5, 1.1), ((255, 196, 30), (255, 244, 170)), box=(4, 16), z=(4, 60), up=(50, 130), out=(4, 22), draw=streaks('dot', .1, 4, .6), most=34),
+    'aura_punisher_bolts': body('bolt', strength(7), (7, 13), (.1, .2), ((255, 214, 40), (255, 250, 200)), box=(9, 17), z=(12, 64), alpha=(.6, 1), add=True, bright=2.6, spin=(-60, 60), lock=True, most=4, fades=(.1, .4)),
+    'aura_regeneration': body('flame', strength(18), (8, 14), (.5, .9), ((24, 190, 70), (90, 255, 130)), box=(4, 14), z=(4, 48), up=(28, 62), alpha=(.28, .6), add=True, bright=1.5, ops=[grow(1.1, .5)], extra=[op('C_INIT_RandomYawFlip')], lock=True, most=20, fades=(.3, .6),
+                              children=('aura_regeneration_plus', 'aura_regeneration_motes')),
+    'aura_regeneration_plus': body('plus', strength(7), (3.2, 5.4), (.8, 1.3), (HEAL, LEAF), box=(11, 20), z=(8, 56), up=(26, 52), alpha=(.8, 1), add=True, bright=2.2, lock=True, most=12, fades=(.2, .4)),
+    'aura_regeneration_motes': body('dot', strength(20), (.8, 1.7), (.6, 1.2), (HEAL, LEAF), box=(6, 18), z=(0, 50), up=(34, 80), draw=streaks('dot', .1, 3.5, .6), most=26),
+
+    'aura_poison': body('bubble', 13, (1.5, 4.4), (.8, 1.3), ((96, 230, 40), (190, 255, 90)), box=(5, 15), z=(12, 52), out=(0, 5), up=(12, 32), alpha=(.75, 1), bright=1.5, ops=[grow(.45, 1.15)], lock=True, most=18, fades=(.15, .12),
+                        children=('aura_poison_drops', 'aura_poison_haze')),
+    'aura_poison_drops': body('dot', 8, (.8, 1.6), (.4, .7), (SLIME, (190, 255, 90)), box=(4, 13), z=(20, 66), up=(10, 40), gravity=-200, alpha=(.8, 1), add=True, bright=2, most=8, fades=(.05, .3)),
+    'aura_poison_haze': body('', 4, (9, 14), (1.1, 1.7), ((60, 130, 30), (120, 190, 60)), box=(0, 10), z=(14, 58), up=(8, 20), alpha=(.10, .20), spin=(-30, 30), ops=[grow(.7, 1.6)], extra=[SHEET], draw=smoke(), lock=True, most=8, fades=(.3, .6)),
+
+    'deathbomb': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 5)), init(0, radius(RIM)), init(LIFE, .55), init(ALPHA, 1), color(RED)],
+                        [op('C_OP_Decay'), *breathe(.02, .35), op('C_OP_InterpolateRadius', m_flStartScale=.04, m_flEndScale=1.0, m_flBias=.7)], [sprites('ring', flat=True, bright=3, bias=6.0)],
+                        ('deathbomb_zone', 'deathbomb_edge', 'deathbomb_glow', 'deathbomb_embers'), most=1, wide=True),
+    'deathbomb_zone': ground('fill', RED, alpha=.26, fade=.12, life=1.4, ops=[op('C_OP_FadeOutSimple', m_flFadeOutTime=.7)], wide=True),
+    'deathbomb_edge': ground('ring', HOT, z=5, fade=.3, bright=2, life=1.4, ops=[op('C_OP_FadeOutSimple', m_flFadeOutTime=.6)], wide=True),
+    'deathbomb_glow': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 30)), init(0, 240), init(LIFE, .4), init(ALPHA, .7), color(RED)],
+                             [op('C_OP_Decay'), *breathe(.02, .85), grow(.5, 1.1)], [sprites('dot', add=True, bright=2.5)], most=1),
+    'deathbomb_embers': body('dot', once(70), (1.6, 3.4), (.5, 1.1), (RED, EMBER), box=(6, 30), z=(4, 40), out=(260, 620), up=(30, 260), gravity=-420, drag=.03, draw=streaks('dot', .2, 5, .6), most=70, fades=(.02, .5)),
+
+    'bond': system(once(24), [along(24, **BOND), init(0, 1), init(ALPHA, .85), taper(ALPHA, (0, 0), (.2, 1), (.8, 1), (1, 0)), color(HEAL)],
+                   [op('C_OP_FadeIn', m_flFadeInTimeMin=.3, m_flFadeInTimeMax=.3, m_bProportional=False), op('C_OP_MaintainSequentialPath', m_flNumToAssign=24.0, m_PathParams={**NOCOPY, **BOND})],
+                   LIGHT_LINE, ('bond_plus',), most=24, before=MEASURE),
+    'bond_plus': system(steady(5), [op('C_INIT_CreateAlongPath', m_fMaxDistance=1.5, m_PathParams={**NOCOPY, **BOND}), init(0, (1.8, 3.0)), init(LIFE, (.7, 1.1)), init(ALPHA, (.8, 1)), color(HEAL, LEAF), drift((-3, -3, 5), (3, 3, 12))],
+                        [rise(0), op('C_OP_Decay'), *breathe(.2, .5)], [sprites('plus', add=True, bright=2)], most=8, before=MEASURE),
 
     'soul': system(once(), [op('C_INIT_CreateWithinSphereTransform'), offset((0, 0, 52)), init(0, 30), init(ALPHA, .85), color(GHOST)],
                    [op('C_OP_FadeIn', m_flFadeInTimeMin=.2, m_flFadeInTimeMax=.2, m_bProportional=False), pulse(ALPHA, .3, 1.6)], [sprites('wisp', add=True, bright=1.8)], ('soul_trail', 'soul_motes'), most=1, follow=True),
     'soul_trail': body('puff', 26, (12, 20), (.5, .9), (SOUL, GHOST), box=(0, 7), z=(30, 60), alpha=(.16, .34), spin=(-60, 60), ops=[grow(1, .3)], add=True, bright=1.2, most=26, fades=(.1, .7)),
     'soul_motes': body('dot', 30, (1, 2.4), (.4, .9), (SOUL, GHOST), box=(4, 18), z=(18, 72), up=(-16, 24), add=True, bright=3, most=30),
 
-    'knife_smoke': system(once(40), [along(40), init(0, 1), init(LIFE, (1.5, 1.9)), init(ALPHA, (.7, .95)), taper(ALPHA, (0, 0), (.22, 1), (.93, 1), (1, 0)), taper(0, (0, .15), (.3, 1), (1, 1)), color((205, 209, 214), (228, 228, 226)), drift((-5, -5, -3), (5, 5, 9))],
+    'knife_smoke': system(once(40), [along(40), init(0, 1), init(LIFE, (1.5, 1.9)), init(ALPHA, (.5, .68)), taper(ALPHA, (0, 0), (.22, 1), (.93, 1), (1, 0)), taper(0, (0, .15), (.3, 1), (1, 1)), color((205, 209, 214), (228, 228, 226)), drift((-5, -5, -3), (5, 5, 9))],
                           [rise(0, drag=.04, gravity=4), op('C_OP_Decay'), op('C_OP_FadeOutSimple', m_flFadeOutTime=.75), op('C_OP_InterpolateRadius', m_flStartScale=1.0, m_flEndScale=3.4, m_flBias=.6)],
                           ribbon('trail', 170, 3), most=40, before=MEASURE),
     'rope': system(once(24), [along(24, **ROPE), init(0, .8), color((255, 255, 255))],
@@ -511,12 +572,20 @@ VMATS = {
                              'TextureSelfIllumMask': '[0.350000 0.350000 0.350000 0.000000]', 'g_flSelfIllumAlbedoFactor': 1.0, 'g_flSelfIllumScale': 1.0}),
     'gold': ('csgo_complex', {**COMPLEX, 'TextureColor': '[0.930000 0.620000 0.170000 0.000000]', 'TextureRoughness': '[0.280000 0.280000 0.280000 0.000000]', 'g_flMetalness': 1.0}),
     'ball': solid('ball', .55, 'ball_n'), 'barrel': solid('barrel', .52, 'barrel_n'), 'steel': solid('steel', .40, metal=1.0), 'rope': solid('rope', .95, 'rope_n'),
+    'barrel_hot': ('csgo_complex', {**COMPLEX, 'F_SELF_ILLUM': 1, 'TextureColor': 'barrel', 'TextureNormal': 'barrel_n', 'TextureRoughness': flat(.52), 'g_vColorTint': '[1.000000 0.360000 0.220000 0.000000]',
+                                    'TextureSelfIllumMask': flat(1), 'g_flSelfIllumAlbedoFactor': 1.0, 'g_flSelfIllumScale': 2.5}),
+    'money': solid('bill', .85),
     'fur': solid('fur', .95), 'fur_pink': solid((.80, .38, .45), .9), 'band': solid((.045, .045, .05), .5), 'felt_purple': solid((.24, .035, .38), .85), 'felt_gold': solid((.80, .50, .04), .8),
+    'suit_white': solid((.78, .79, .81), .38), 'suit_grey': solid((.10, .105, .115), .42, metal=.6), 'stripe': solid((.60, .045, .03), .45), 'visor': solid((.95, .58, .15), .09, metal=1.0),
+    'strap': solid((.030, .030, .034), .85), 'lamp_orange': solid((.95, .45, .03), .55), 'lamp_lens': solid((.62, .64, .66), .12, metal=.8),
+    'lamp_lit': ('csgo_complex', {**COMPLEX, 'F_SELF_ILLUM': 1, 'TextureColor': '[1.000000 0.970000 0.880000 0.000000]', 'TextureRoughness': flat(.3),
+                                  'TextureSelfIllumMask': flat(1), 'g_flSelfIllumAlbedoFactor': 1.0, 'g_flSelfIllumScale': 6.0}),
     'rope_cable': ('cables', {'g_bFogEnabled': 1, 'TextureColor': 'rope', 'TextureNormal': 'rope_n', 'TextureRoughness': flat(.95), 'TextureMetalness': flat(0), 'TextureAmbientOcclusion': flat(1)}),
     'breach_wall': ('csgo_effects', {'F_ADDITIVE_BLEND': 1, 'F_RENDER_BACKFACES': 1, 'F_DO_NOT_CAST_SHADOWS': 1, 'g_bFogEnabled': 0, 'g_flColorBoost': 1.6, 'g_flOpacityScale': 1.0,
                                      'g_vColorTint': '[1.000000 0.480000 0.070000 0.000000]', 'TextureColor': '[1.000000 1.000000 1.000000 0.000000]', 'TextureTranslucency': 'wall',
                                      'g_vTexCoordScrollSpeed': '[0.250 0.000]'}),
     'shell': solid(f'materials/{PACK}/shell.jpg', .42, f'materials/{PACK}/shell_n.jpg'),
+    'headcrab': solid(f'materials/{PACK}/headcrab.jpg', .42, f'materials/{PACK}/headcrab_n.jpg'),
     'timber': solid(f'materials/{PACK}/timber.jpg', .82, f'materials/{PACK}/timber_n.jpg'),
 }
 
@@ -529,10 +598,14 @@ def hull(name, surface):
     return {'_class': 'PhysicsHullFile', 'filename': f'models/{PACK}/{name}.fbx', 'parent_bone': '', 'surface_prop': surface, 'collision_prop': 'default', 'import_scale': 1.0}
 
 
-def box(size, origin, angles=(0, 0, 0)):
-    return {'_class': 'PhysicsShapeBox', 'parent_bone': '', 'surface_prop': 'Wood_Plank', 'collision_prop': 'default', 'origin': [float(x) for x in origin],
+def box(size, origin, angles=(0, 0, 0), surface='Wood_Plank'):
+    return {'_class': 'PhysicsShapeBox', 'parent_bone': '', 'surface_prop': surface, 'collision_prop': 'default', 'origin': [float(x) for x in origin],
             'angles': [float(x) for x in angles], 'dimensions': [float(x) for x in size]}
 
+
+LOOSE = {'_class': 'GameDataList', 'children': [{'_class': 'GenericGameData', 'name': '', 'game_class': 'prop_data', 'game_keys': {
+    'base': 'Cardboard.Small', 'allowstatic': False, 'dmg.bullets': -1.0, 'dmg.club': -1.0, 'dmg.explosive': -1.0, 'dmg.fire': -1.0, 'health': -1.0}}]}
+SKINS = {'barrel': {'barrel': 'barrel_hot'}}
 
 for t in DECALS:
     VMATS['decal_' + t] = ('csgo_projected_decals', {**COMPLEX, 'F_CUTOFF_ANGLE': 1, 'g_flCutoffAngle': 62.0, 'g_flCutoffAngleSoftness': .4, 'TextureColor': 'scorch' if t == 'scorch' else '[1.000000 1.000000 1.000000 0.000000]',
@@ -546,9 +619,17 @@ VMDLS = {
     'turtle_shell': (['shell'], []),
     'baseball': (['ball'], [ballshape(2.3, 'rubber')]),
     'grapple_hook': (['steel', 'rope'], []),
+    'money': (['money'], [box((15.4, 7, 5), (0, 0, 2.5), surface='paper'), LOOSE]),
+    'camera': (['suit_white', 'suit_grey', 'steel', 'lamp_lens', 'stripe'], [box((14, 4.4, 5), (-1, 0, 0), surface='metal')]),
     'barrel': (['barrel', 'steel'], [hull('barrel', 'metal_barrel')]),
     'bunny_ears': (['fur', 'fur_pink', 'band'], []),
     'jester_hat': (['felt_purple', 'felt_gold', 'gold'], []),
+    'astronaut_helmet': (['suit_white', 'visor', 'suit_grey', 'stripe'], []),
+    'astronaut_helmet_mask': (['suit_white', 'visor', 'suit_grey', 'stripe'], []),
+    'headcrab': (['headcrab'], []),
+    'jetpack': (['suit_white', 'stripe', 'suit_grey', 'steel'], []),
+    'headlamp': (['strap', 'lamp_orange', 'suit_grey', 'steel', 'lamp_lens'], []),
+    'headlamp_lit': (['strap', 'lamp_orange', 'suit_grey', 'steel', 'lamp_lens'], []),
 }
 MODEL_HEADER = '<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc41:version{12fc9d44-453a-4ae4-b4d9-7e2ac0bbd4e0} -->\n'
 
@@ -563,9 +644,12 @@ def vmat(shader, values):
 
 
 def vmdl(name, materials, shapes):
-    remaps = [{'from': f'{m}.vmat', 'to': f'materials/{PACK}/{m}.vmat'} for m in materials]
-    nodes = [{'_class': 'RenderMeshList', 'children': [{'_class': 'RenderMeshFile', 'filename': f'models/{PACK}/{name}.fbx', 'import_scale': 1.0}]},
+    lit = name.endswith('_lit')
+    remaps = [{'from': f'{m}.vmat', 'to': f'materials/{PACK}/{"lamp_lit" if lit and m == "lamp_lens" else m}.vmat'} for m in materials]
+    nodes = [{'_class': 'RenderMeshList', 'children': [{'_class': 'RenderMeshFile', 'filename': f'models/{PACK}/{name.removesuffix("_lit")}.fbx', 'import_scale': 1.0}]},
              {'_class': 'MaterialGroupList', 'children': [{'_class': 'DefaultMaterialGroup', 'remaps': remaps, 'use_global_default': False, 'global_default_material': ''}]}]
+    if name in SKINS:
+        nodes[1]['children'].append({'_class': 'MaterialGroup', 'name': 'hot', 'remaps': [{'from': r['to'], 'to': r['to'].replace(f'/{a}.', f'/{b}.')} for r in remaps for a, b in SKINS[name].items() if f'/{a}.' in r['to']]})
     solids = [s for s in shapes if s['_class'].startswith('Physics')]
     if solids:
         nodes.append({'_class': 'PhysicsShapeList', 'children': solids})

@@ -42,7 +42,7 @@
 			m_InputValue = 
 			{
 				m_nType = "PF_TYPE_LITERAL"
-				m_flLiteralValue = 0.22
+				m_flLiteralValue = 0.6
 			}
 			m_nOutputField = 7
 		},
@@ -87,7 +87,7 @@
 			m_vecProjectedMaterials = 
 			[
 				{
-					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_zone.vmat"
+					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_fill.vmat"
 				},
 			]
 			m_bEnableProjectedDepthControls = true

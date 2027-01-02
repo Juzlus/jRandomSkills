@@ -10,6 +10,8 @@ namespace src.player.skills
     public class Pilot : ISkill
     {
         private const Skills skillName = Skills.Pilot;
+        private const string jetpack = "jetpack";
+        private const string flame = "aura_jetpack";
         private static readonly ConcurrentDictionary<uint, Pilot_PlayerInfo> PlayerPilotInfo = [];
         private static readonly List<CCSPlayerController> holderBuffer = [];
 
@@ -58,6 +60,8 @@ namespace src.player.skills
             if (PlayerPilotInfo.TryRemove(player.Key(), out var pilotInfo))
                 ClearTrail(pilotInfo);
 
+            PlayerAura.Set(player, jetpack, false);
+            PlayerAura.Set(player, flame, false);
             SkillUtils.ResetPrintHTML(player);
         }
 
@@ -113,10 +117,13 @@ namespace src.player.skills
                 maximumFuel
             );
 
+            PlayerAura.Set(player, jetpack, true);
+            PlayerAura.Set(player, flame, inUse);
+
             if (inUse)
             {
                 ApplyPilotEffect(player);
-                StartTrail(player, playerPawn, pilotInfo);
+                if (!WorkshopEffects.Ready) StartTrail(player, playerPawn, pilotInfo);
             }
             else
             {

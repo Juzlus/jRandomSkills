@@ -1,0 +1,72 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:modeldoc41:version{12fc9d44-453a-4ae4-b4d9-7e2ac0bbd4e0} -->
+{
+	rootNode = 
+	{
+		_class = "RootNode"
+		children = 
+		[
+			{
+				_class = "RenderMeshList"
+				children = 
+				[
+					{
+						_class = "RenderMeshFile"
+						filename = "models/custom_game/jrandomskills/camera.fbx"
+						import_scale = 1.0
+					},
+				]
+			},
+			{
+				_class = "MaterialGroupList"
+				children = 
+				[
+					{
+						_class = "DefaultMaterialGroup"
+						remaps = 
+						[
+							{
+								from = "suit_white.vmat"
+								to = "materials/custom_game/jrandomskills/suit_white.vmat"
+							},
+							{
+								from = "suit_grey.vmat"
+								to = "materials/custom_game/jrandomskills/suit_grey.vmat"
+							},
+							{
+								from = "steel.vmat"
+								to = "materials/custom_game/jrandomskills/steel.vmat"
+							},
+							{
+								from = "lamp_lens.vmat"
+								to = "materials/custom_game/jrandomskills/lamp_lens.vmat"
+							},
+							{
+								from = "stripe.vmat"
+								to = "materials/custom_game/jrandomskills/stripe.vmat"
+							},
+						]
+						use_global_default = false
+						global_default_material = ""
+					},
+				]
+			},
+			{
+				_class = "PhysicsShapeList"
+				children = 
+				[
+					{
+						_class = "PhysicsShapeBox"
+						parent_bone = ""
+						surface_prop = "metal"
+						collision_prop = "default"
+						origin = [ -1.0, 0.0, 0.0 ]
+						angles = [ 0.0, 0.0, 0.0 ]
+						dimensions = [ 14.0, 4.4, 5.0 ]
+					},
+				]
+			},
+		]
+		model_archetype = ""
+		primary_associated_entity = ""
+	}
+}

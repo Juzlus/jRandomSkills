@@ -23,15 +23,15 @@
 		},
 		{
 			_class = "C_INIT_PositionOffset"
-			m_OffsetMin = [ 0.0, 0.0, 50.0 ]
-			m_OffsetMax = [ 0.0, 0.0, 50.0 ]
+			m_OffsetMin = [ 0.0, 0.0, 16.0 ]
+			m_OffsetMax = [ 0.0, 0.0, 16.0 ]
 		},
 		{
 			_class = "C_INIT_InitFloat"
 			m_InputValue = 
 			{
 				m_nType = "PF_TYPE_LITERAL"
-				m_flLiteralValue = 42.0
+				m_flLiteralValue = 17.0
 			}
 		},
 		{

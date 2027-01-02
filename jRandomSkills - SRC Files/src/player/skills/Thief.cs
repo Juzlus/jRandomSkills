@@ -57,7 +57,7 @@ namespace src.player.skills
 
             var playerPawn = player.PlayerPawn.Value;
             if (playerPawn?.CBodyComponent == null) return;
-            if (player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (!player.IsAlive()) return;
 
             var playerEvent = PlayerManager.GetPlayerFromEvent(player);
             if (playerEvent == null || !playerEvent.IsValid) return;
@@ -182,7 +182,7 @@ namespace src.player.skills
                 pInfo.SpecialSkill = skillName;
 
                 SkillUtils.CloseMenu(p);
-                Instance.SkillAction(enemySkill.ToString(), "EnableSkill", [p]);
+                SkillUtils.ReleaseCurse(playerIndex);
 
                 playerEvent.PrintToChat($" {ChatColors.Green}" + playerEvent.GetTranslation("thief_player_info", e.PlayerName));
 

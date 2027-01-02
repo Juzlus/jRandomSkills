@@ -4,6 +4,7 @@
 
   "adrenaline": "Adrenalin",
   "adrenaline_desc": "Vurduğun düşmanın hızını çalarsın",
+  "adrenaline_enemy_info": "Hızın %{0} düştü",
   "adrenaline_hud": "Hız: +%{0}",
 
   "aimbot": "Aimbot",
@@ -29,9 +30,6 @@
   "areareaper_desc": "Haritadaki bir bomba alanını devre dışı bırak",
   "areareaper_hud": "{0} Bölgesi kapalı",
   "areareaper_incorrect_site": "Böyle bir bomba alanı yok uydurma",
-  "areareaper_no_site": "Haritada bomba alanı bulunamadı",
-  "areareaper_select_info": "Alan seçin:",
-  "areareaper_site_disabled": "{0} Bölgesi kapandı - artık buraya C4 kurulamaz!",
   "areareaper_used_info": "Yeteneğini zaten kullandın!",
   "areareaper_teammates_info": "{0} Bölgesi bomba kurmaya kapatıldı.",
   "areareaper_bombsite_disabled": "Bu bomba alanı kullanıma kapatıldı.",
@@ -55,11 +53,10 @@
   "hunter": "Avcı",
   "hunter_desc": "Canı %{0} ve altına düşen düşmanları radarda görürsün",
 
-  "moneyswap": "Vergi Memuru",
+  "moneyswap": "Para Takası",
   "moneyswap_desc": "Bir düşmanla paranı takasla",
-  "moneyswap_enemy_info": "Maliye kapına dayandı.",
+  "moneyswap_enemy_info": "Bir düşman parasını seninkiyle takasladı.",
   "moneyswap_player_info": "'{0}' ile paranı takasladın.",
-  "moneyswap_select_info": "Birini seçin:",
 
   "baseball": "Beyzbolcu",
   "baseball_desc": "Yanıltıcı bomban duvarlardan seker ve çarptığı düşmanı öldürür",
@@ -80,14 +77,12 @@
 
   "bounty": "Ödül Avı",
   "bounty_desc": "Bir düşmana ödül koy, onu öldüren parayı alır",
-  "bounty_select_info": "Birini seçin:",
   "bounty_player_info": "'{0}' için {1}$ ödül koydun.",
   "bounty_enemy_info": "Başına {0}$ ödül kondu.",
   "bounty_claimed_info": "'{0}' oyuncusunu öldürdün ve {1}$ kazandın.",
 
   "bowlegs": "Çarpık Bacak",
   "bowlegs_desc": "Seçtiğin düşmanın yön tuşları ters çalışır",
-  "bowlegs_select_info": "Birini seçin:",
   "bowlegs_player_info": "'{0}' artık ters yöne gidecek.",
   "bowlegs_enemy_info": "Artık tam tersi yönlere gideceksin ve titreyeceksin.",
   "bowlegs_disable_info": "Bacakların normale döndü.",
@@ -110,7 +105,6 @@
   "carefulbullets_enemy_info": "Mermi kaçırman can yakar.",
   "carefulbullets_disable_info": "Artık mermi kaçırmak can yakmayacak.",
   "carefulbullets_player_info": "'{0}' mermi sıkarken iki kere düşünecek.",
-  "carefulbullets_select_info": "Birini seçin:",
 
   "catapult": "Mancınık",
   "catapult_desc": "Vurduğun rakibi uzaya (yukarı doğru) fırlatma şansın var",
@@ -130,13 +124,19 @@
 
   "coins": "Para Yağmuru",
   "coins_desc": "Öldürdüğün düşman yere para saçar",
+  "colorless": "Renksiz",
+  "colorless_desc": "Seçtiğin düşman oyunu siyah beyaz görür",
+  "colorless_disable_info": "Renkler geri geldi.",
+  "colorless_enemy_info": "Renkleri göremiyorsun.",
+  "colorless_player_info": "'{0}' artık renkleri göremiyor.",
 
   "cutter": "Kasap",
   "cutter_desc": "Bıçakla tek atarsın",
 
   "cypher": "Gözcü",
-  "cypher_desc": "[css_useSkill] tuşuna basarak kamera kur ve kameraya geç",
+  "cypher_desc": "[css_useSkill] tuşuna basarak kamera kur ve kameraya geç, kameranın gördüğü düşman radarda görünür",
   "cypher_nospace": "Kamerayı duvara dik yerleştir",
+  "cypher_break_info": "Ateş edersen kamera kırılır",
   "cypher_hud_date": "TARİH: {0}",
   "cypher_hud_encryption": "ŞİFRELEME: ETKİN",
   "cypher_hud_rec": "REC",
@@ -153,26 +153,24 @@
   "darkness_enemy_info": "Işıklar sönsün.",
   "darkness_disable_info": "Işıklar geldi.",
   "darkness_player_info": "'{0}' ışıkları söndü.",
-  "darkness_select_info": "Birini seçin:",
 
   "deactivator": "Silgi",
   "deactivator_desc": "Bir düşmanın yeteneğini sil",
   "deactivator_enemy_info": "Yeteneğin silindi.",
   "deactivator_player_info": "'{0}' isimli oyuncunun yeteneği silindi.",
-  "deactivator_select_info": "Birini seçin:",
 
   "deaf": "Sağır",
   "deaf_desc": "Bir düşmanı sağır et",
   "deaf_enemy_info": "Kulaklıkların tıkandı.",
   "deaf_disable_info": "Kulakların açıldı.",
   "deaf_player_info": "'{0}' sesleri kapatıldı.",
-  "deaf_select_info": "Birini seçin:",
 
   "disarmament": "Silahsızlandırma",
   "disarmament_desc": "Vurduğunda rakibin elindeki silahı yere düşürme şansın olur",
   "disarmament_desc2": "Silahsızlandırma şansın: %{0}",
+  "disarmament_enemy_info": "Silahın düştü",
 
-  "distancer": "Kronometre",
+  "distancer": "Mesafe Ölçer",
   "distancer_desc": "En yakın düşmanın mesafesini görürsün",
 
   "dash": "Atılma",
@@ -185,7 +183,6 @@
   "duplicator": "Kopyacı",
   "duplicator_desc": "Bir düşmanın yeteneğini kopyala",
   "duplicator_player_info": "'{0}' yeteneği kopyalandı.",
-  "duplicator_select_info": "Birini seçin:",
 
   "dwarf": "Cüce",
   "dwarf_desc": "Rastgele karakter boyutu",
@@ -207,7 +204,6 @@
   "expensiveammo_disable_info": "Mermi yeniden bedava.",
   "expensiveammo_enemy_info": "Her atışın sana {0}$ mal oluyor.",
   "expensiveammo_player_info": "'{0}' her mermisinin parasını ödüyor.",
-  "expensiveammo_select_info": "Birini seçin:",
 
   "explodingbarrel": "Patlayan Varil",
   "explodingbarrel_desc": "[css_useSkill] tuşuna basarak vurulunca patlayan varil koy",
@@ -244,10 +240,10 @@
 
   "frozendecoy": "Buz Kıran",
   "frozendecoy_desc": "Yanıltıcı bomban yakındaki herkesi yavaşlatır",
+  "frozendecoy_enemy_info": "Donduruldun",
 
   "gambler": "Kumarbaz",
   "gambler_desc": "Sunulan listeden bir yetenek seç.",
-  "gambler_select_info": "Birini seçin:",
   "gambler_more": "#00FF00|${0} yenile",
   "gambler_no_money": "Yeterli para yok.",
 
@@ -260,7 +256,6 @@
   "giant_disable_info": "Normal boyutuna döndün.",
   "giant_enemy_info": "{0}x boyutuna büyüdün.",
   "giant_player_info": "'{0}' boyutunu {1}x büyüttün.",
-  "giant_select_info": "Birini seçin:",
 
   "glasscannon": "Cam Top",
   "glasscannon_desc": "Az canla başlarsın ama daha çok hasar verirsin",
@@ -274,7 +269,6 @@
   "glitch_enemy_info": "Radarın kapandı.",
   "glitch_disable_info": "Radarın açıldı.",
   "glitch_player_info": "'{0}' radarı kapandı.",
-  "glitch_select_info": "Birini seçin:",
 
   "glue": "Yapıştırıcı",
   "glue_desc": "Bomban duvara yapışır",
@@ -322,6 +316,7 @@
   "hotbomb_hint": "C4 ÇOK SICAK!",
   "hotbomb_disable_info": "C4 soğudu.",
   "hotbomb_hud": "C4 taşıyıcıya {1} hasar/{0} sn'de",
+  "hotbomb_enemy_info": "C4 seni yakıyor: -{0} can",
 
   "iana": "Hologram",
   "iana_desc": "[css_useSkill] ile {0} saniye hologram olarak keşfe çık, silah kullanamazsın. Bedenin yerinde kalır; tekrar basınca ya da vurulunca ona dönersin",
@@ -339,11 +334,10 @@
   "impostor_desc": "Düşman modeline dönüşürsün",
 
   "infiniteammo": "Sınırsız Mermi",
-  "infiniteammo_desc": "Silahlarının mermisi sınırsız",
+  "infiniteammo_desc": "Mermin ve bombaların bitmez",
 
   "inheritance": "Miras",
   "inheritance_desc": "Bir takım arkadaşın öldüğünde yeteneğini devralabilirsin",
-  "inheritance_select_info": "Birini seçin:",
   "inheritance_player_info": "'{0}' yeteneğini devraldın.",
 
   "jackal": "İzci",
@@ -354,7 +348,6 @@
   "jammer_enemy_info": "Nişangahın kapatıldı.",
   "jammer_disable_info": "Nişangahın açıldı.",
   "jammer_player_info": "'{0}' isimli oyuncunun nişangahı kapatıldı.",
-  "jammer_select_info": "Birini seçin:",
 
   "jester": "Soytarı",
   "jester_desc": "Soytarı modunda hasar alamaz ve veremezsin, mod birkaç saniyede bir değişir",
@@ -364,7 +357,6 @@
 
   "jetkick": "Jetkick",
   "jetkick_desc": "Seçtiğin rakibi her atışı geriye iter",
-  "jetkick_select_info": "Birini seçin:",
   "jetkick_player_info": "'{0}' adlı oyuncuya jetkick uygulandı.",
   "jetkick_enemy_info": "Her atış seni geriye doğru iter",
   "jetkick_disable_info": "Geri tepmen normale döndü.",
@@ -374,14 +366,12 @@
   "jumpban_enemy_info": "Bacakların kesildi.",
   "jumpban_disable_info": "Tekrar zıplayabilirsin.",
   "jumpban_player_info": "'{0}' artık zıplayamaz.",
-  "jumpban_select_info": "Birini seçin:",
 
   "jumpcurse": "Zıplama Laneti",
   "jumpcurse_desc": "Seçtiğin rakip, takım arkadaşlarıyla zıpladıkça zıplar",
   "jumpcurse_disable_info": "Kendin için zıplayabilirsin.",
   "jumpcurse_enemy_info": "Takım arkadaşların zıpladıkça sen de zıplıyorsun.",
   "jumpcurse_player_info": "'{0}' takımıyla birlikte zıplıyor.",
-  "jumpcurse_select_info": "Birini seçin:",
 
   "jumpingjack": "Zıpzıp Jack",
   "jumpingjack_desc": "Zıplamak canını yeniler",
@@ -402,7 +392,6 @@
   "lifeswap_desc": "Bir düşmanla canını takasla",
   "lifeswap_enemy_info": "Birisi canını çaldı.",
   "lifeswap_player_info": "'{0}' ile canını takasladın.",
-  "lifeswap_select_info": "Birini seçin:",
 
   "longknife": "Uzun Bıçak",
   "longknife_desc": "Bıçağın uzaktaki rakibe hasar verebilir",
@@ -421,7 +410,6 @@
   "magnifier_enemy_info": "Görüşün bozuldu!",
   "magnifier_disable_info": "Görüşün düzeldi",
   "magnifier_player_info": "'{0}' isimli oyuncunun ekranı yakınlaştırıldı.",
-  "magnifier_select_info": "Birini seçin:",
 
   "medic": "Sıhhiye",
   "medic_desc": "[css_useSkill] tuşuna basarak kendine anında 50 HP bas",
@@ -433,7 +421,6 @@
   "bankrupt_desc": "Tüm parasını kaybedecek bir düşman seç",
   "bankrupt_enemy_info": "İflas ettin!",
   "bankrupt_player_info": "'{0}' iflas etti.",
-  "bankrupt_select_info": "Birini seçin:",
 
   "deathbomb": "Canlı Bomba",
   "deathbomb_desc": "Öldüğünde patlayıp etrafındakilere hasar verirsin",
@@ -445,7 +432,6 @@
 
   "nemesis": "Ezeli Rakip",
   "nemesis_desc": "İşaretlediğin düşman herkesten daha fazla hasar alır",
-  "nemesis_select_info": "Birini seçin:",
   "nemesis_player_info": "'{0}' artık herkesten daha fazla hasar alacak.",
   "nemesis_enemy_info": "İşaretlendin, artık herkesten daha fazla hasar alıyorsun.",
 
@@ -454,7 +440,6 @@
   "nightmare_disable_info": "Kabus sona erdi.",
   "nightmare_enemy_info": "Gözlerini bir kabus bürüdü.",
   "nightmare_player_info": "'{0}' oyuncusuna kabus gördürdün.",
-  "nightmare_select_info": "Birini seçin:",
 
   "ninja": "Ninja",
   "ninja_desc": "Sabit durmak, eğilmek ve bıçak tutmak görünmezliğini %33 artırır",
@@ -462,11 +447,10 @@
 
   "partner": "Partner",
   "partner_desc": "Seçtiğin takım arkadaşına yakın kaldıkça ikinizin de canı yenilenir",
-  "partner_select_info": "Bir takım arkadaşı seçin:",
   "partner_player_info": "'{0}' artık partnerin.",
   "partner_teammate_info": "'{0}' seni partneri olarak seçti.",
   "partner_no_teammates": "Seçilecek takım arkadaşı yok.",
-  "partner_dead_info": "Partnerin öldü",
+  "partner_dead_info": "Partnerin öldü, {0} sn sonra yenisini seçebilirsin",
 
   "nonades": "Bomba Geçirmez",
   "nonades_desc": "Bombalar sana hasar vermez",
@@ -514,7 +498,6 @@
   "poison_enemy_info": "Zehirlendin.",
   "poison_disable_info": "Zehire bağışıklık kazandın",
   "poison_player_info": "'{0}' isimli oyuncu zehirlendi.",
-  "poison_select_info": "Birini seçin:",
   "poison_hud": "Zehir {0} sn'de {1} hasar ({2} cana kadar)",
 
   "primaryban": "Tüfek Yasak",
@@ -522,13 +505,12 @@
   "primaryban_enemy_info": "Tüfek kullanmayı unuttun",
   "primaryban_disable_info": "Tüfek kullanabilirsin",
   "primaryban_player_info": "'{0}' artık tüfek kullanamaz.",
-  "primaryban_select_info": "Birini seçin:",
 
   "prosthesis": "Protez",
   "prosthesis_desc": "Kolların ve bacakların kurşun geçirmez",
 
   "punisher": "İntikam",
-  "punisher_desc": "Aldığın hasarı biriktirir, sonraki vuruşunda geri verirsin",
+  "punisher_desc": "Aldığın hasarı biriktirir, sonraki vuruşunda geri verir ve o kadar can kazanırsın",
   "punisher_released_info": "{0} ekstra hasar verdin ve o kadar can kazandın.",
   "punisher_hud": "Biriken öfke: {0}",
 
@@ -586,10 +568,12 @@
 
   "robinhood": "Robin Hood",
   "robinhood_desc": "Düşmana hasar vermek onun parasını çalar",
+  "robinhood_hud": "Çalınan: {1}$ ({0} vuruş)",
 
   "rubber": "Lastik Mermi",
   "rubber_desc": "Mermin isabet edeni yavaşlatır",
   "rubber_hud": "Vurduğunu {0} sn %{1} yavaşlatır",
+  "rubber_enemy_info": "Yavaşlatıldın",
 
   "saper": "İstihkamcı",
   "saper_desc": "Bombayı daha hızlı kurar ve imha edersin",
@@ -607,6 +591,10 @@
 
   "silent": "Sessiz",
   "silent_desc": "Ayak ve zıplama sesini kimse duyamaz",
+  "sizethief": "Boy Hırsızı",
+  "sizethief_desc": "Vurduğun düşman büyür, sen küçülürsün",
+  "sizethief_hud": "Boy: %{0}",
+  "sizethief_enemy_info": "Boyun %{0} büyüdü",
 
   "smoker": "Tiryaki",
   "smoker_desc": "Attığın sis asla bitmez",
@@ -650,7 +638,6 @@
   "thief_desc": "Bir düşmanın yeteneğini çal",
   "thief_enemy_info": "Yeteneğin çalındı.",
   "thief_player_info": "'{0}' isimli oyuncunun yeteneği çalındı.",
-  "thief_select_info": "Birini seçin:",
   "thief_incorrect_skill": "Bu yetenek çalınamaz!",
 
   "thirdeye": "Üçüncü Göz",
@@ -668,13 +655,15 @@
 
   "titan": "Titan",
   "titan_desc": "Büyürsün, canın ve hasarın artar",
+  "titan_hud": "Boy: %{0} · Can: {1} · Hasar: +%{2}",
 
   "toxicsmoke": "Zehirli Sis",
   "toxicsmoke_desc": "Sis bomban hasar verir",
   "toxicsmoke_hud": "Hasar: {0}/sn",
+  "toxicsmoke_enemy_info": "Zehirli dumandasın: -{0} can",
 
   "tripwire": "Tel Tuzağı",
-  "tripwire_desc": "[css_useSkill] tuşuna basarak iki duvar arasına tel ger, değen düşman radarda görünür",
+  "tripwire_desc": "[css_useSkill] tuşuna basarak iki duvar arasına tel ger, değen düşman yavaşlar ve radarda görünür",
   "tripwire_no_wall_info": "İki yanında da yeterince yakın duvar yok.",
   "tripwire_placed_info": "Tel gerildi.",
   "tripwire_triggered_info": "'{0}' teline takıldı.",
@@ -691,9 +680,10 @@
 
   "voodoo": "Vudu",
   "voodoo_desc": "Aldığın hasarın bir kısmını işaretlediğin düşman da alır",
-  "voodoo_select_info": "Birini seçin:",
   "voodoo_player_info": "'{0}' oyuncusunu kendine bağladın.",
   "voodoo_enemy_info": "Bir düşman seni vudu bebeği yaptı: o hasar aldıkça sen de hasar alırsın.",
+  "voodoo_hud": "Yansıyan hasar: {0} (%{1})",
+  "voodoo_hit": "{0} hasar yedin",
 
   "wallhack": "Wallhack",
   "wallhack_desc": "Düşmanları duvar arkasından görürsün",
@@ -718,14 +708,12 @@
   "wildthrow_player_info": "'{0}' tüm taktiklerini unuttu.",
   "wildthrow_enemy_info": "Bomba atarken çok heyecanlanıyorsun.",
   "wildthrow_disable_info": "Bomban tekrardan düzgün.",
-  "wildthrow_select_info": "Birini seçin:",
 
   "zeus": "Zeus",
   "zeus_desc": "Zeus x27 anında şarj olur",
 
   "your_skill": "Yeteneğin",
   "enemy_skill": "Düşmanın yeteneği",
-  "observer_skill": "Yetenek sahibi",
   "welcome_message": "{PLAYER}, {SERVER_NAME} sunucusuna hoş geldin!\nGüncel jRandomSkills versiyonu: {VERSION} ({SKILLS_COUNT} yetenek).\n\nOrijinal yapımcı:\n{AUTHOR1}\nGeliştiren:\n{AUTHOR2}\nResmi Discord: https://discord.gg/9H8EZYBpPF",
   "drawing_skill": "Yetenek çarkı dönüyor...",
   "disabled_weapon": "Bu silahı kullanamazsın",
@@ -735,12 +723,15 @@
   "active_hud_info": "{0} milisaniye daha aktif",
 
   "skills_menu": "Yetenek Listesi",
+  "skills_menu_all": "Tümü",
+  "skills_search": "Yetenek ara",
+  "skills_search_type": "Sohbete yaz…",
+  "skills_search_none": "Sonuç yok",
   "language_name": "Türkçe",
   "language_menu": "Dil Seçimi",
   "language_changed": "Dil değiştirildi: {0}",
   "no_player": "Eşleşen oyuncu yok.",
   "duplicate_player": "Aynı isimde birden fazla oyuncu bulundu.",
-  "selectplayerskill_command": "Sohbete /t yazın",
   "selectplayerskill_incorrect_enemy_index": "Seçilecek oyuncu yok.",
   "curse_limit_info": "'{0}' üzerindeki lanet sınırı doldu, başka bir oyuncu seç",
 
@@ -790,14 +781,13 @@
   "rarity_legendary": "Efsanevi",
   "hud_edit_title": "HUD düzenleyici",
   "hud_edit_hint": "Ekranda bir kareye tıkla, seçili öğe oraya taşınır",
-  "hud_edit_elements": "Öğeler",
   "hud_edit_size": "Boyut",
-  "hud_edit_background": "Arka plan",
+  "hud_edit_background": "Opaklık (%)",
   "hud_edit_position": "Konum",
   "hud_edit_default": "Varsayılan",
   "hud_edit_center": "Ortala",
   "hud_edit_all": "Tüm öğeler",
-  "hud_edit_apply": "Bu boyut ve arka planı uygula",
+  "hud_edit_apply": "Bu ayarları uygula",
   "hud_edit_reset": "Sıfırla",
   "hud_edit_side": "Pencereyi karşı tarafa al",
   "hud_edit_el_skill": "Yetenek paneli",
@@ -811,7 +801,7 @@
   "bot_placed": "Bot konumunuza yerleştirildi.",
   "selectplayerskill_used_info": "Yeteneğin zaten kullanıldı.",
   "secondwind": "İkinci Nefes",
-  "secondwind_desc": "Round başına bir kez, sizi {0} CAN veya altına düşürecek bir vuruş anında {1} CAN iyileştirir ve {3} sn boyunca aldığınız hasarı %{2} azaltır",
+  "secondwind_desc": "Turda bir kez: canın {0} altına düşerken {1} can kazanırsın ve {3} sn %{2} az hasar alırsın",
   "secondwind_triggered": "İkinci Nefes devreye girdi!",
   "scavenger": "Çöpçü",
   "scavenger_desc": "Her öldürme {0} CAN yeniler ve size {1}$ verir",

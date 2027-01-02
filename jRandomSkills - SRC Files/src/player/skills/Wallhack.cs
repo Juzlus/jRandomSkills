@@ -13,6 +13,9 @@ namespace src.player.skills
         private const Skills skillName = Skills.Wallhack;
         private static readonly ConcurrentDictionary<uint, byte> playersInAction = new();
         private static readonly ConcurrentDictionary<uint, (uint RelayIndex, uint GlowIndex, CsTeam Team)> glows = new();
+        private const int GlowRefreshTicks = 4;
+        private static bool glowsChanged = true;
+        private static int glowStatesTick;
         private static readonly ConcurrentDictionary<uint, DateTime> temporaryBlockList = new();
 
         public static void LoadSkill()
@@ -20,7 +23,6 @@ namespace src.player.skills
             SkillUtils.RegisterSkill(skillName, SkillsInfo.GetValue<string>(skillName, "color"));
         }
 
-        private static readonly Dictionary<uint, jSkill_PlayerInfo?> infoByPawnHandleBuffer = [];
         private static readonly List<(uint Relay, uint Glow, CsTeam Team, bool Showable, bool EntitiesValid)> glowStatesBuffer = [];
 
         public static void CheckTransmit(TransmitList infoList)
@@ -33,38 +35,9 @@ namespace src.player.skills
 
             if (glows.IsEmpty && temporaryBlockList.IsEmpty) return;
 
-            // One pawn->info map per frame instead of a GetPlayers scan per client.
-            var infoByPawnHandle = infoByPawnHandleBuffer;
-            infoByPawnHandle.Clear();
-            foreach (var p in PlayerManager.GetTickPlayers())
-            {
-                if (p == null || !p.IsValid) continue;
-                uint h = p.Pawn.Raw;
-                if (h != 0 && h != 0xFFFFFFFF)
-                    infoByPawnHandle[h] = PlayerManager.GetPlayer(p);
-            }
-
-            var glowStates = glowStatesBuffer;
-            glowStates.Clear();
-            foreach (var kvp in glows)
-            {
-                var glowInfo = kvp.Value;
-                var enemy = PlayerManager.GetController(kvp.Key);
-
-                bool showable = false;
-                if (enemy != null && enemy.IsValid)
-                {
-                    var enemyPawn = enemy.PlayerPawn?.Value;
-                    bool pawnValid = enemyPawn != null && enemyPawn.IsValid;
-                    showable = pawnValid && enemyPawn!.Health > 0 && enemyPawn!.Render.A != 102 && enemyPawn!.Render.A != 128;
-                }
-
-                var relayEntity = Utilities.GetEntityFromIndex<CBaseEntity>((int)glowInfo.RelayIndex);
-                var glowEntity = Utilities.GetEntityFromIndex<CBaseEntity>((int)glowInfo.GlowIndex);
-                bool entitiesValid = relayEntity != null && relayEntity.IsValid && glowEntity != null && glowEntity.IsValid;
-
-                glowStates.Add((glowInfo.RelayIndex, glowInfo.GlowIndex, glowInfo.Team, showable, entitiesValid));
-            }
+            int tick = SkillUtils.Tick;
+            if (glowsChanged || tick - glowStatesTick >= GlowRefreshTicks || tick < glowStatesTick)
+                RefreshGlowStates(tick);
 
             foreach (var (info, player) in infoList)
             {
@@ -76,12 +49,12 @@ namespace src.player.skills
                 {
                     uint targetRaw = player.Pawn.Value?.ObserverServices?.ObserverTarget.Raw ?? 0;
                     if (targetRaw != 0 && targetRaw != 0xFFFFFFFF)
-                        infoByPawnHandle.TryGetValue(targetRaw, out observerInfo);
+                        observerInfo = PlayerManager.GetPlayer(PlayerManager.GetControllerByPawnIndex(targetRaw & 0x7FFF));
                 }
 
                 bool seesGlows = playerInfo?.Skill == skillName || (observerInfo != null && observerInfo?.Skill == skillName);
 
-                foreach (var glow in glowStates)
+                foreach (var glow in glowStatesBuffer)
                 {
                     if (glow.Showable && seesGlows && glow.Team != player.Team) continue;
                     if (!glow.EntitiesValid) continue;
@@ -93,6 +66,26 @@ namespace src.player.skills
 
                 foreach (var kvp in temporaryBlockList)
                     SkillUtils.HideTransmit(info, kvp.Key);
+            }
+        }
+
+        private static void RefreshGlowStates(int tick)
+        {
+            glowsChanged = false;
+            glowStatesTick = tick;
+            glowStatesBuffer.Clear();
+
+            foreach (var (enemyKey, glow) in glows)
+            {
+                var enemyPawn = PlayerManager.GetController(enemyKey) is { IsValid: true } enemy ? enemy.PlayerPawn?.Value : null;
+                bool showable = enemyPawn != null && enemyPawn.IsValid && enemyPawn.Health > 0 && enemyPawn.Render.A is not (102 or 128);
+
+                var relay = Utilities.GetEntityFromIndex<CBaseEntity>((int)glow.RelayIndex);
+                var shine = Utilities.GetEntityFromIndex<CBaseEntity>((int)glow.GlowIndex);
+                bool entitiesValid = relay != null && relay.IsValid && shine != null && shine.IsValid;
+                if (!entitiesValid) glowsChanged = true;
+
+                glowStatesBuffer.Add((glow.RelayIndex, glow.GlowIndex, glow.Team, showable, entitiesValid));
             }
         }
 
@@ -115,6 +108,7 @@ namespace src.player.skills
             }
 
             glows.Clear();
+            glowsChanged = true;
             playersInAction.Clear();
         }
 
@@ -133,6 +127,7 @@ namespace src.player.skills
         private static void RemoveGlow(uint enemyIndex)
         {
             if (!glows.TryRemove(enemyIndex, out var glowInfo)) return;
+            glowsChanged = true;
 
             SkillUtils.SafeKillEntity<CDynamicProp>(glowInfo.GlowIndex);
             SkillUtils.SafeKillEntity<CDynamicProp>(glowInfo.RelayIndex);
@@ -233,6 +228,7 @@ namespace src.player.skills
                 return;
 
             glows.TryAdd(enemy.Key(), (modelRelay.Index, modelGlow.Index, enemy.Team));
+            glowsChanged = true;
 
             var relayEntity = modelRelay.CBodyComponent?.SceneNode?.Owner?.Entity;
             if (relayEntity != null)

@@ -72,7 +72,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo?.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);
@@ -100,7 +103,7 @@ namespace src.player.skills
 
             if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
             {
-                if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+                if (!player.IsValid || !player.IsAlive()) return;
                 if (skillInfo.CanUse)
                 {
                     CCSPlayerController? enemy = GetRandomEnemy(player);
@@ -200,7 +203,7 @@ namespace src.player.skills
             bool haveC4 = false;
 
             var pawn = player.PlayerPawn.Value;
-            if (pawn == null || !pawn.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return (null, haveC4);
+            if (pawn == null || !pawn.IsValid || !player.IsAlive()) return (null, haveC4);
 
             if (pawn.WeaponServices == null) return (null, haveC4);
 
@@ -272,7 +275,7 @@ namespace src.player.skills
             CCSPlayerController[] enemies = [.. PlayerManager.GetTickPlayers().FindAll(e =>
                 e != null && e.IsValid
                 && e.Team != player.Team && e.Team != CsTeam.Spectator && e.Team != CsTeam.None
-                && e.LifeState == (byte)LifeState_t.LIFE_ALIVE
+                && e.IsAlive()
                 && e.PlayerPawn?.Value != null && e.PlayerPawn.Value.IsValid
                 && e.PlayerPawn.Value.Health > 0)];
             if (enemies.Length == 0) return null;

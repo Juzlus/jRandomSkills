@@ -194,6 +194,10 @@ namespace src.utils
             [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
             public Dictionary<string, string> RarityColors { get; set; }
             public int? CurseSkillPerPlayer { get; set; }
+            public float CurseSoundVolume { get; set; }
+            public float TeleportSoundVolume { get; set; }
+            public float SkillReadySoundVolume { get; set; }
+            public float BlockedHitSoundVolume { get; set; }
             public bool ShowDecoyRing { get; set; }
             public WeaponPools Weapons { get; set; }
             public LanguageSystem LanguageSystem { get; set; }
@@ -250,6 +254,10 @@ namespace src.utils
                 };
                 RarityColors = RarityManager.DefaultColors.ToDictionary(entry => entry.Key.ToString(), entry => entry.Value);
                 CurseSkillPerPlayer = null;
+                CurseSoundVolume = .6f;
+                TeleportSoundVolume = .6f;
+                SkillReadySoundVolume = .6f;
+                BlockedHitSoundVolume = .6f;
                 ShowDecoyRing = true;
 
                 Weapons = new WeaponPools

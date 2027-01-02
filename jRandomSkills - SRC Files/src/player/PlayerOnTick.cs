@@ -29,7 +29,9 @@ namespace src.player
             long panoramaStart = PanoramaHud.Enabled ? PerfLog.Start() : 0;
             PanoramaHud.OnTick();
             PerfLog.Sample("OnTick(panorama)", panoramaStart);
+            ObserverSync.OnTick();
             if (!SkillUtils.IsHudFrame()) return;
+            SkillUtils.SyncFadedItems();
             PlayerAura.OnTick();
 
             if (PerfLog.Enabled && SkillUtils.Tick % 1920 == 0 && !PlayerManager.IsServerIdle())
@@ -185,13 +187,6 @@ namespace src.player
 
                     string primaryName = player.GetSkillName(observedSkill.Skill, observedSkill.SkillChance);
                     string primaryColor = observedSkillInfo?.Color ?? SkillsInfo.GetValue<string>(Skills.None, "color");
-                    string pName = System.Net.WebUtility.HtmlEncode(observedSkill.PlayerName);
-
-                    if (pName.Length > 18)
-                        pName = $"{pName[..17]}...";
-
-                    var observerSkill = player.GetTranslationWithoutIlliterate("observer_skill");
-                    infoLine = string.IsNullOrEmpty(observerSkill) ? pName : $"{observerSkill} {pName}";
 
                     if (observedSkill.SpecialSkill == Skills.None || observedSpecialInfo == null)
                         skillLine = $"<font color='{primaryColor}'>{primaryName}</font>";

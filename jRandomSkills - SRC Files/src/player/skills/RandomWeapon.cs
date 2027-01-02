@@ -64,7 +64,10 @@ namespace src.player.skills
                 cooldown = Math.Max(time, 0);
 
                 if (cooldown == 0 && skillInfo.CanUse == false)
+                {
                     skillInfo.CanUse = true;
+                    SkillSounds.Ready(player, skillName);
+                }
             }
 
             var playerInfo = PlayerManager.GetPlayer(player);
@@ -81,7 +84,7 @@ namespace src.player.skills
             if (pawn?.CBodyComponent == null) return;
 
             if (!SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo)) return;
-            if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (!player.IsValid || !player.IsAlive()) return;
 
             if (!skillInfo.CanUse)
             {

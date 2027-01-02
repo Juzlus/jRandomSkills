@@ -48,7 +48,7 @@
 			m_InputValue = 
 			{
 				m_nType = "PF_TYPE_LITERAL"
-				m_flLiteralValue = 0.7
+				m_flLiteralValue = 0.8
 			}
 			m_nOutputField = 7
 		},
@@ -78,8 +78,8 @@
 		{
 			_class = "C_OP_OscillateScalar"
 			m_nField = 7
-			m_RateMin = -0.5
-			m_RateMax = -0.5
+			m_RateMin = -0.3
+			m_RateMax = -0.3
 			m_FrequencyMin = 0.7
 			m_FrequencyMax = 0.7
 			m_bProportional = false
@@ -110,7 +110,7 @@
 			m_vecProjectedMaterials = 
 			[
 				{
-					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_ring.vmat"
+					m_hMaterial = resource:"materials/custom_game/jrandomskills/decal_fill.vmat"
 				},
 			]
 			m_bEnableProjectedDepthControls = true

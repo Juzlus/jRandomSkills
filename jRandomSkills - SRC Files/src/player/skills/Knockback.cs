@@ -34,6 +34,7 @@ namespace src.player.skills
             pawn.AbsVelocity.X += push.X;
             pawn.AbsVelocity.Y += push.Y;
             pawn.AbsVelocity.Z += push.Z;
+            PlayerAura.Wind(player);
 
             float maxSpeed = SkillsInfo.GetValue<float>(skillName, "maxSpeed");
             if (maxSpeed <= 0) return;

@@ -196,7 +196,7 @@ namespace src.player.skills
                 }
 
             if (decoy != null && decoy.IsValid)
-                decoy.EmitSound(zapSound, volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+                SkillSounds.Emit(decoy, WorkshopEffects.SoundOr("thunder", zapSound), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
 
             var owner = PlayerManager.GetController(storm.OwnerKey);
             var ownerPawn = owner?.PlayerPawn?.Value;
@@ -239,7 +239,7 @@ namespace src.player.skills
             taser.AddEntityIOEvent("Kill", taser, taser, "", 1f);
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Rare, float radius = 130f, int damage = 25, int grenadeLimit = 3, float soundVolume = .8f, float lightningHeight = 40f, float lightningPitch = 90f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = false, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 1, Rarity rarity = Rarity.Rare, float radius = 180f, int damage = 35, int grenadeLimit = 3, float soundVolume = .7f, float lightningHeight = 40f, float lightningPitch = 90f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float Radius { get; set; } = radius;
             public int Damage { get; set; } = damage;

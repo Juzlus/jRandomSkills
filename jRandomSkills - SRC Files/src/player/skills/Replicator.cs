@@ -37,7 +37,7 @@ namespace src.player.skills
                 var playerInfo = PlayerManager.GetPlayer(player);
                 if (playerInfo?.Skill == skillName)
                     if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
-                        UpdateHUD(player, skillInfo);
+                        skillInfo.UpdateHud(player, skillName);
             }
         }
 
@@ -59,27 +59,6 @@ namespace src.player.skills
             SkillUtils.ResetPrintHTML(player);
         }
 
-        private static void UpdateHUD(CCSPlayerController player, PlayerSkillInfo skillInfo)
-        {
-            float cooldown = 0;
-            if (skillInfo != null)
-            {
-                float time = (int)Math.Ceiling((skillInfo.Cooldown.AddSeconds(SkillsInfo.GetValue<float>(skillName, "cooldown")) - DateTime.Now).TotalSeconds);
-                cooldown = Math.Max(time, 0);
-
-                if (cooldown == 0 && skillInfo?.CanUse == false)
-                    skillInfo.CanUse = true;
-            }
-
-            var playerInfo = PlayerManager.GetPlayer(player);
-            if (playerInfo == null) return;
-
-            if (cooldown == 0)
-                playerInfo.PrintHTML = null;
-            else
-                playerInfo.PrintHTML = $"{player.GetTranslation("hud_info", $"<font color='#FF0000'>{cooldown}</font>")}";
-        }
-
         public static void UseSkill(CCSPlayerController player)
         {
             var playerPawn = player.PlayerPawn.Value;
@@ -87,7 +66,7 @@ namespace src.player.skills
 
             if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
             {
-                if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+                if (!player.IsValid || !player.IsAlive()) return;
                 if (skillInfo.CanUse)
                 {
                     skillInfo.CanUse = false;
@@ -128,7 +107,7 @@ namespace src.player.skills
 
             if (!consumedReplicas.TryAdd(replica.Index, 0)) return;
 
-            replica.EmitSound("GlassBottle.BulletImpact", volume: SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            SkillSounds.Emit(replica, "GlassBottle.BulletImpact", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
 
             var owner = GetReplicaOwner(replica.Index);
             EntityManager.DestroyEntity(replica.Index);
@@ -152,14 +131,12 @@ namespace src.player.skills
             return PlayerManager.GetController(ownerIndex.Value);
         }
 
-        public class PlayerSkillInfo
+        public class PlayerSkillInfo : SkillCooldown
         {
             public ulong SteamID { get; set; }
-            public bool CanUse { get; set; }
-            public DateTime Cooldown { get; set; }
         }
 
-        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Common, float cooldown = 15f, int yourTeamDamage = 10, int enemyTeamDamage = 20, float soundVolume = 1f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
+        public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = 2, Rarity rarity = Rarity.Common, float cooldown = 15f, int yourTeamDamage = 10, int enemyTeamDamage = 20, float soundVolume = .6f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)
         {
             public float SoundVolume { get; set; } = soundVolume;
             public float Cooldown { get; set; } = cooldown;

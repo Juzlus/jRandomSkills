@@ -1,3 +1,4 @@
+using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Memory.DynamicFunctions;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -10,6 +11,8 @@ namespace src.player.skills
     {
         private const Skills skillName = Skills.Punisher;
 
+        private const string aura = "aura_punisher";
+        private const float auraRage = .15f;
         private static readonly ConcurrentDictionary<uint, float> storedDamage = [];
 
         public static void LoadSkill()
@@ -33,6 +36,13 @@ namespace src.player.skills
         {
             if (!storedDamage.TryGetValue(playerKey, out float stored)) return;
             SkillUtils.SetSkillHud(PlayerManager.GetController(playerKey), "punisher_hud", (int)MathF.Round(stored));
+            Server.NextFrame(() => ShowRage(playerKey));
+        }
+
+        private static void ShowRage(uint playerKey)
+        {
+            float rage = storedDamage.GetValueOrDefault(playerKey) / Math.Max(SkillsInfo.GetValue<float>(skillName, "maxStored"), 1f);
+            PlayerAura.Set(PlayerManager.GetController(playerKey), aura, rage >= auraRage, rage);
         }
 
         public static void DisableSkill(CCSPlayerController player)
@@ -40,6 +50,7 @@ namespace src.player.skills
             if (player == null) return;
 
             storedDamage.TryRemove(player.Key(), out _);
+            PlayerAura.Set(player, aura, false);
             SkillUtils.ResetPrintHTML(player);
         }
 

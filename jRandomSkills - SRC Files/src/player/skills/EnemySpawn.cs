@@ -32,7 +32,7 @@ namespace src.player.skills
                 var playerInfo = PlayerManager.GetPlayer(player);
                 if (playerInfo?.Skill == skillName)
                     if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
-                        UpdateHUD(player, skillInfo);
+                        skillInfo.UpdateHud(player, skillName);
             }
         }
 
@@ -42,7 +42,7 @@ namespace src.player.skills
             SkillPlayerInfo.TryAdd(player.Key(), new PlayerSkillInfo
             {
                 SteamID = player.Key(),
-                CanUse = false,
+                CanUse = cooldownBeforeUse <= 0,
                 Cooldown = cooldownBeforeUse <= 0 ? DateTime.MinValue : Event.GetFreezeTimeEnd().AddSeconds(cooldownBeforeUse - SkillsInfo.GetValue<float>(skillName, "cooldown")),
             });
         }
@@ -53,27 +53,6 @@ namespace src.player.skills
             SkillUtils.ResetPrintHTML(player);
         }
 
-        private static void UpdateHUD(CCSPlayerController player, PlayerSkillInfo skillInfo)
-        {
-            float cooldown = 0;
-            if (skillInfo != null)
-            {
-                float time = (int)Math.Ceiling((skillInfo.Cooldown.AddSeconds(SkillsInfo.GetValue<float>(skillName, "cooldown")) - DateTime.Now).TotalSeconds);
-                cooldown = Math.Max(time, 0);
-
-                if (cooldown == 0 && skillInfo?.CanUse == false)
-                    skillInfo.CanUse = true;
-            }
-
-            var playerInfo = PlayerManager.GetPlayer(player);
-            if (playerInfo == null) return;
-
-            if (cooldown == 0)
-                playerInfo.PrintHTML = null;
-            else
-                playerInfo.PrintHTML = $"{player.GetTranslation("hud_info", $"<font color='#FF0000'>{cooldown}</font>")}";
-        }
-
         public static void UseSkill(CCSPlayerController player)
         {
             var playerPawn = player.PlayerPawn.Value;
@@ -81,7 +60,7 @@ namespace src.player.skills
 
             if (SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo))
             {
-                if (!player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+                if (!player.IsValid || !player.IsAlive()) return;
                 if (skillInfo.CanUse)
                 {
                     skillInfo.CanUse = false;
@@ -95,11 +74,9 @@ namespace src.player.skills
             }
         }
 
-        public class PlayerSkillInfo
+        public class PlayerSkillInfo : SkillCooldown
         {
             public ulong SteamID { get; set; }
-            public bool CanUse { get; set; }
-            public DateTime Cooldown { get; set; }
         }
 
         public class SkillConfig(Skills skill = skillName, bool active = true, CsTeam onlyTeam = CsTeam.None, bool disableOnFreezeTime = true, bool needsTeammates = false, string requiredPermission = "", float? hudDuration = null, float? descriptionHudDuration = null, int maxPerServer = -1, Rarity rarity = Rarity.Uncommon, float cooldown = 15f, float cooldownBeforeUse = 10f) : SkillsInfo.DefaultSkillInfo(skill, active, onlyTeam, disableOnFreezeTime, needsTeammates, requiredPermission, hudDuration, descriptionHudDuration, maxPerServer, rarity)

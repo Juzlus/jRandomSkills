@@ -11,6 +11,7 @@ namespace src.player.skills
     public class Rewind : ISkill
     {
         private const Skills skillName = Skills.Rewind;
+        private const string clickSound = "UIPanorama.generic_button_press";
         private const int DoublePressTicks = 16;
 
         private static readonly ConcurrentDictionary<uint, PlayerSkillInfo> SkillPlayerInfo = [];
@@ -76,7 +77,7 @@ namespace src.player.skills
 
         public static void UseSkill(CCSPlayerController player)
         {
-            if (player == null || !player.IsValid || player.LifeState != (byte)LifeState_t.LIFE_ALIVE) return;
+            if (player == null || !player.IsValid || !player.IsAlive()) return;
             if (!SkillPlayerInfo.TryGetValue(player.Key(), out var skillInfo)) return;
             if (skillInfo.ReturnTick != 0)
             {
@@ -96,7 +97,7 @@ namespace src.player.skills
             skillInfo.Cooldown = DateTime.Now;
 
             SpawnMarker(player, skillInfo);
-            SkillUtils.EmitSoundToPlayer(player, "UIPanorama.buttonclick", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            SkillUtils.EmitSoundToPlayer(player, WorkshopEffects.SoundOr("rewind_mark", clickSound), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
         }
 
         private static void CancelReturn(CCSPlayerController player, PlayerSkillInfo skillInfo)
@@ -107,7 +108,7 @@ namespace src.player.skills
             skillInfo.Mark = null;
             DestroyMarker(skillInfo);
             player.PrintToChat($" {ChatColors.Lime}{player.GetTranslation("rewind_cancel_info")}");
-            SkillUtils.EmitSoundToPlayer(player, "UIPanorama.buttonclick", SkillsInfo.GetValue<float>(skillName, "soundVolume"));
+            SkillUtils.EmitSoundToPlayer(player, WorkshopEffects.SoundOr("rewind_cancel", clickSound), SkillsInfo.GetValue<float>(skillName, "soundVolume"));
         }
 
         public static void OnTick()
@@ -189,7 +190,10 @@ namespace src.player.skills
             float cooldown = Math.Max(time, 0);
 
             if (cooldown == 0 && !skillInfo.CanUse)
+            {
                 skillInfo.CanUse = true;
+                SkillSounds.Ready(player, skillName);
+            }
 
             var playerInfo = PlayerManager.GetPlayer(player);
             if (playerInfo == null) return;

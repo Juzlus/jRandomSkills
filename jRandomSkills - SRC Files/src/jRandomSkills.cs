@@ -31,7 +31,7 @@ namespace src
         public override string ModuleName => "[CS2] [ jRandomSkills ]";
         public override string ModuleAuthor => "D3X (Original), Juzlus (Modifier), ByDexterTR (Contributor)";
         public override string ModuleDescription => "Plugin adds random skills every round for CS2 by D3X. Modified by Juzlus.";
-        public override string ModuleVersion => "1.2.5.b1";
+        public override string ModuleVersion => "1.2.5.b2";
 
         public override void Load(bool hotReload)
         {
@@ -104,15 +104,20 @@ namespace src
             if (param[1] is not string[] commands || commands.Length < 1) return true;
             if (!uint.TryParse(commands[0], out uint victimIndex)) return true;
 
-            var victim = PlayerManager.GetController(victimIndex);
-            if (victim == null || !victim.IsValid) return true;
+            var victim = SkillUtils.GetSelectableEnemies(curser).FirstOrDefault(e => e.Key() == victimIndex);
+            var curserEvent = PlayerManager.GetPlayerFromEvent(curser);
+            if (victim == null)
+            {
+                curserEvent?.PrintToChat($" {ChatColors.Red}{curserEvent.GetTranslation("selectplayerskill_incorrect_enemy_index")}");
+                return false;
+            }
 
+            if (PlayerManager.GetPlayer(curser)?.SkillUsed == true) return true;
             if (SkillUtils.TryClaimCurse(curser.Key(), victim.Key())) return true;
 
             if (!SkillUtils.AnyCurseCapacity(curser))
                 return SkillUtils.TryClaimCurse(curser.Key(), victim.Key(), true);
 
-            var curserEvent = PlayerManager.GetPlayerFromEvent(curser);
             curserEvent?.PrintToChat($" {ChatColors.Red}{curserEvent.GetTranslation("curse_limit_info", victim.PlayerName)}");
             return false;
         }
@@ -132,13 +137,22 @@ namespace src
                 SkillsUsedThisMap.TryAdd(skill, 0);
             }
 
+            if (methodName == "TypeSkill" && param is [CCSPlayerController chooser, ..] && !chooser.IsAlive())
+                return null;
+
             if (SkillUtils.IsCurseSkill(skill))
             {
                 if (methodName == "DisableSkill" && param?.Length > 0 && param[0] is CCSPlayerController curser && curser.IsValid)
+                {
                     SkillUtils.ReleaseCurse(curser.Key());
+                    CurseSounds.Lift(curser);
+                }
 
-                if (methodName == "TypeSkill" && !TryClaimCurseTarget(param))
-                    return null;
+                if (methodName == "TypeSkill")
+                {
+                    if (!TryClaimCurseTarget(param)) return false;
+                    CurseSounds.Cast(skill, param);
+                }
             }
 
             var method = _skillMethodCache.GetOrAdd((skill, methodName), key =>

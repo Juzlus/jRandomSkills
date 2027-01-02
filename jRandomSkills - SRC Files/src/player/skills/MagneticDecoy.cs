@@ -66,7 +66,7 @@ namespace src.player.skills
                 if (player.Team is not (CsTeam.CounterTerrorist or CsTeam.Terrorist)) continue;
 
                 var eventPlayer = PlayerManager.GetPlayerEvent(player);
-                if (eventPlayer == null || !eventPlayer.IsValid) continue;
+                if (eventPlayer == null || !eventPlayer.IsValid || Heavyweight.Resists(eventPlayer)) continue;
 
                 var pawn = eventPlayer.PlayerPawn.Value;
                 if (pawn == null || !pawn.IsValid || pawn.AbsOrigin == null) continue;

@@ -67,6 +67,7 @@ namespace src.player.skills
             float duration = SkillsInfo.GetValue<float>(skillName, "jamSeconds");
             jammedUntilTick[victim.Key()] = SkillUtils.Tick + (int)(duration * 64);
             SetHud(victim.Key(), true);
+            StatusCards.Show(victim.Key(), skillName, null, duration);
 
             var victimEvent = PlayerManager.GetPlayerFromEvent(victim);
             if (victimEvent != null && victimEvent.IsValid)
