@@ -22,7 +22,7 @@ namespace src.utils
 
         private static readonly string[] models =
         [
-            "barricade", "holy_grenade", "baseball", "grapple_hook", "barrel", "bunny_ears", "jester_hat", "turtle_shell", "astronaut_helmet", "astronaut_helmet_mask", "headlamp", "headlamp_lit", "jetpack", "money", "camera", "animset_ct",
+            "barricade", "holy_grenade", "baseball", "grapple_hook", "barrel", "bunny_ears", "jester_hat", "turtle_shell", "astronaut_helmet", "astronaut_helmet_mask", "headlamp", "headlamp_lit", "jetpack", "money", "camera", "headcrab", "animset_ct",
         ];
 
         private static readonly string[] postProcessings =

@@ -1,5 +1,6 @@
 # builds the skill models as FBX: blender --background --factory-startup --python fx_models.py
 # holy_grenade.fbx is made from the game's own grenade, set S2V to Source2Viewer-CLI.exe and CS2_PATH to the game folder to rebuild it
+# headcrab.fbx is made from Half-Life: Alyx, set ALYX_PATH to its folder to rebuild it
 import math
 import os
 import random
@@ -13,6 +14,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector, noise
 
 GAME = os.environ.get('CS2_PATH', r'C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive')
+ALYX = os.environ.get('ALYX_PATH', r'C:\Program Files (x86)\Steam\steamapps\common\Half-Life Alyx')
 VIEWER = os.environ.get('S2V', r'D:\My\S2V\Source2Viewer-CLI.exe')
 PALLET = [(4, 240), (470, 620), (750, 926), (1114, 1329), (1467, 1597), (248, 452), (626, 744), (932, 1108), (1337, 1462), (1624, 1710)]
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Content', 'models', 'custom_game', 'jrandomskills')
@@ -584,6 +586,42 @@ def wall():
 
 
 # the shell hangs on the c4 attachment of the upper spine bone: x is up, y is forward, z is left
+def headcrab():
+    source = tempfile.mkdtemp()
+    pak = os.path.join(ALYX, 'game', 'hlvr', 'pak01_dir.vpk')
+    if not (os.path.isfile(VIEWER) and os.path.isfile(pak)):
+        print('skipped headcrab, Source 2 Viewer or Half-Life: Alyx was not found')
+        return
+    subprocess.run([VIEWER, '-i', pak, '--game', os.path.join(ALYX, 'game', 'hlvr', 'gameinfo.gi'), '-f', 'models/creatures/zombie_classic/zombie_classic.vmdl_c', '-o', source,
+                    '--gltf_export_format', 'glb', '--gltf_export_materials'], capture_output=True, cwd=source)
+    folder = os.path.join(source, 'models', 'creatures', 'zombie_classic')
+    bpy.ops.import_scene.gltf(filepath=os.path.join(folder, 'zombie_classic.glb'))
+    body = next(o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name.endswith('zombie_classic_headcrab'))
+    fewer = body.modifiers.new('fewer', 'DECIMATE')
+    fewer.ratio = .5
+    shown = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    data = shown.to_mesh()
+    uv = data.uv_layers.active.data
+    points = []
+    for v in data.vertices:
+        p = body.matrix_world @ v.co
+        points.append(HEAD @ (Vector((.035 - p.y, p.x, p.z - 1.625)) * 39.3701 * 1.04 + Vector((-.9, 0, 1.6))))
+    m = Mesh('headcrab')
+    for f in data.polygons:
+        m.face([points[v] for v in f.vertices], [uv[k].uv for k in f.loop_indices], smooth=True)
+    for o in list(bpy.context.scene.objects):
+        bpy.data.objects.remove(o)
+    m.save('headcrab')
+    for suffix, part in (('', 'color'), ('_n', 'normal')):
+        file = next(f for f in os.listdir(folder) if f.startswith(f'headcrab_classic_{part}'))
+        image = bpy.data.images.load(os.path.join(folder, file))
+        image.colorspace_settings.name = 'Non-Color'
+        image.scale(1024, 1024)
+        image.file_format = 'JPEG'
+        image.filepath_raw = os.path.join(OUT.replace('models', 'materials'), 'headcrab' + suffix + '.jpg')
+        image.save(quality=92)
+
+
 SPINE = (Matrix.Translation((-2.197727, -7.073534, 1.128739)) @ Quaternion((.714191, .698821, -.022778, -.032574)).to_matrix().to_4x4()).inverted()
 SCUTES = [(0, .70), (0, .35), (0, 0), (0, -.35), (0, -.70)] + [(side * x, y) for side in (-1, 1) for x, y in ((.45, .55), (.56, .18), (.55, -.20), (.42, -.57))]
 
@@ -766,6 +804,6 @@ def jetpack():
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-for build in (grenade, ice, barricade, wall, turtle, baseball, hook, barrel, bunny_ears, jester_hat, astronaut_helmet, astronaut_helmet_mask, headlamp, jetpack, money, camera):
+for build in (grenade, ice, barricade, wall, turtle, baseball, hook, barrel, bunny_ears, jester_hat, astronaut_helmet, astronaut_helmet_mask, headlamp, jetpack, money, camera, headcrab):
     if len(ONLY) == 0 or build.__name__ in ONLY:
         build()

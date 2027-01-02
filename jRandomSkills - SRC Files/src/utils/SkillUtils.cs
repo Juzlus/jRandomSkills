@@ -1066,6 +1066,10 @@ namespace src.utils
                 .Cast<CCSPlayerController>()];
         }
 
+        private const int reviveGraceTicks = 4;
+
+        public static bool InReviveGrace(int revivedTick, int tick) => tick >= revivedTick && tick < revivedTick + reviveGraceTicks;
+
         private static readonly ConcurrentDictionary<uint, int> healthBeforeHit = [];
 
         public static void TrackHealthBeforeHit(CBaseEntity? damagedEntity, CTakeDamageInfo? damageInfo)
@@ -1119,6 +1123,12 @@ namespace src.utils
                     return false;
 
                 if (playerInfo.Skill == Skills.OnlyHead)
+                    return false;
+
+                if (playerInfo.Skill == Skills.SecondLife && SecondLife.JustRevived(victim))
+                    return false;
+
+                if (playerInfo.Skill == Skills.Phoenix && Phoenix.JustRevived(victim))
                     return false;
 
                 if (playerInfo.Skill == Skills.ReactiveArmor && ReactiveArmor.TryAbsorb(holder))

@@ -585,6 +585,7 @@ VMATS = {
                                      'g_vColorTint': '[1.000000 0.480000 0.070000 0.000000]', 'TextureColor': '[1.000000 1.000000 1.000000 0.000000]', 'TextureTranslucency': 'wall',
                                      'g_vTexCoordScrollSpeed': '[0.250 0.000]'}),
     'shell': solid(f'materials/{PACK}/shell.jpg', .42, f'materials/{PACK}/shell_n.jpg'),
+    'headcrab': solid(f'materials/{PACK}/headcrab.jpg', .42, f'materials/{PACK}/headcrab_n.jpg'),
     'timber': solid(f'materials/{PACK}/timber.jpg', .82, f'materials/{PACK}/timber_n.jpg'),
 }
 
@@ -625,6 +626,7 @@ VMDLS = {
     'jester_hat': (['felt_purple', 'felt_gold', 'gold'], []),
     'astronaut_helmet': (['suit_white', 'visor', 'suit_grey', 'stripe'], []),
     'astronaut_helmet_mask': (['suit_white', 'visor', 'suit_grey', 'stripe'], []),
+    'headcrab': (['headcrab'], []),
     'jetpack': (['suit_white', 'stripe', 'suit_grey', 'steel'], []),
     'headlamp': (['strap', 'lamp_orange', 'suit_grey', 'steel', 'lamp_lens'], []),
     'headlamp_lit': (['strap', 'lamp_orange', 'suit_grey', 'steel', 'lamp_lens'], []),

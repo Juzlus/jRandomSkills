@@ -14,6 +14,7 @@ namespace src.player.skills
         private static readonly ConcurrentDictionary<uint, int> zombies = [];
         private static readonly object setLock = new();
         private const string aura = "aura_zombie";
+        private const string headcrab = "headcrab";
 
         public static bool IsZombie(uint playerKey) => zombies.ContainsKey(playerKey);
 
@@ -34,6 +35,7 @@ namespace src.player.skills
             if (player == null || !player.IsValid || player.PlayerPawn.Value == null || !player.PlayerPawn.Value.IsValid) return;
             zombies.TryRemove(player.Key(), out _);
             PlayerAura.Set(player, aura, false);
+            PlayerAura.Set(player, headcrab, false);
             SetPlayerColor(player.PlayerPawn.Value, true);
             ResetHealth(player);
         }
@@ -118,6 +120,7 @@ namespace src.player.skills
                 DropAllBotWeapons(victim);
                 SetPlayerColor(victimPawn, false);
                 PlayerAura.Set(victim, aura, true);
+                PlayerAura.Set(victim, headcrab, true);
                 SkillUtils.SetHealth(victimPawn, zombieHealth, zombieHealth);
                 victim.ExecuteClientCommand("slot3");
 

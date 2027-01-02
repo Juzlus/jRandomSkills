@@ -52,6 +52,12 @@ namespace src.player.skills
 
             if (SkillUtils.IsFriendlyFireBlocked(damageInfo, victimPawn)) return;
 
+            if (JustRevived(victim))
+            {
+                damageInfo.Damage = 0;
+                return;
+            }
+
             if (!SkillUtils.IsPredictedLethal(damageInfo, victimPawn)) return;
 
             if (TryConsumeRevive(victim, victimPawn))
@@ -60,6 +66,9 @@ namespace src.player.skills
 
         public static float NextChance(float chance, float loss) => chance * (1f - Math.Clamp(loss, 0f, 1f));
 
+        public static bool JustRevived(CCSPlayerController? victim) =>
+            victim != null && phoenixTicks.TryGetValue(victim.Key(), out int savedTick) && SkillUtils.InReviveGrace(savedTick, SkillUtils.Tick);
+
         public static bool TryConsumeRevive(CCSPlayerController? victim, CCSPlayerPawn? victimPawn)
         {
             if (victim == null || !victim.IsValid || !victim.PawnIsAlive) return false;
@@ -67,9 +76,6 @@ namespace src.player.skills
 
             var victimInfo = PlayerManager.GetPlayer(PlayerManager.GetPlayerEvent(victim) ?? victim);
             if (victimInfo == null || victimInfo.Skill != skillName) return false;
-
-            if (phoenixTicks.TryGetValue(victim.Key(), out int savedTick) && savedTick + 4 > SkillUtils.Tick)
-                return true;
 
             if (victim.TeamChanged) return false;
             if (victimInfo.SkillChance is float chance)

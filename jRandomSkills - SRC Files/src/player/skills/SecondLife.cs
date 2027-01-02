@@ -44,18 +44,20 @@ namespace src.player.skills
 
             if (SkillUtils.IsFriendlyFireBlocked(damageInfo, victimPawn)) return;
 
-            if (!SkillUtils.IsPredictedLethal(damageInfo, victimPawn)) return;
-
-            if (usedThisRound.TryGetValue(victim.Handle, out int savedTick))
+            if (JustRevived(victim))
             {
-                if (savedTick == SkillUtils.Tick)
-                    damageInfo.Damage = 0;
+                damageInfo.Damage = 0;
                 return;
             }
+
+            if (!SkillUtils.IsPredictedLethal(damageInfo, victimPawn)) return;
 
             if (TryConsumeRevive(victim, victimPawn))
                 damageInfo.Damage = 0;
         }
+
+        public static bool JustRevived(CCSPlayerController? victim) =>
+            victim != null && usedThisRound.TryGetValue(victim.Handle, out int savedTick) && SkillUtils.InReviveGrace(savedTick, SkillUtils.Tick);
 
         public static bool TryConsumeRevive(CCSPlayerController? victim, CCSPlayerPawn? victimPawn)
         {

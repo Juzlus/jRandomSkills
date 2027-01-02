@@ -136,6 +136,15 @@ namespace src.player.skills
             return true;
         }
 
+        public static bool IsHarmlessHit(CBaseEntity? victim, CTakeDamageInfo? damageInfo)
+        {
+            if (jesters.IsEmpty || victim is not { IsValid: true, DesignerName: "player" }) return false;
+            if (damageInfo?.Attacker?.Value is not { IsValid: true, DesignerName: "player" } attackerPawn) return false;
+
+            var attacker = PlayerManager.GetPlayerEvent(attackerPawn.As<CCSPlayerPawn>().Controller.Value?.As<CCSPlayerController>());
+            return Instance.IsPlayerValid(attacker) && IsActiveJester(attacker.Key());
+        }
+
         public static bool IsActiveJester(uint playerIndex)
         {
             if (GetJesterInfo(playerIndex)?.Active != true) return false;

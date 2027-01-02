@@ -217,6 +217,12 @@ namespace src.player
 
         private static void DispatchOnTakeDamage(CBaseEntity damagedEntity, CTakeDamageInfo damageInfo, object[] args, bool post = false)
         {
+            if (!post && Jester.IsHarmlessHit(damagedEntity, damageInfo))
+            {
+                damageInfo.Damage = 0;
+                return;
+            }
+
             Span<bool> seen = stackalloc bool[SkillSlots];
             List<Skills>? deferred = null;
 
